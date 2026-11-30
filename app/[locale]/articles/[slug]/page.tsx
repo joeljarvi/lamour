@@ -57,6 +57,7 @@ export default async function ArticlePage({
         series={article.series}
         coverImage={article.coverImage}
         category={article.category}
+        publishedAt={article.publishedAt}
       />
     </div>
   );

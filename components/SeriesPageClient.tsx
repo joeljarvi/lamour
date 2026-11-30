@@ -1,63 +1,119 @@
 "use client";
 
-import { useRef } from "react";
-import Image from "next/image";
 import { notFound } from "next/navigation";
-import { motion, useScroll, useTransform } from "motion/react";
-import { useArticles } from "@/lib/contexts/ArticlesContext";
-import { urlFor } from "@/lib/sanity/image";
+import { useTranslations } from "next-intl";
+import { bySeriesPart, useArticles } from "@/lib/contexts/ArticlesContext";
 import ArticlesPageClient from "./ArticlesPageClient";
+import GridHero from "./GridHero";
+import { articleTitle } from "@/lib/articleTitle";
+import { Link } from "@/i18n/navigation";
 
-// A series' page: a hero as an article's (ArticleReader): the screen tall,
-// centred: the title (Display), the series' image below it (at most 40% of
-// the screen tall, growing a little as the hero scrolls away), its about
-// text below that. Then the articles page's filters and grid, with only
+// A series' page: a hero as an article's (GridHero, on the 12 columns):
+// "Serie", the series' image, its title, its about text below the title.
+// Then the articles page's filters and grid, with only
 // this series' articles
 export default function SeriesPageClient({ slug }: { slug: string }) {
-  const { series } = useArticles();
+  const { series, articles } = useArticles();
   const current = series.find((s) => s.slug.current === slug);
-  const heroRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
+  const tNav = useTranslations("Nav");
+  const tFilter = useTranslations("Filter");
+  const t = useTranslations("Article");
   if (!current) notFound();
   const text = current.aboutText ?? current.description;
+  // Its articles, oldest first
+  const inSeries = articles
+    .filter((a) => a.series?.slug.current === slug)
+    .sort(bySeriesPart);
+  // Everyone who wrote in it, once each, A–Ö
+  const authors = [
+    ...new Map(
+      articles
+        .filter((a) => a.series?.slug.current === slug && a.author)
+        .map((a) => [a.author!.slug.current, a.author!]),
+    ).values(),
+  ].sort((a, b) => a.name.localeCompare(b.name, "sv"));
 
   return (
     <>
-      <div
-        ref={heroRef}
-        // The drunk filter moves its Display text too (DrunkFilter)
-        data-drunk-display
-        className="relative h-dvh overflow-hidden bg-background text-foreground"
-      >
-        <div className="relative z-10 flex flex-col h-full justify-center items-center px-3 lg:px-24 pt-12 pb-4 text-center">
-          <div className="flex flex-col items-center justify-center w-full text-center leading-auto lg:leading-tight whitespace-normal break-words text-xl lg:text-4xl font-baskervilleNeoDisplay tracking-normal px-12 lg:px-0 gap-6 lg:max-w-xl">
-            <h1>{current.title}</h1>
-            {current.coverImage?.asset && (
-              <motion.div style={{ scale: imageScale }}>
-                <Image
-                  src={urlFor(current.coverImage).width(1600).url()}
-                  alt={current.coverImage.alt ?? current.title}
-                  width={0}
-                  height={0}
-                  sizes="(min-width: 1024px) 33vw, 80vw"
-                  className="h-auto max-h-[40dvh] w-auto border border-foreground max-w-full object-contain"
-                />
-              </motion.div>
-            )}
-          </div>
-          {/* The about text, below, where an article has its author */}
-          {text && (
-            <p className="mt-6 mx-auto max-w-prose text-xs lg:text-base tracking-wider lg:tracking-wide leading-tight font-baskervilleNeoText">
-              {text}
-            </p>
-          )}
-        </div>
+      {/* The hero, as an article's (GridHero): "Serier" (to the articles
+          page), the title and its about text below it, the image */}
+      <GridHero
+        // "Serier": back to the articles, the series list open
+        label={
+          <Link
+            href="/articles?filter=series"
+            className="underline-offset-4 hover:underline"
+          >
+            {tNav("series")}
+          </Link>
+        }
+        title={current.title}
+        // Under the title (col 3): its about text, 20px down
+        note={text && <p className="hyphens-auto">{text}</p>}
+        // Row 2: its articles' titles (col 3), in the series' order, one a
+        // line, faded (50%, full strength on hover), each to the article;
+        // "Läs alla" 80px (gap-y-20) below (to the first)
+        rowThree={
+          inSeries.length > 0 && (
+            <div className="flex flex-col gap-y-20">
+              <ul className="flex flex-col list-none">
+                {inSeries.map((a) => (
+                  <li key={a._id}>
+                    <Link
+                      href={`/articles/${a.slug.current}`}
+                      className="opacity-50 transition-opacity hover:opacity-100 underline-offset-4 hover:underline"
+                    >
+                      {articleTitle(a.title)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {/* "Läs alla": from the first part on */}
+              <Link
+                href={`/articles/${inSeries[0].slug.current}`}
+                className="self-start underline-offset-4 underline"
+              >
+                {t("readAll")}
+              </Link>
+            </div>
+          )
+        }
+        // Col 11: "Författare" and its authors 20px below, one a line,
+        // each to their page
+        asideLabel={tFilter("authors")}
+        aside={
+          authors.length > 0 && (
+            <ul className="flex flex-col list-none">
+              {authors.map((a) => (
+                <li key={a.slug.current}>
+                  <Link
+                    href={`/authors/${a.slug.current}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {a.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        // "Tillbaka till artiklar", below the authors
+        close={
+          <Link href="/articles" className="underline-offset-4 hover:underline">
+            {t("backToArticles")}
+          </Link>
+        }
+        bigTitle={false}
+        // The image in cols 7–9
+        imageAt="lg:col-start-7 lg:col-span-3"
+        image={current.coverImage}
+        alt={current.title}
+      />
+      {/* The filters and the grid of its articles: desktop only (on
+          mobile the hero's list of titles is enough) */}
+      <div className="hidden lg:block">
+        <ArticlesPageClient seriesSlug={slug} />
       </div>
-      <ArticlesPageClient seriesSlug={slug} />
     </>
   );
 }

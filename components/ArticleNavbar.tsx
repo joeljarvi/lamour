@@ -28,7 +28,7 @@ export default function ArticleNavbar({
   // The article's slug, to find its place in the articles list (its colour)
   slug: string;
   title: string;
-  series?: { title: string };
+  series?: { title: string; slug?: { current: string } };
   // The article's body text, which the progress measures
   bodyRef: RefObject<HTMLElement | null>;
 }) {
@@ -87,40 +87,53 @@ export default function ArticleNavbar({
 
   return (
     <>
-      {/* Top: the title (mobile) and close, on the background so the
-          text scrolls away beneath it. All its text has a 16px line
-          height (leading-4), the close cross's size, so they line up */}
+      {/* Top: the trail, at the top of the page (scrolling away with it),
+          and close, which stays (fixed); all text-1 */}
       <header
         className={cn(
-          "fixed top-0 inset-x-0 z-20 flex lg:grid lg:grid-cols-12 items-center gap-6 h-9 lg:h-12 pl-3 pr-2 lg:px-6 bg-background text-foreground  ",
-          color,
+          "absolute top-0 inset-x-0 z-20 flex lg:grid lg:grid-cols-12 items-center gap-5 h-9 lg:h-12 pl-5 pr-5 bg-transparent text-foreground font-baskervilleNeoText text-1 tracking-normal normal-case [&_*]:[font-feature-settings:normal]",
         )}
       >
-        {/* Top left: how far through the article (e.g. "42%") */}
-        <span
-          className="shrink-0 lg:col-start-1 lg:col-span-2 lg:justify-self-start pStyle tabular-nums"
-          aria-label={`${percent}%`}
+        {/* Top left, a trail: "Artiklar / <series> / <title>" (the series
+            only for an article in one; Artiklar and the series link to
+            their pages; the title one line, a ticker if it doesn't fit),
+            20px apart */}
+        <nav
+          aria-label={tNav("articles")}
+          className="flex flex-1 min-w-0 items-baseline gap-x-5 whitespace-nowrap lg:col-start-1 lg:col-span-10"
         >
-          {percent}%
-        </span>
-        {/* Mobile: "<series>: <title>", like the hero heading; runs as a
-            ticker when it doesn't fit */}
-        <span className="lg:hidden flex-1 col-start-1 col-span-2 min-w-0 flex items-baseline pStyle leading-4 tracking-wider ">
-          <span className="min-w-0">
-            {/* The series upright, the title in italics */}
-            <Ticker text={series ? `${series.title}: ${title}` : title}>
-              {series && <>{series.title}: </>}
-              <span className="italic">{title}</span>
-            </Ticker>
+          <Link
+            href="/articles"
+            className="shrink-0 underline-offset-4 hover:underline"
+          >
+            {tNav("articles")}
+          </Link>
+          <span aria-hidden className="shrink-0">
+            /
           </span>
-        </span>
-        {/* Desktop: the title top centre (no series), as plain text (no
-            ticker), cut off with "…" when it doesn't fit */}
-        <span className="hidden lg:flex col-start-3 col-span-8 min-w-0 items-baseline justify-center pStyle uppercase tracking-widest">
-          <span className="min-w-0 truncate">{title}</span>
-        </span>
+          {series && (
+            <>
+              {series.slug ? (
+                <Link
+                  href={`/articles/series/${series.slug.current}`}
+                  className="shrink-0 underline-offset-4 hover:underline"
+                >
+                  {series.title}
+                </Link>
+              ) : (
+                <span className="shrink-0">{series.title}</span>
+              )}
+              <span aria-hidden className="shrink-0">
+                /
+              </span>
+            </>
+          )}
+          <span className="min-w-0 max-w-max flex-1 italic">
+            <Ticker text={title} align="left" />
+          </span>
+        </nav>
         {/* Top right: the close cross */}
-        <div className="shrink-0 ml-auto lg:col-start-11 lg:col-span-2 justify-self-end flex items-center">
+        <div className="fixed right-5 top-2.5 lg:top-4 z-20 flex items-center">
           <Button
             variant="link"
             size="xs"
@@ -150,7 +163,7 @@ export default function ArticleNavbar({
           bottom right (DrunkFilter): ticked, the body text grey except the
           lines in the middle of the screen (ArticleReader); remembered in
           this browser */}
-      <label className="pStyle fixed left-[24px] bottom-[24px] z-80 flex h-12 cursor-pointer items-center justify-center gap-x-2 whitespace-nowrap bg-transparent px-6 text-foreground">
+      <label className="font-baskervilleNeoText text-1 tracking-normal fixed left-[24px] bottom-[24px] z-80 flex h-12 cursor-pointer items-center justify-center gap-x-2 whitespace-nowrap bg-transparent px-6 text-foreground">
         {locale === "sv" ? "fokus:" : "focus:"}
         {/* A custom checkbox: a square (no rounding) with a thin border,
             filled when on. The real checkbox stays (invisible) for

@@ -42,6 +42,18 @@ export default defineType({
       type: "reference",
       to: [{ type: "series" }],
     }),
+    // Its number in the series (1 for the first part…): the order on the
+    // series' page and "Del 2/5" on the article. Empty: the publish date
+    // decides
+    defineField({
+      name: "seriesPart",
+      title: "Part in series",
+      description:
+        "Which number this article is in its series (1 = first). Leave empty to order by publish date.",
+      type: "number",
+      validation: (rule) => rule.integer().min(1),
+      hidden: ({ document }) => !document?.series,
+    }),
     defineField({
       name: "coverImage",
       title: "Cover Image",

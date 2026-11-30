@@ -339,10 +339,14 @@ export default function SanityPortableText({
   // Interviews: everything in one column, one after another (flex-col):
   // the text half the width on desktop, centred, every image inline in it,
   // centred (whatever its placement in Sanity: no sticky or wide images)
+  // Desktop: the text in columns 4–9 of the 12 (12px apart, in a box 20px
+  // in from the screen's sides: ArticleReader): six columns and five
+  // gaps wide, centred
+  const TEXT_COLUMNS = "w-full mx-auto lg:w-[calc((100%-132px)/2+60px)]";
   if (articleLayout && category === "interview" && Array.isArray(normalized)) {
     return (
-      <section className="w-full lg:w-1/2 mx-auto">
-        <div className="flex flex-col items-start justify-start gap-6 min-w-0 w-full max-w-[var(--measure,75ch)] mx-auto">
+      <section className={TEXT_COLUMNS}>
+        <div className="flex flex-col items-start justify-start gap-6 min-w-0 w-full">
           <PortableText value={normalized} components={components} />
         </div>
       </section>
@@ -371,15 +375,15 @@ export default function SanityPortableText({
             // 24px between the paragraphs (and headings, quotes…); at most
             // 75 characters a line (--measure, set by ArticleReader; 75ch
             // until it's measured)
-            <div className="flex flex-col items-start justify-start gap-6 min-w-0 w-full max-w-[var(--measure,75ch)] mx-auto">
+            <div className="flex flex-col items-start justify-start gap-6 min-w-0 w-full">
               <PortableText value={section.blocks} components={components} />
             </div>
           );
 
-          // No sticky image: the text alone, centred, half the width
+          // No sticky image: the text alone, in columns 4–9
           if (!section.image) {
             return (
-              <section key={i} className="w-full lg:w-1/2 mx-auto">
+              <section key={i} className={TEXT_COLUMNS}>
                 {text}
               </section>
             );

@@ -8,7 +8,6 @@ import { urlFor } from "@/lib/sanity/image";
 import { articleTitle } from "@/lib/articleTitle";
 import { cn } from "@/lib/utils";
 import { tileColor } from "./ArticleTile";
-import Ticker from "./Ticker";
 import {
   BOX_LOOK,
   CAPTION_LOOK,
@@ -108,8 +107,8 @@ export function CoverImage({
   );
 }
 
-// A cover's caption, as the shop's: the title (text-2 small capitals, one
-// line, a ticker if too long), then on the right, in the theme's colour
+// A cover's caption, as the shop's: the title (text-2 small capitals,
+// wrapping onto more lines if long), then on the right, in the theme's colour
 // (small capitals, swashes), `children` ("Läs nu", "Serie · 3 artiklar")
 export function CoverCaption({
   view,
@@ -128,12 +127,9 @@ export function CoverCaption({
       )}
     >
       <div className="flex w-full min-w-0 items-baseline gap-x-3">
-        <h3 className="min-w-0 flex-1 text-left">
-          <Ticker
-            text={title}
-            align="left"
-            className="font-baskervilleNeoText text-2 tracking-normal [font-variant-caps:all-small-caps]"
-          />
+        {/* The title, wrapping onto more lines as needed */}
+        <h3 className="min-w-0 flex-1 text-left font-baskervilleNeoText text-2 tracking-normal [font-variant-caps:all-small-caps] break-words">
+          {title}
         </h3>
         <div className="ml-9 shrink-0 font-baskervilleNeoText text-2 tracking-wide text-primary [font-variant-caps:all-small-caps] [font-feature-settings:'swsh'_1]">
           {children}

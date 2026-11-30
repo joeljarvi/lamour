@@ -16,8 +16,8 @@ export default function BottomNav() {
   const tArticle = useTranslations("Article");
 
   return (
-    <nav className="grid grid-cols-12 gap-x-3 px-5 mt-[63px] lg:mt-0 mb-[21px]">
-      <div className="col-start-1 flex flex-col items-start gap-0">
+    <nav className="grid grid-cols-12 gap-x-5 px-5 mt-[63px] lg:mt-0 mb-[21px]">
+      <div className="col-start-1 flex flex-col items-start gap-2">
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

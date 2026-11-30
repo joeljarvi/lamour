@@ -210,7 +210,7 @@ export default function ShopClient() {
       type="button"
       onClick={() => set(nextSort(value))}
       aria-label={`${tFilter("sortBy")}: ${sortName[value]}`}
-      className="cursor-pointer text-left italic transition-opacity hover:opacity-60"
+      className="cursor-pointer text-left font-baskervilleNeoText text-1 italic transition-opacity hover:opacity-60"
     >
       {sortName[value]}
     </button>
@@ -250,22 +250,16 @@ export default function ShopClient() {
                   the heading in cols 1–2, the filter from col 3 (under the
                   navbar's pages) */}
               <div className="flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:grid lg:grid-cols-12 lg:gap-x-3">
-                {/* "Alla nummer ❦ A–Ö": the heading split before its last
-                  word (the order), a ❦ between, 12px apart */}
-                <h2 className="font-baskervilleNeoText text-1 flex gap-x-3 lg:col-span-2">
-                  {/* "Affären" with the number of issues shown raised */}
-                  <span>
-                    {tFilter("shopHeading")}
-                    <sup className="ml-0.5">{issuesAz.length}</sup>
-                  </span>
-
-                  {sortButton(allSort, setAllSort)}
+                {/* Col 1: "Filter", a heading */}
+                <h2 className="font-baskervilleNeoText text-1 lg:col-span-2">
+                  {tFilter("filterButton")}
                 </h2>
                 <div
                   id="filter"
                   data-section="filter"
-                  // Next to the heading, taking the rest of the row
-                  className="z-40 flex min-w-0 flex-1 flex-col items-stretch h-auto pStyle normal-case lg:col-start-3 lg:col-span-9"
+                  // Cols 3–7: the filter options (the list they open below
+                  // them)
+                  className="z-40 flex min-w-0 flex-1 flex-col items-stretch h-auto pStyle normal-case lg:col-start-3 lg:col-span-4"
                 >
                   {/* "Alla nummer", then "Filtrera efter medverkande", which
                       shows and hides every contributor below the header */}
@@ -277,27 +271,38 @@ export default function ShopClient() {
                         "Rensa filter" (normal case, never filled) */}
                   <div className="relative flex min-w-0 flex-row flex-wrap items-baseline gap-x-6 gap-y-3 h-auto w-full">
                     <div className="contents">
-                      {/* "Filtrera efter medverkande": shows the contributors
-                          below; clicking again hides them */}
-                      <Button
-                        variant="Link"
-                        size="xs"
-                        className={cn(
-                          NAV_SIZE,
-                          "px-0 lg:px-0 normal-case lg:normal-case tracking-normal lg:tracking-normal not-italic hover:italic aria-expanded:italic",
-                        )}
-                        aria-pressed={contributorsOpen}
-                        aria-expanded={contributorsOpen}
-                        onClick={() => {
-                          if (contributorsOpen) setContributorsOpen(false);
-                          else {
-                            setListKind("contributors");
-                            setContributorsOpen(true);
-                          }
-                        }}
-                      >
-                        {tFilter("byContributor")}
-                      </Button>
+                      {/* "Medverkande" and "Titlar": each opens its list
+                          below (italic while shown); clicking the shown one
+                          again closes it */}
+                      {(
+                        [
+                          ["contributors", tFilter("contributors")],
+                          ["titles", tFilter("byTitle")],
+                        ] as const
+                      ).map(([kind, label]) => {
+                        const shown = contributorsOpen && listKind === kind;
+                        return (
+                          <Button
+                            key={kind}
+                            variant="Link"
+                            size="xs"
+                            className={cn(
+                              NAV_SIZE,
+                              "px-0 lg:px-0 normal-case lg:normal-case tracking-normal lg:tracking-normal not-italic hover:italic aria-expanded:italic",
+                            )}
+                            aria-expanded={shown}
+                            onClick={() => {
+                              if (shown) setContributorsOpen(false);
+                              else {
+                                setListKind(kind);
+                                setContributorsOpen(true);
+                              }
+                            }}
+                          >
+                            {label}
+                          </Button>
+                        );
+                      })}
                       {/* While a list is shown: "Rensa filter" */}
                       {contributorsOpen && (
                         <Button
@@ -312,56 +317,95 @@ export default function ShopClient() {
                           {tFilter("clearFilters")}
                         </Button>
                       )}
-                    </div>
-                    {/* Searches the issues (title, contributors…), as the
-                        filter panel's search does */}
-                    {/* The search box, a cross inside it on the right that
-                        empties it (the browser's own clear button hidden).
-                        Right after "Filtrera" */}
-                    <div className="group relative w-40 shrink min-w-0 lg:w-48 -ml-2">
-                      <Input
-                        type="search"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        onFocus={() => setSearchFocused(true)}
-                        onBlur={() => setSearchFocused(false)}
-                        placeholder={tFilter("searchPlaceholder")}
-                        aria-label={tFilter("search")}
-                        // SEARCH_LOOK: transparent, a light grey fill sweeping in from
-                        // the left on hover and while typing
-                        className={`peer ${SEARCH_LOOK} px-4 pr-9 ${NAV_SIZE} lg:pr-5 lg:pt-[0.3em]`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setQuery("")}
-                        aria-label={tFilter("clearFilters")}
-                        // Only while the search is in use: focused, or something typed
-                        className="absolute right-3 lg:right-0 top-1/2 -translate-y-1/2 hidden peer-focus:flex peer-[:not(:placeholder-shown)]:flex size-4 cursor-pointer items-center justify-center text-primary hover:opacity-60"
-                      >
-                        <svg
-                          aria-hidden
-                          viewBox="0 0 16 16"
-                          className="size-3"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1"
+                      {/* While a list is shown: "Stäng filter" (closes it) */}
+                      {contributorsOpen && (
+                        <Button
+                          variant="Link"
+                          size="xs"
+                          className={cn(
+                            NAV_SIZE,
+                            "px-0 lg:px-0 normal-case lg:normal-case tracking-normal lg:tracking-normal not-italic hover:italic",
+                          )}
+                          onClick={() => setContributorsOpen(false)}
                         >
-                          <path d="M2 2 14 14M14 2 2 14" />
-                        </svg>
-                      </button>
+                          {tFilter("closeFilter")}
+                        </Button>
+                      )}
                     </div>
                   </div>
-                  {/* Every contributor, wrapping onto as many lines as needed: a
-                        click filters by them (several at once: issues with any of
-                        them); chosen ones dark, the rest faded. Inside the sticky
-                        bar, right below its row and as wide (sticks with it; scrolls
-                        itself if taller than half the screen) */}
-                  {contributorsOpen && (
+                </div>
+                {/* "1 2 3": how the issues are shown (column 12, on the
+                    right); the chosen one italic */}
+                {/* Col 7: the search (titles, contributors…), a cross
+                    inside it on the right that empties it */}
+                <div className="group relative w-40 shrink min-w-0 -ml-2 lg:w-auto lg:col-start-7 lg:col-span-2">
+                  <Input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onFocus={() => setSearchFocused(true)}
+                    onBlur={() => setSearchFocused(false)}
+                    placeholder={tFilter("searchPlaceholder")}
+                    aria-label={tFilter("search")}
+                    // SEARCH_LOOK: transparent, a light grey fill sweeping in from
+                    // the left on hover and while typing
+                    className={`peer ${SEARCH_LOOK} px-4 pr-9 ${NAV_SIZE} lg:pr-5 lg:pt-[0.3em]`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label={tFilter("clearFilters")}
+                    // Only while the search is in use: focused, or something typed
+                    className="absolute right-3 lg:right-0 top-1/2 -translate-y-1/2 hidden peer-focus:flex peer-[:not(:placeholder-shown)]:flex size-4 cursor-pointer items-center justify-center text-primary hover:opacity-60"
+                  >
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 16 16"
+                      className="size-3"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1"
+                    >
+                      <path d="M2 2 14 14M14 2 2 14" />
+                    </svg>
+                  </button>
+                </div>
+                {/* Cols 9–12, on the right: the sort (italic; a click moves
+                    to the next), 24px on "1 2 3" */}
+                <div className="ml-auto flex items-baseline justify-end gap-x-6 lg:ml-0 lg:col-start-9 lg:col-span-4">
+                  {sortButton(allSort, setAllSort)}
+                  <div className="flex items-baseline gap-x-3">
+                    {([1, 2, 3] as const).map((view) => (
+                      <Button
+                        key={view}
+                        variant="Link"
+                        size="xs"
+                        aria-pressed={gridView === view}
+                        aria-label={`${tFilter("view")} ${view}`}
+                        onClick={() => setGridView(view)}
+                        className={cn(
+                          NAV_SIZE,
+                          "px-0 lg:px-0 normal-case lg:normal-case tracking-normal lg:tracking-normal not-italic hover:italic aria-pressed:italic",
+                        )}
+                      >
+                        {view}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              {/* The open list (contributors or titles), below the filter
+                  row: a line along its top from col 1 to col 12 (20px in
+                  from the screen's sides), the names from col 3. A click
+                  filters by one (several at once); chosen ones italic, the
+                  rest faded */}
+              {contributorsOpen && (
+                <div className="-mx-3 px-5">
+                  <div className="border-y border-foreground lg:grid lg:grid-cols-12 lg:gap-x-3">
                     <div
                       // The names one after another, wrapping onto as many lines as
                       // needed
-                      className="flex flex-wrap gap-x-3 gap-y-3 justify-start mx-0 h-auto max-h-dvh overflow-y-auto mt-3 px-0 scrollbar-none bg-background
-                        py-5 text-1 normal-case rounded-none"
+                      className="flex flex-wrap gap-x-3 gap-y-3 justify-start h-auto max-h-dvh overflow-y-auto scrollbar-none bg-background py-5 text-1 normal-case font-baskervilleNeoText [&_button]:font-baskervilleNeoText lg:col-start-3 lg:col-span-10"
                     >
                       {listKind === "contributors" ? (
                         <>
@@ -424,35 +468,18 @@ export default function ShopClient() {
                         </>
                       )}
                     </div>
-                  )}
+                  </div>
                 </div>
-                {/* "1 2 3": how the issues are shown (column 12, on the
-                    right); the chosen one italic */}
-                <div className="ml-auto flex items-baseline justify-end gap-x-3 lg:ml-0 lg:col-start-12">
-                  {([1, 2, 3] as const).map((view) => (
-                    <Button
-                      key={view}
-                      variant="Link"
-                      size="xs"
-                      aria-pressed={gridView === view}
-                      aria-label={`${tFilter("view")} ${view}`}
-                      onClick={() => setGridView(view)}
-                      className={cn(
-                        NAV_SIZE,
-                        "px-0 lg:px-0 normal-case lg:normal-case tracking-normal lg:tracking-normal not-italic hover:italic aria-pressed:italic",
-                      )}
-                    >
-                      {view}
-                    </Button>
-                  ))}
-                </div>
-              </div>
+              )}
               {/* Desktop: six issues a row (view 1) or four (views 2, 3);
                   20px in, as the navbar */}
               <ul
                 className={cn(
-                  "grid grid-cols-2 gap-x-5 gap-y-10 -mx-3 px-5 list-none",
-                  gridView === 1 ? "lg:grid-cols-6" : "lg:grid-cols-4",
+                  "grid grid-cols-2 gap-x-5 gap-y-10 -mx-3 px-5 mb-20 list-none",
+                  // View 1: items lined up at their tops
+                  gridView === 1
+                    ? "lg:grid-cols-6 items-start"
+                    : "lg:grid-cols-4",
                 )}
               >
                 {issuesAz.map((issue) => (

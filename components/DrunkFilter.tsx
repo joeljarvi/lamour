@@ -102,7 +102,8 @@ export default function DrunkFilter() {
   return (
     <div
       data-reveal-part="nav"
-      className="pStyle fixed right-[24px] bottom-[24px] z-80"
+      // Hidden for now
+      className="hidden pStyle fixed right-[24px] bottom-[24px] z-80"
     >
       {/* "Drunk": a toggle (shadcn's default button, rounded); pressed,
           the drunk font on (a new random one each time), the button dark */}

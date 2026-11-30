@@ -1,22 +1,25 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
+import GridHero from "@/components/GridHero";
+import { articleTitle } from "@/lib/articleTitle";
+import FocusToggle from "@/components/FocusToggle";
+import { bySeriesPart, useArticles } from "@/lib/contexts/ArticlesContext";
 import { ScrollContainerContext } from "@/lib/ScrollContainerContext";
 import SanityPortableText from "@/components/SanityPortableText";
-import ArticleNavbar from "@/components/ArticleNavbar";
 import ArticleFooter from "@/components/ArticleFooter";
-import { urlFor } from "@/lib/sanity/image";
 import { Link } from "@/i18n/navigation";
-import Image from "next/image";
 
 // The body text's colours while focus is on (ArticleNavbar's toggle:
-// html[data-focus]): dark (neutral-800) from the reading line (FOCUS_ROWS,
-// 10 lines up from the bottom) down to the bottom of the screen, falling
+// html[data-focus]): dark (neutral-800) from the reading line (FOCUS_SHARE:
+// the middle of the screen) down to the bottom of the screen, falling
 // off above
 // it: the line just above lighter (neutral-600), the one above that
 // lighter still (neutral-500), everything higher up light grey
-// (neutral-400). The colour is a gradient clipped to the text, its steps
+// (neutral-400). A paragraph with none of its lines dark (data-reading
+// unset: all above the reading line) is also a little blurred. The colour is a gradient clipped to the text, its steps
 // placed from --line-c (the top of the first line at or below the reading
 // line, in the paragraph's own box, set by useReaderFocus) and --line-h
 // (the paragraph's line height); a paragraph without them (well above the
@@ -42,13 +45,20 @@ const FOCUS_RULE = `html[data-focus] [data-reader-focus] .pStyle {
 }
 html[data-focus] [data-reader-focus] .pStyle a {
   text-decoration-color: var(--color-neutral-400);
+}
+html[data-focus] [data-reader-focus] .pStyle:not([data-reading]) {
+  filter: blur(1.5px);
+}
+[data-reader-focus] .pStyle {
+  transition: filter 0.3s ease;
 }`;
 
-// How many lines up from the bottom of the screen the dark area reaches
-// (the reading line): the text dark from there to the bottom
-const FOCUS_ROWS = 10;
+// How far up from the bottom of the screen the dark area reaches (the
+// reading line), as a share of the screen's height: the text dark from
+// there to the bottom (half: the bottom 50vh)
+const FOCUS_SHARE = 0.5;
 
-// While scrolling, marks where the reading line (FOCUS_ROWS) falls in the body
+// While scrolling, marks where the reading line (FOCUS_SHARE) falls in the body
 // text (.pStyle): on each paragraph on screen from two lines above it
 // down, --line-c (the top of its first line at or below the reading line,
 // counted in its own lines; above its top when the whole paragraph is
@@ -64,6 +74,7 @@ function useReaderFocus(body: React.RefObject<HTMLElement | null>) {
     const clear = (p: HTMLElement) => {
       p.style.removeProperty("--line-c");
       p.style.removeProperty("--line-h");
+      p.removeAttribute("data-reading");
       marked.delete(p);
     };
     let frame = 0;
@@ -73,10 +84,9 @@ function useReaderFocus(body: React.RefObject<HTMLElement | null>) {
       if (!root) return;
       for (const p of root.querySelectorAll<HTMLElement>(".pStyle")) {
         const box = p.getBoundingClientRect();
-        // The reading line: FOCUS_ROWS of the longest line height (24px)
-        // up from the bottom, for the quick check; exact per paragraph
-        // below
-        const line = window.innerHeight - FOCUS_ROWS * 24;
+        // The reading line: FOCUS_SHARE of the screen up from the bottom
+        // (the middle)
+        const line = window.innerHeight * (1 - FOCUS_SHARE);
         // Off the screen, or well above the reading line (more than any
         // falloff): grey, no lookup needed
         if (box.top > window.innerHeight || box.bottom < line - 100) {
@@ -84,13 +94,14 @@ function useReaderFocus(body: React.RefObject<HTMLElement | null>) {
           continue;
         }
         const lh = parseFloat(getComputedStyle(p).lineHeight) || 24;
-        // This paragraph's reading line: FOCUS_ROWS of its lines up from
-        // the bottom of the screen. Its first line at or below it (ceil: a
-        // line crossing it counts as below)
-        const own = window.innerHeight - FOCUS_ROWS * lh;
-        const c = Math.ceil((own - box.top) / lh) * lh;
+        // This paragraph's first line at or below the reading line (ceil:
+        // a line crossing it counts as below)
+        const c = Math.ceil((line - box.top) / lh) * lh;
         p.style.setProperty("--line-c", `${c}px`);
         p.style.setProperty("--line-h", `${lh}px`);
+        // Any of its lines dark (at or below the reading line): sharp;
+        // otherwise blurred
+        p.toggleAttribute("data-reading", c < box.height);
         marked.add(p);
       }
     };
@@ -135,6 +146,7 @@ type ArticleReaderProps = {
   };
   coverImage?: { asset: any; alt?: string };
   category?: string;
+  publishedAt?: string;
 };
 
 export default function ArticleReader({
@@ -149,15 +161,25 @@ export default function ArticleReader({
   category,
 }: ArticleReaderProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const heroRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   // The line in the middle of the screen dark, the rest light grey
   useReaderFocus(bodyRef);
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
+  const t = useTranslations("Article");
+  const tFilter = useTranslations("Filter");
+  const tNav = useTranslations("Nav");
+  // Its place in its series, oldest first ("Del 1/3"): none outside one
+  const { articles } = useArticles();
+  const inSeries = series
+    ? articles
+        .filter((a) => a.series?.slug.current === series.slug.current)
+        .sort(bySeriesPart)
+    : [];
+  const index = inSeries.findIndex((a) => a.slug.current === slug);
+  const part =
+    index >= 0 ? { n: index + 1, total: inSeries.length } : undefined;
+  // The parts before and after it (oldest first)
+  const prevPart = index > 0 ? inSeries[index - 1] : undefined;
+  const nextPart = index >= 0 ? inSeries[index + 1] : undefined;
 
   // At most 75 characters per line: the body text's average character
   // width, in its own font (its rendered width over its .length, plus the
@@ -189,12 +211,18 @@ export default function ArticleReader({
     <>
       {/* Series and title (mobile) and close at the top; settings, the
           reading progress and the queue at the bottom */}
-      <ArticleNavbar
-        slug={slug}
-        title={title}
-        series={series}
-        bodyRef={bodyRef}
-      />
+      {/* The reader's own bar (ArticleNavbar: the trail, close, focus,
+          the bottom bar) is off for now; the site's navbar shows instead:
+          <ArticleNavbar … /> */}
+      {/* "fokus:" bottom left (the reading focus on / off) */}
+      <FocusToggle />
+      {/* "Stäng": back to the articles, fixed top right (20px in) */}
+      <Link
+        href="/articles"
+        className="fixed top-5 right-5 z-80 font-baskervilleNeoText text-1 underline-offset-4 hover:underline"
+      >
+        {tFilter("close")}
+      </Link>
       <motion.div
         ref={scrollRef}
         className="relative w-full bg-background"
@@ -206,62 +234,115 @@ export default function ArticleReader({
 
         <ScrollContainerContext.Provider value={scrollRef}>
           <article className="flex flex-col pb-32">
-            {/* Hero */}
-            {/* Hero, in the article's tile colour (light text on the dark
-                one) */}
-            <div
-              ref={heroRef}
-              // The drunk filter moves its Display text too (DrunkFilter)
-              data-drunk-display
-              // The page's background (not the article's tile colour)
-              className="relative h-dvh overflow-hidden bg-background text-foreground"
-            >
-              {/* Text content */}
-              <div className="relative z-10 flex flex-col h-full justify-center items-center px-3 lg:px-24 pt-12 pb-4 text-center">
-                <div className="flex flex-col items-center justify-center  w-full text-center leading-auto lg:leading-tight whitespace-normal break-words  text-xl lg:text-4xl truncate font-baskervilleNeoDisplay  lg:font-baskervilleNeoDisplay tracking-normal px-12 lg:px-0 gap-6 gap-x-24 lg:max-w-xl">
-                  <h1 className="  ">
-                    {/* "{series}: {title} — {subtitle}", the subtitle in
-                        italics */}
-                    {series && <>{series.title}: </>}
-                    <span className="">
-                      {title}
-                      {subtitle && (
-                        <>
-                          {"— "}
-                          <span className="italic">{subtitle}</span>
-                        </>
-                      )}
-                    </span>
-                  </h1>
-                  {/* The article's image, below the title (and subtitle):
-                      at most 40% of the screen tall, its width following
-                      its shape; it grows a little as the hero scrolls
-                      away (imageScale) */}
-                  {coverImage?.asset && (
-                    <motion.div style={{ scale: imageScale }}>
-                      <Image
-                        src={urlFor(coverImage).width(1600).url()}
-                        alt={coverImage.alt ?? title}
-                        width={0}
-                        height={0}
-                        sizes="(min-width: 1024px) 33vw, 80vw"
-                        className="h-auto max-h-[40dvh] w-auto border  border-foreground max-w-full object-contain"
-                      />
-                    </motion.div>
+            {/* The hero, on the 12 columns (GridHero): "Artiklar" (to the
+                articles page), the
+                series (or the category), the image, the title; below: the
+                part of the series ("Del 1/3"), the author */}
+            <GridHero
+              // Col 3: the series (or the category), the title, the author,
+              // the series' titles
+              stacked
+              label={
+                <Link
+                  href="/articles"
+                  className="underline-offset-4 hover:underline"
+                >
+                  {tNav("articles")}
+                </Link>
+              }
+              tag={
+                series ? (
+                  <Link
+                    href={`/articles/series/${series.slug.current}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {series.title}
+                  </Link>
+                ) : (
+                  tFilter("categoryName", { category: category ?? "article" })
+                )
+              }
+              title={
+                <>
+                  {title}
+                  {subtitle && (
+                    <>
+                      {" — "}
+                      <span className="italic">{subtitle}</span>
+                    </>
                   )}
-                </div>
-                {/* Desktop: the author, bottom centre of the hero, just above
-                    the reader's bottom bar (h-12) */}
-                {author && (
+                </>
+              }
+              // Row 4 (col 3): every part's title, in the series' order, each to the article, this one at full
+              // strength and the rest faded (50%); above them, 40px up, its
+              // part of it ("Del 2/5") and the previous / next parts
+              seriesList={
+                part && (
+                  <div className="flex flex-col gap-10">
+                    {/* Two columns (cols 10 and 11; mobile: col 1 and cols
+                        2–4): its part, "2  /14"
+                        (8px apart, the total light grey); "Föregående" and
+                        "Nästa" (each only when there is one), 12px apart */}
+                    <div className="order-2 grid grid-cols-4 gap-x-3 items-baseline lg:order-1 lg:grid-cols-2">
+                      <span
+                        aria-label={t("part", { n: part.n, total: part.total })}
+                        className="inline-flex items-baseline gap-x-2"
+                      >
+                        <span>{part.n}</span>
+                        <span className="text-neutral-300">/{part.total}</span>
+                      </span>
+                      <span className="col-span-3 flex items-baseline gap-x-3 whitespace-nowrap lg:col-span-1">
+                        {prevPart && (
+                          <Link
+                            href={`/articles/${prevPart.slug.current}`}
+                            className="underline-offset-4 hover:underline"
+                          >
+                            {t("prevInSeries")}
+                          </Link>
+                        )}
+                        {nextPart && (
+                          <Link
+                            href={`/articles/${nextPart.slug.current}`}
+                            className="underline-offset-4 hover:underline"
+                          >
+                            {t("nextInSeries")}
+                          </Link>
+                        )}
+                      </span>
+                    </div>
+                    {/* Desktop only, below the part line */}
+                    <ul className="order-1 flex flex-col list-none lg:order-2">
+                      {inSeries.map((a) => {
+                        const current = a.slug.current === slug;
+                        return (
+                          <li key={a._id}>
+                            <Link
+                              href={`/articles/${a.slug.current}`}
+                              aria-current={current ? "page" : undefined}
+                              className={`underline-offset-4 hover:underline transition-opacity ${current ? "" : "opacity-50 hover:opacity-100"}`}
+                            >
+                              {articleTitle(a.title)}
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )
+              }
+              byline={
+                author && (
                   <Link
                     href={`/authors/${author.slug.current}`}
-                    className="block  mt-6  mx-auto w-fit text-xs lg:text-base tracking-wider lg:tracking-wide leading-tight font-baskervilleNeoText hover:opacity-60 transition-opacity"
+                    className="underline-offset-4 hover:underline"
                   >
                     {author.name}
                   </Link>
-                )}
-              </div>
-            </div>
+                )
+              }
+              image={coverImage}
+              alt={title}
+            />
 
             {/* Body text justified and hyphenated (in the page's language)
                 to keep the word spacing even. Set on the normal paragraphs
@@ -274,9 +355,12 @@ export default function ArticleReader({
               // Text light grey except the line in the middle of the
               // screen, while focus is on (globals.css; useReaderFocus)
               data-reader-focus
-              // Full width (minus padding): the article layout sets the
-              // text's width (half on desktop) and places the images
-              className="px-6 pt-6 lg:px-12 [&_.pStyle]:text-justify [&_.pStyle]:hyphens-auto"
+              // Full width, 20px in (as the 12 columns): the article layout
+              // sets the text's width (columns 4–9 on desktop) and places
+              // the images
+              // Desktop: the body text 21px (28px lines), about 70
+              // characters a line across columns 4–9
+              className="px-5 pt-6 [&_.pStyle]:text-justify [&_.pStyle]:hyphens-auto lg:[&_.pStyle]:text-[21px] lg:[&_.pStyle]:leading-[28px]"
             >
               {body && (
                 <SanityPortableText
@@ -287,6 +371,55 @@ export default function ArticleReader({
               )}
             </div>
           </article>
+          {/* Mobile, after the text: its series (in the hero on desktop),
+              on four columns: its part ("2  /14", col 1) and "Föregående"
+              / "Nästa" (cols 2–4); every part's title below (cols 2–4),
+              this one at full strength, the rest faded */}
+          {part && (
+            <section className="grid grid-cols-4 gap-x-3 gap-y-10 px-5 pt-12 font-baskervilleNeoText text-1 lg:hidden">
+              <span
+                aria-label={t("part", { n: part.n, total: part.total })}
+                className="col-start-1 inline-flex items-baseline gap-x-2"
+              >
+                <span>{part.n}</span>
+                <span className="text-neutral-300">/{part.total}</span>
+              </span>
+              <span className="col-start-2 col-span-3 flex items-baseline gap-x-3">
+                {prevPart && (
+                  <Link
+                    href={`/articles/${prevPart.slug.current}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {t("prevInSeries")}
+                  </Link>
+                )}
+                {nextPart && (
+                  <Link
+                    href={`/articles/${nextPart.slug.current}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {t("nextInSeries")}
+                  </Link>
+                )}
+              </span>
+              <ul className="col-start-2 col-span-3 flex flex-col list-none">
+                {inSeries.map((a) => {
+                  const current = a.slug.current === slug;
+                  return (
+                    <li key={a._id}>
+                      <Link
+                        href={`/articles/${a.slug.current}`}
+                        aria-current={current ? "page" : undefined}
+                        className={`underline-offset-4 hover:underline transition-opacity ${current ? "" : "opacity-50 hover:opacity-100"}`}
+                      >
+                        {articleTitle(a.title)}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
           {/* Colophon and the series' other articles */}
           <ArticleFooter slug={slug} />
         </ScrollContainerContext.Provider>

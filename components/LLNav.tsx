@@ -561,40 +561,8 @@ export default function LLNav() {
   // reaches the top, where it stays (sticky). The filter bar sticks at
   // 72px (top-18), right under it: the header's bottom (24px down, 48px
   // tall). No filter bar: at the top. Not while the menu is open
+  // (Off: the mobile header now stays fixed at the top)
   const mobileHeaderRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const header = mobileHeaderRef.current;
-    if (!header) return;
-    const mobile = window.matchMedia("(max-width: 1023px)");
-    let anchor = 0;
-    const apply = () => {
-      const y =
-        navOpen || !mobile.matches ? 0 : Math.max(0, anchor - window.scrollY);
-      header.style.transform = y ? `translateY(${y}px)` : "";
-    };
-    const measure = () => {
-      const filter = document.getElementById("filter");
-      const bottom = 24 + header.offsetHeight;
-      // The filter bar's place in the page, unstuck: its parent's top (it's
-      // the first thing in it; the parent doesn't stick)
-      const parent = filter?.parentElement;
-      const top = parent
-        ? parent.getBoundingClientRect().top + window.scrollY
-        : 0;
-      anchor = filter ? Math.max(0, top - bottom) : 0;
-      apply();
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(document.body);
-    window.addEventListener("scroll", apply, { passive: true });
-    mobile.addEventListener("change", measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", apply);
-      mobile.removeEventListener("change", measure);
-    };
-  }, [pathname, navOpen]);
 
   // Word-by-word reveal: only when the site opens on the home page (the
   // nav stays mounted while navigating, so it plays once)
@@ -603,8 +571,8 @@ export default function LLNav() {
   const lamourText = useTypingAnimation("L'Amour", scrolled);
   const lamortText = useTypingAnimation("La Mort", scrolled);
 
-  // Not in the studio, nor on an article (it has its own bar); a series'
-  // page (/articles/series/…) has it
+  // Not in the studio, nor on an article (/articles/<slug>); the articles
+  // page and a series' page (/articles/series/…) have it
   if (
     pathname.startsWith("/studio") ||
     (pathname.startsWith("/articles/") &&
@@ -621,6 +589,9 @@ export default function LLNav() {
         // desktop just the bar (the menu slides in as its own panel). Its
         // text light over the hero, dark past it (navText).
         // The same on every page.
+        // Desktop: at the top of the page (absolute), scrolling away with it;
+        // over an issue page (html[data-pdp]) at the top of that, moving up
+        // as it scrolls (--pdp-scroll, set by IssuePage)
         // z-90: above the issue page (z-85), so it stays visible over it;
         // below the cart (z-100). Desktop, while the cart is open: above
         // the cart (z-110), so "Korg" stays on top of the drawer (what
@@ -630,7 +601,7 @@ export default function LLNav() {
         // buttons take them.
         // Desktop: 168px tall, 7 rows of 24px, its bottom border (inside)
         // on the same pixels as LineNumbers' line under row 7
-        className={`fixed top-0 lg:top-0 left-0 right-0 lg:px-5 z-90 ${drawerOpen ? "lg:z-110" : ""} flex flex-col transition-[color,background-color,opacity,translate] duration-500 lg:h-auto lg:pointer-events-none lg:[&_a]:pointer-events-auto lg:[&_button]:pointer-events-auto 
+        className={`fixed lg:absolute lg:in-data-pdp:fixed lg:in-data-pdp:-translate-y-(--pdp-scroll) lg:in-data-pdp:duration-0 top-0 left-0 right-0 lg:px-5 z-90 ${drawerOpen ? "lg:z-110" : ""} flex flex-col transition-[color,background-color,opacity,translate] duration-500 lg:h-auto lg:pointer-events-none lg:[&_a]:pointer-events-auto lg:[&_button]:pointer-events-auto 
         ${navText(navOpen)} ${navOpen ? "h-dvh bg-foreground lg:bg-transparent" : "bg-transparent h-[63px]"} ${navOpen ? "" : "max-lg:pointer-events-none"}`}
       >
         {/* ── DESKTOP: one row along the top: the nav links top left
@@ -731,22 +702,21 @@ export default function LLNav() {
             (63px) ── */}
         <div
           ref={mobileHeaderRef}
-          // Right above the shop's filter bar, scrolling with the page until
-          // it reaches the top, where it stays (mobileHeaderRef); the filter
-          // bar sticks right under it. Clicks: the bar around it lets them
-          // through, the header itself takes them
-          className={`relative flex lg:hidden justify-between items-start w-full shrink-0 h-auto  px-6 top-6 pointer-events-auto transition-colors duration-300 ${navOpen ? "bg-foreground" : ""}`}
+          // Fixed at the top (in the fixed bar), not moving with the page.
+          // Clicks: the bar around it lets them through, the header itself
+          // takes them
+          className={`relative flex lg:hidden justify-between items-start w-full shrink-0 h-auto  px-0 top-5 pointer-events-auto transition-colors duration-300 ${navOpen ? "bg-foreground" : ""}`}
         >
           {/* Logo, top left. No pointing hand (the link variant's ::after) */}
           <span
             // Open: dark, as the menu behind it (its text light: navText)
-            className={`flex justify-between w-full items-center h-12 lg:h-12 border transition-colors duration-300 ${navOpen ? "bg-foreground border-background" : "bg-background border-foreground"}`}
+            className={`flex justify-between w-full items-center h-auto pt-0 pl-5 lg:h-12 transition-colors duration-300 ${navOpen ? "bg-foreground border-background" : "bg-background border-foreground"}`}
           >
             <Button
               data-reveal-part="mark"
               variant="link"
               size="xs"
-              className="flex items-center justify-start px-3 border-none h-10 text-[14px] w-auto after:content-none"
+              className="flex items-center justify-start px-0 border-none h-auto font-baskervilleNeoText text-1 normal-case tracking-normal w-auto after:content-none"
               asChild
             >
               <Link href="/" aria-label="L´Amour — La Mort">
@@ -785,7 +755,7 @@ export default function LLNav() {
                 onClick={() => setNavOpen((v) => !v)}
                 aria-expanded={navOpen}
                 aria-label={navOpen ? t("closeMenu") : t("menu")}
-                className="flex size-[21px] shrink-0 cursor-pointer items-center justify-center transition-opacity hover:opacity-60 mr-3"
+                className="flex size-[21px] shrink-0 cursor-pointer items-center justify-center transition-opacity hover:opacity-60 mr-5"
               >
                 {/* Three thin lines (a hamburger); a cross while open */}
                 <svg

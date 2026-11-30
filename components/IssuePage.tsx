@@ -75,7 +75,19 @@ export default function IssuePage({
     if (!isOpen) return;
     const root = document.documentElement;
     root.setAttribute("data-pdp", "");
-    return () => root.removeAttribute("data-pdp");
+    // How far the issue page is scrolled (--pdp-scroll on <html>): the
+    // navbar, at the top of the screen over it, moves up by as much, as if
+    // it sat at the top of the issue page (scrolling away with it)
+    const box = scrollRef.current;
+    const onScroll = () =>
+      root.style.setProperty("--pdp-scroll", `${box?.scrollTop ?? 0}px`);
+    onScroll();
+    box?.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      box?.removeEventListener("scroll", onScroll);
+      root.removeAttribute("data-pdp");
+      root.style.removeProperty("--pdp-scroll");
+    };
   }, [isOpen]);
   function showIssue(other: Issue) {
     setPicked(other);
@@ -189,45 +201,42 @@ export default function IssuePage({
             onTouchCancel={onTouchEnd}
             className="relative flex-1 min-h-0 overflow-y-auto"
           >
-            {/* Desktop: a 12-column grid (12px apart, 12px in): the issue
-                number (col 1), the title (col 3), the cover (cols 5–8),
-                the information (cols 10–12: price, "Lägg i korg",
-                description, product details). Stacked on
+            {/* Desktop: a 12-column grid (12px apart, 24px in), filling
+                the screen from 144px down to 12px above the bottom, two
+                rows: the first h-20 (80px), the second the rest.
+                  row 1: the number (col 1), the title (col 3), "Andra
+                         titlar" (col 10), close (col 12)
+                  row 2: the price and the information (cols 1–4), the
+                         other titles (cols 10–12)
+                and the cover in cols 5–8 down both rows. Stacked on
                 mobile */}
-            <div className="relative mt-36 flex flex-col gap-6 px-6 pb-12 font-baskervilleNeoText text-1 lg:grid lg:grid-cols-12 lg:gap-x-3 lg:items-start">
-              {/* Desktop: fixed to the viewport where column 1 is, 144px down */}
-              <p className="lg:fixed lg:top-36 lg:left-6 lg:w-[calc((100vw-180px)/12)]">
+            <div className="relative mt-36 flex flex-col gap-6 px-6 pb-12 lg:pb-3 font-baskervilleNeoText text-1 lg:grid lg:grid-cols-12 lg:grid-rows-[--spacing(20)_minmax(0,1fr)] lg:gap-x-3 lg:gap-y-0 lg:h-[calc(100dvh-144px)] lg:items-start">
+              <p className="[font-variant-caps:all-small-caps] lg:col-start-1 lg:row-start-1">
                 {issueNumberLabel(issue)}
               </p>
-              {/* The title, then 144px below it the other issues' titles,
-                  one per line, faded (full strength on hover); a click opens
-                  that issue */}
-              {/* Desktop: fixed where columns 3–4 are, from 144px down to 12px
-                  above the bottom; the titles list scrolls within it */}
-              <div className="flex flex-col lg:fixed lg:top-36 lg:bottom-3 lg:left-[calc(48px+(100vw-180px)/6)] lg:w-[calc((100vw-180px)/6+12px)] lg:overflow-hidden">
-                <h1 className="italic">{issueTitle(issue.title)}</h1>
-                {/* Fading out towards the bottom (a transparent gradient
-                    over the list, as a mask) */}
-                <ul className="mt-36 flex flex-col items-start list-none max-h-[50dvh] overflow-y-auto scrollbar-none lg:max-h-none lg:min-h-0 lg:flex-1 mask-[linear-gradient(to_bottom,black_30%,transparent)]">
-                  {otherIssues.map((other) => (
-                    <li key={other._id}>
-                      <button
-                        type="button"
-                        onClick={() => showIssue(other)}
-                        className="cursor-pointer text-left font-baskervilleNeoText text-foreground opacity-50 transition-opacity hover:opacity-100"
-                      >
-                        {issueTitle(other.title)}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <h1 className="italic [font-variant-caps:all-small-caps] lg:col-start-3 lg:col-span-2 lg:row-start-1">
+                {issueTitle(issue.title)}
+              </h1>
+              {/* Close (×), top right */}
+              <Button
+                variant="Link"
+                size="xs"
+                className="absolute top-0 right-6 h-auto lg:h-auto px-0 lg:px-0 lg:static lg:col-start-12 lg:row-start-1 lg:justify-self-end"
+                onClick={onClose}
+                aria-label={t("close")}
+              >
+                <CrossIcon />
+              </Button>
 
-              {/* The cover in a box as in the shop (ShopCover's), but 3:4 */}
+              {/* The cover in a box as in the shop (ShopCover's), 3:4 on
+                  mobile; on desktop cols 5–8 down both rows, the cover its
+                  full width, its height its own (shrunk to fit if taller),
+                  at the top of the box 20px down, so one cover doesn't
+                  scroll */}
               <div
                 className={cn(
                   COVER_BOX,
-                  "aspect-3/4 bg-background lg:col-start-5 lg:col-span-4",
+                  "aspect-3/4 bg-background lg:col-start-5 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:aspect-auto lg:h-full lg:self-stretch lg:items-start lg:pt-5",
                 )}
               >
                 {issue.cover?.asset && (
@@ -237,36 +246,28 @@ export default function IssuePage({
                     width={1600}
                     height={2200}
                     sizes="(min-width: 1024px) 33vw, 100vw"
-                    className={COVER_IN_BOX}
+                    className={cn(
+                      COVER_IN_BOX,
+                      "lg:w-full lg:h-auto lg:max-w-full lg:max-h-full lg:object-contain lg:object-top",
+                    )}
                     priority
                   />
                 )}
               </div>
 
-              {/* Desktop: fixed to the viewport, where columns 10–12 are, from
-                  144px down to 12px above the bottom (scrolling itself if
-                  taller), "Lägg i korg" at its bottom. Mobile: in the flow,
-                  the button fixed along the screen's bottom */}
-              <div className="flex flex-col items-start gap-6 pb-16 lg:pb-0 lg:fixed lg:top-36 lg:bottom-3 lg:right-6 lg:w-[calc((100vw-180px)/4+24px)] lg:overflow-hidden">
-                {/* The price, close (×) on the right */}
-                <div className="flex w-full items-baseline justify-between gap-3">
-                  <p>
-                    {soldOut
-                      ? t("soldOut")
-                      : issue.price != null
-                        ? `${issue.price} SEK`
-                        : null}
-                  </p>
-                  <Button
-                    variant="Link"
-                    size="xs"
-                    className="h-auto lg:h-auto px-0 lg:px-0"
-                    onClick={onClose}
-                    aria-label={t("close")}
-                  >
-                    <CrossIcon />
-                  </Button>
-                </div>
+              {/* Desktop: cols 1–4, row 2, down to the bottom (the
+                  description and details scrolling themselves if taller),
+                  "Lägg i korg" at its bottom. Mobile: in the flow, the
+                  button fixed along the screen's bottom */}
+              <div className="flex flex-col items-start gap-6 pb-16 lg:pb-0 lg:col-start-1 lg:col-span-4 lg:row-start-2 lg:h-full lg:min-h-0 lg:self-stretch lg:overflow-hidden">
+                {/* The price */}
+                <p className="[font-variant-caps:all-small-caps]">
+                  {soldOut
+                    ? t("soldOut")
+                    : issue.price != null
+                      ? `${issue.price} SEK`
+                      : null}
+                </p>
 
                 {/* The description and product details scroll on their own
                     (desktop), between the price row and "Lägg i korg", which
@@ -326,7 +327,9 @@ export default function IssuePage({
                                 key={row.label}
                                 className="grid grid-cols-3 gap-x-3"
                               >
-                                <dt className="text-neutral-600">{row.label}</dt>
+                                <dt className="text-neutral-600">
+                                  {row.label}
+                                </dt>
                                 <dd className="col-span-2">
                                   {row.values.map((v) => (
                                     <span key={v} className="block">
@@ -355,6 +358,27 @@ export default function IssuePage({
                   {soldOut ? t("soldOut") : t("addToCart")}
                 </Button>
               </div>
+
+              {/* The other issues' titles: "Andra titlar" (col 10, row 1),
+                  the titles below it (cols 10–12, row 2, scrolling
+                  themselves, fading out towards the bottom), one per line,
+                  faded (full strength on hover); a click opens that issue */}
+              <h2 className="lg:col-start-10 lg:col-span-2 lg:row-start-1">
+                {t("otherTitles")}
+              </h2>
+              <ul className="-mt-3 lg:mt-0 flex flex-col items-start list-none max-h-[50dvh] overflow-y-auto scrollbar-none lg:max-h-none lg:col-start-10 lg:col-span-3 lg:row-start-2 lg:h-full lg:min-h-0 lg:self-stretch mask-[linear-gradient(to_bottom,black_30%,transparent)]">
+                {otherIssues.map((other) => (
+                  <li key={other._id}>
+                    <button
+                      type="button"
+                      onClick={() => showIssue(other)}
+                      className="cursor-pointer text-left font-baskervilleNeoText text-foreground opacity-50 transition-opacity hover:opacity-100 [font-variant-caps:all-small-caps]"
+                    >
+                      {issueTitle(other.title)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
           </motion.div>
         </motion.aside>

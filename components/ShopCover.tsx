@@ -15,32 +15,22 @@ import { useCart } from "@/lib/contexts/CartContext";
 // korg" on the same baseline at the right (revealed on hover); sold out
 // issues say so instead
 
-// The square box an issue's cover sits in (the shop's tiles, the issue
-// page's header): a border (no shadow); the cover centred in it (COVER_IN_BOX: every cover the same
-// height, 75% of the box, its width its own)
-export const COVER_BOX =
-  "relative flex aspect-square min-h-0 overflow-hidden items-center justify-start  transition-all duration-300 bg-background hover:bg-neutral-200  p-0   ";
-export const COVER_IN_BOX =
-  "block h-full  w-auto max-w-[90%] object-left shadow";
-
-// How the cover is shown: 1 the tile's full width at its own height; 2 in
-// a square, centred; 3 in a 3:4 box, at its bottom left
-export type CoverView = 1 | 2 | 3;
-export const BOX_LOOK: Record<CoverView, string> = {
-  1: "aspect-auto",
-  2: "aspect-square items-center justify-center py-10 px-10 bg-neutral-100",
-  3: "aspect-3/4 items-end justify-start",
-};
-export const IMAGE_LOOK: Record<CoverView, string> = {
-  1: "w-full h-auto",
-  2: "w-full h-full object-contain object-center",
-  3: "w-full h-full object-contain object-left-bottom",
-};
-
-// The caption under a cover, by the view (views 1, 3: 8px down, 20px in on
-// the right; view 2: 20px down, 40px in on the left, 20px right)
-export const CAPTION_LOOK = (view: CoverView) =>
-  view === 2 ? "pt-5 pl-10 pr-5" : "mt-2 pl-0 pr-5";
+// The cover styles live in lib/coverStyles (shared with server pages)
+import {
+  BOX_LOOK,
+  CAPTION_LOOK,
+  COVER_BOX,
+  IMAGE_LOOK,
+  type CoverView,
+} from "@/lib/coverStyles";
+export {
+  BOX_LOOK,
+  CAPTION_LOOK,
+  COVER_BOX,
+  COVER_IN_BOX,
+  IMAGE_LOOK,
+  type CoverView,
+} from "@/lib/coverStyles";
 
 export default function ShopCover({
   issue,
@@ -72,7 +62,9 @@ export default function ShopCover({
           // clipped, so the covers' shadows show at the edges
           "w-full overflow-visible hover:opacity-90",
           BOX_LOOK[view],
-          soldOut && "opacity-30 bg-neutral-100",
+          // Sold out: a border in the theme's colour (the cover faded,
+          // a cross over it, below)
+          soldOut && "border border-primary bg-neutral-100",
         )}
       >
         {issue.cover?.asset && (
@@ -88,8 +80,29 @@ export default function ShopCover({
             className={cn(
               "block drop-shadow-[0_1px_3px_rgb(0_0_0/0.15)]",
               IMAGE_LOOK[view],
+              // Sold out: faded and a little blurred
+              soldOut && "opacity-30 blur-[2px]",
             )}
           />
+        )}
+        {/* Sold out: a big cross over the faded cover, corner to corner
+            of the box, in the theme's colour (1px lines whatever the box's
+            size) */}
+        {soldOut && (
+          <svg
+            aria-hidden
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 size-full text-primary"
+          >
+            <path
+              d="M0 0 L100 100 M100 0 L0 100"
+              stroke="currentColor"
+              strokeWidth={1}
+              vectorEffect="non-scaling-stroke"
+              fill="none"
+            />
+          </svg>
         )}
       </Link>
 

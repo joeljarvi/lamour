@@ -1,8 +1,9 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
+  bySeriesPart,
   useArticles,
   type Article,
   type Series,
@@ -99,17 +100,32 @@ export default function ArticlesPageClient({
   const [listKind, setListKind] = useState<"author" | "series" | "category">(
     "author",
   );
+  // Opened with ?filter=series (or author / category, e.g. from a
+  // series' page): that list open from the start
+  useEffect(() => {
+    const kind = new URLSearchParams(window.location.search).get("filter");
+    if (kind === "series" || kind === "author" || kind === "category") {
+      // After hydration on purpose (the server doesn't see the query)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setListKind(kind);
+      setFilterOpen(true);
+    }
+  }, []);
 
   const filtered = articles.filter(
     (a) => matchesFilters(a, filters) && matchesSearch(a, query),
   );
-  // Newest first as they come, or A–Ö
+  // Newest first as they come, or A–Ö. A series' page: in its order, part
+  // 1 first (bySeriesPart: its number in Sanity, else oldest first),
+  // unless sorted A–Ö
   const visibleArticles =
     sort === "az"
       ? [...filtered].sort((a, b) =>
           articleTitle(a.title).localeCompare(articleTitle(b.title), "sv"),
         )
-      : filtered;
+      : seriesSlug
+        ? [...filtered].sort(bySeriesPart)
+        : filtered;
 
   // The grid's items: each article outside a series on its own, and each
   // series once, as one cover holding its (shown) articles, at the place
@@ -151,11 +167,6 @@ export default function ArticlesPageClient({
         "sv",
       ),
     );
-
-  // The chosen series (its document, for its about text)
-  const chosenSeries = filters.series
-    ? series.find((s) => s.title === filters.series)
-    : undefined;
 
   // The filter lists: each its "all" option and its options (value,
   // label)
@@ -244,7 +255,8 @@ export default function ArticlesPageClient({
   // The grid's columns: two on mobile; six (view 1) or four (2, 3)
   const COLS = cn(
     "grid-cols-2",
-    gridView === 1 ? "lg:grid-cols-6" : "lg:grid-cols-4",
+    // View 1: items lined up at their tops
+    gridView === 1 ? "lg:grid-cols-6 items-start" : "lg:grid-cols-4",
   );
   const sortName = {
     latest: tFilter("recentlyAdded"),
@@ -259,35 +271,26 @@ export default function ArticlesPageClient({
           <div className="flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:grid lg:grid-cols-12 lg:gap-x-3">
             {/* "Artiklar" with the number shown raised, then the sort
                 (italic; a click switches it) */}
-            <h2 className="font-baskervilleNeoText text-1 flex gap-x-3 lg:col-span-2">
-              <span>
-                {t("articles")}
-                <sup className="ml-0.5">{items.length}</sup>
-              </span>
-              <button
-                type="button"
-                onClick={() => setSort(sort === "latest" ? "az" : "latest")}
-                aria-label={`${tFilter("sortBy")}: ${sortName[sort]}`}
-                className="cursor-pointer text-left italic transition-opacity hover:opacity-60"
-              >
-                {sortName[sort]}
-              </button>
+            {/* Col 1: "Filter", a heading */}
+            <h2 className="font-baskervilleNeoText text-1 lg:col-span-2">
+              {tFilter("filterButton")}
             </h2>
 
-            {/* From col 3 (under the navbar's pages): the filters, "Rensa
-                filter" while anything is chosen or searched, the search;
-                24px apart. The open list below them */}
+            {/* Cols 3–6 (from under the navbar's pages): the filters
+                ("Författare", "Serier", "Kategorier"; each list opening
+                beside its button), "Rensa filter" while anything is chosen
+                or searched; 24px apart */}
             <div
               id="filter"
               data-section="filter"
-              className="z-40 flex min-w-0 flex-1 flex-col items-stretch h-auto pStyle normal-case lg:col-start-3 lg:col-span-7"
+              className="z-40 flex min-w-0 flex-1 flex-col items-stretch h-auto pStyle normal-case lg:col-start-3 lg:col-span-4"
             >
               <div className="relative flex min-w-0 flex-row flex-wrap items-baseline gap-x-6 gap-y-3 h-auto w-full">
                 {(
                   [
-                    ["author", tFilter("authors")],
                     ["series", t("series")],
                     ["category", tFilter("categories")],
+                    ["author", tFilter("authors")],
                   ] as const
                 )
                   // A series' page: "Författare" only
@@ -311,35 +314,6 @@ export default function ArticlesPageClient({
                         >
                           {label}
                         </Button>
-                        {/* Its list, open right beside it (wrapping onto
-                          more lines if long): "Alla …" (clears the choice),
-                          then each option (title case); the chosen one
-                          italic, the rest faded */}
-                        {shown && open && (
-                          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-                            {[undefined, ...open.options].map((option) => {
-                              const on = filters[open.key] === option?.value;
-                              return (
-                                <Button
-                                  key={option?.value ?? "all"}
-                                  variant="Link"
-                                  size="xs"
-                                  aria-pressed={on}
-                                  onClick={() =>
-                                    choose(open.key, option?.value)
-                                  }
-                                  className={cn(
-                                    NAV_SIZE,
-                                    "px-0 lg:px-0 normal-case lg:normal-case tracking-normal lg:tracking-normal transition-opacity hover:opacity-100",
-                                    on ? "italic" : "opacity-50",
-                                  )}
-                                >
-                                  {option ? titleCase(option.label) : open.all}
-                                </Button>
-                              );
-                            })}
-                          </div>
-                        )}
                       </Fragment>
                     );
                   })}
@@ -353,13 +327,24 @@ export default function ArticlesPageClient({
                     {tFilter("clearFilters")}
                   </Button>
                 )}
+                {/* While a list is open: "Stäng filter" (closes it) */}
+                {filterOpen && (
+                  <Button
+                    variant="Link"
+                    size="xs"
+                    className={BTN}
+                    onClick={() => setFilterOpen(false)}
+                  >
+                    {tFilter("closeFilter")}
+                  </Button>
+                )}
               </div>
             </div>
 
-            {/* The search, in cols 10–11 (titles, authors, series; narrows
+            {/* The search, in col 7 (titles, authors, series; narrows
                 the open list); a cross on the right that empties it */}
             {
-              <div className="group relative w-40 shrink min-w-0 -ml-2 lg:w-auto lg:col-start-10 lg:col-span-2">
+              <div className="group relative w-40 shrink min-w-0 -ml-2 lg:w-auto lg:col-start-7 lg:col-span-2">
                 <Input
                   type="search"
                   value={query}
@@ -380,30 +365,63 @@ export default function ArticlesPageClient({
               </div>
             }
 
-            {/* "1 2 3": how the covers show (col 12, on the right); the
-                chosen one italic */}
-            <div className="ml-auto flex items-baseline justify-end gap-x-3 lg:ml-0 lg:col-start-12">
-              {([1, 2, 3] as const).map((view) => (
-                <Button
-                  key={view}
-                  variant="Link"
-                  size="xs"
-                  aria-pressed={gridView === view}
-                  aria-label={`${tFilter("view")} ${view}`}
-                  onClick={() => setGridView(view)}
-                  className={BTN}
-                >
-                  {view}
-                </Button>
-              ))}
+            {/* Cols 9–12, on the right: the sort (italic; a click
+                switches it), 24px on "1 2 3" (how the covers show; the
+                chosen one italic) */}
+            <div className="ml-auto flex items-baseline justify-end gap-x-6 lg:ml-0 lg:col-start-9 lg:col-span-4">
+              <button
+                type="button"
+                onClick={() => setSort(sort === "latest" ? "az" : "latest")}
+                aria-label={`${tFilter("sortBy")}: ${sortName[sort]}`}
+                className="cursor-pointer text-left italic transition-opacity hover:opacity-60 font-baskervilleNeoText text-1"
+              >
+                {sortName[sort]}
+              </button>
+              <div className="flex items-baseline gap-x-3">
+                {([1, 2, 3] as const).map((view) => (
+                  <Button
+                    key={view}
+                    variant="Link"
+                    size="xs"
+                    aria-pressed={gridView === view}
+                    aria-label={`${tFilter("view")} ${view}`}
+                    onClick={() => setGridView(view)}
+                    className={BTN}
+                  >
+                    {view}
+                  </Button>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* With a series chosen, its about text */}
-          {!seriesSlug && chosenSeries?.aboutText && (
-            <p className="pStyle max-w-prose py-5 lg:px-2">
-              {chosenSeries.aboutText}
-            </p>
+          {/* The open list, below the filter row, as the shop's: a line
+              along its top from col 1 to col 12 (20px in from the screen's
+              sides), the options from col 3: "Alla …" (clears the choice),
+              then each option (title case); the chosen one italic, the rest
+              faded */}
+          {open && (
+            <div className="-mx-3 px-5">
+              <div className="border-y border-foreground lg:grid lg:grid-cols-12 lg:gap-x-3">
+                <div className="flex flex-wrap gap-x-3 gap-y-3 justify-start h-auto max-h-dvh overflow-y-auto scrollbar-none bg-background py-5 text-1 normal-case font-baskervilleNeoText [&_button]:font-baskervilleNeoText lg:col-start-3 lg:col-span-10">
+                  {[undefined, ...open.options].map((option) => {
+                    const on = filters[open.key] === option?.value;
+                    return (
+                      <Button
+                        key={option?.value ?? "all"}
+                        variant="Link"
+                        size="linkSize"
+                        aria-pressed={on}
+                        onClick={() => choose(open.key, option?.value)}
+                        className={`transition-opacity hover:opacity-100 text-1 ${on ? "italic" : "opacity-50"}`}
+                      >
+                        {option ? titleCase(option.label) : open.all}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           )}
 
           {/* The covers: six a row (view 1) or four (2, 3), 20px apart and

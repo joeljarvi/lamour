@@ -79,18 +79,22 @@ export default function ArticleFooter({ slug }: { slug: string }) {
     // Bottom padding clears the reader's fixed bottom bar (h-12)
     <footer
       className={cn(
-        "flex flex-col gap-24 lg:gap-6 w-full px-6 lg:px-12 pt-24 pb-36  bg-background text-foreground",
+        // The navbar's 12 columns (20px in, 12px apart)
+        "grid grid-cols-12 gap-x-3 gap-y-24 lg:gap-y-6 w-full px-5 pt-24 pb-36 bg-background text-foreground",
         color,
       )}
     >
-      {/* Colophon: one row per detail, the label on the left */}
-      <dl className="flex flex-col w-full lg:w-1/2 mx-auto font-baskervilleNeoText text-xs  gap-6">
+      {/* Colophon: one row per detail, on the 12 columns: the label in
+          cols 1–2, the value from col 3 (mobile: one under the other) */}
+      <dl className="col-span-12 grid grid-cols-12 gap-x-3 gap-y-6 font-baskervilleNeoText text-xs">
         {colophon.map((row) => (
-          <div key={row.label} className="flex flex-col gap-2   ">
-            <dt className="text-neutral-600 uppercase tracking-widest">
+          <div key={row.label} className="contents">
+            <dt className="col-span-12 lg:col-start-1 lg:col-span-2 text-neutral-600 uppercase tracking-widest">
               {row.label}
             </dt>
-            <dd className="pStyle">{row.value}</dd>
+            <dd className="col-span-12 -mt-4 lg:mt-0 lg:col-start-3 lg:col-span-8 pStyle">
+              {row.value}
+            </dd>
           </div>
         ))}
       </dl>
@@ -98,8 +102,10 @@ export default function ArticleFooter({ slug }: { slug: string }) {
       {/* Previous and next in the series (when it's in one and they
           exist), and back to the articles; above the next-article panel,
           which opens the next article once it's fully in view */}
-      <nav className="flex w-full lg:w-1/2 mx-auto items-baseline justify-between gap-6 font-baskervilleNeoText text-sm normal-case tracking-wide">
-        <span className="flex-1">
+      {/* Desktop: previous in cols 1–2, back from col 3, next in cols
+          10–12 (on the right) */}
+      <nav className="col-span-12 flex items-baseline justify-between gap-6 lg:grid lg:grid-cols-12 lg:gap-x-3 font-baskervilleNeoText text-sm normal-case tracking-wide">
+        <span className="flex-1 lg:col-span-2">
           {prev && (
             <Link
               href={`/articles/${prev.slug.current}`}
@@ -111,11 +117,11 @@ export default function ArticleFooter({ slug }: { slug: string }) {
         </span>
         <Link
           href="/articles"
-          className="shrink-0 hover:underline underline-offset-4"
+          className="shrink-0 lg:col-start-3 lg:col-span-7 hover:underline underline-offset-4"
         >
           {t("backToArticles")}
         </Link>
-        <span className="flex-1 text-right">
+        <span className="flex-1 text-right lg:col-start-10 lg:col-span-3">
           {next && (
             <Link
               href={`/articles/${next.slug.current}`}
@@ -133,7 +139,7 @@ export default function ArticleFooter({ slug }: { slug: string }) {
           ref={nextRef}
           href={`/articles/${next.slug.current}`}
           className={cn(
-            "-mx-6 lg:-mx-12 -mb-36 flex h-dvh flex-col items-center justify-center gap-6 px-6 text-center bg-background text-foreground",
+            "col-span-12 -mx-5 -mb-36 flex h-dvh flex-col items-center justify-center gap-6 px-6 text-center bg-background text-foreground",
             tileColor(articles.indexOf(next), next.color),
           )}
         >

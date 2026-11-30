@@ -9,6 +9,9 @@ export type Article = {
   author?: { name: string; slug: { current: string } };
   issue?: { title: string; issueNumber: number };
   series?: { title: string; slug: { current: string } };
+  // Its number in the series (1 = first), set in Sanity; unset: ordered
+  // by its publish date
+  seriesPart?: number;
   coverImage?: { asset: { _ref: string }; alt?: string };
   publishedAt?: string;
   bodyLength?: number;
@@ -58,24 +61,32 @@ export function useArticles() {
 // the last, or isn't in a series
 // The previous (older) article in the same series as `currentSlug` (the
 // list is newest first, so the nearest one after it), or null
-export function usePrevInSeries(currentSlug: string) {
+// The parts before and after the one with this slug in its series, in
+// the series' order (bySeriesPart); null at either end, or outside a series
+function useSeriesNeighbours(currentSlug: string) {
   const { articles } = useArticles();
-  const index = articles.findIndex((a) => a.slug.current === currentSlug);
-  const seriesSlug = articles[index]?.series?.slug.current;
-  if (!seriesSlug) return null;
-  for (let i = index + 1; i < articles.length; i++) {
-    if (articles[i].series?.slug.current === seriesSlug) return articles[i];
-  }
-  return null;
+  const seriesSlug = articles.find((a) => a.slug.current === currentSlug)
+    ?.series?.slug.current;
+  if (!seriesSlug) return { prev: null, next: null };
+  const parts = articles
+    .filter((a) => a.series?.slug.current === seriesSlug)
+    .sort(bySeriesPart);
+  const i = parts.findIndex((a) => a.slug.current === currentSlug);
+  return { prev: parts[i - 1] ?? null, next: parts[i + 1] ?? null };
+}
+export function usePrevInSeries(currentSlug: string) {
+  return useSeriesNeighbours(currentSlug).prev;
+}
+export function useNextInSeries(currentSlug: string) {
+  return useSeriesNeighbours(currentSlug).next;
 }
 
-export function useNextInSeries(currentSlug: string) {
-  const { articles } = useArticles();
-  const index = articles.findIndex((a) => a.slug.current === currentSlug);
-  const seriesSlug = articles[index]?.series?.slug.current;
-  if (!seriesSlug) return null;
-  for (let i = index - 1; i >= 0; i--) {
-    if (articles[i].series?.slug.current === seriesSlug) return articles[i];
-  }
-  return null;
+// A series' order: by the part number set in Sanity (seriesPart), then by
+// publish date, oldest first (articles without a number after those with
+// one)
+export function bySeriesPart(a: Article, b: Article) {
+  const pa = a.seriesPart ?? Infinity;
+  const pb = b.seriesPart ?? Infinity;
+  if (pa !== pb) return pa - pb;
+  return (a.publishedAt ?? "").localeCompare(b.publishedAt ?? "");
 }

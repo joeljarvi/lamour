@@ -192,6 +192,7 @@ export const articlesQuery = groq`*[_type == "article"] | order(coalesce(publish
     series->title == "Intervjuer" => null,
     series->{title, slug}
   ),
+  seriesPart,
   coverImage,
   publishedAt,
   color,
@@ -210,6 +211,7 @@ export const articleBySlugQuery = groq`*[_type == "article" && slug.current == $
   "author": author->{name, slug, image, bio},
   "issue": issue->{title, issueNumber, slug},
   "series": series->{title, slug, coverImage { asset->, alt }},
+  seriesPart,
   body,
   category,
   publishedAt,
