@@ -52,6 +52,80 @@ export default defineType({
       "The EU (outside Sweden), Norway, Iceland, Switzerland and the UK",
     ),
     zoneRates("world", "Rest of the world", "Everywhere else"),
+    // More ways to send an order (express, tracked…): offered at checkout
+    // next to the standard shipping once the buyer's address is given
+    defineField({
+      name: "extraOptions",
+      title: "Extra shipping options",
+      description:
+        "More ways to send an order (e.g. Express, Tracked), shown at checkout next to the standard shipping. Each costs the zone's price by weight plus its own extra",
+      type: "array",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "shippingOption",
+          fields: [
+            defineField({
+              name: "title",
+              title: "Name (Swedish)",
+              type: "string",
+              description: "e.g. “Express”, “Spårbar”",
+              validation: (r) => r.required(),
+            }),
+            defineField({
+              name: "titleEn",
+              title: "Name (English)",
+              type: "string",
+              description:
+                "Shown on the English site (the Swedish one if empty)",
+            }),
+            defineField({
+              name: "zones",
+              title: "Offered to",
+              type: "array",
+              of: [{ type: "string" }],
+              options: {
+                list: [
+                  { title: "Sweden", value: "sweden" },
+                  { title: "Europe", value: "europe" },
+                  { title: "Rest of the world", value: "world" },
+                ],
+                layout: "grid",
+              },
+              validation: (r) => r.required().min(1),
+            }),
+            defineField({
+              name: "extra",
+              title: "Extra (kr)",
+              type: "number",
+              description:
+                "Added to the zone's price by weight (0: the same price)",
+              initialValue: 0,
+              validation: (r) => r.required().min(0),
+            }),
+            defineField({
+              name: "minDays",
+              title: "Delivery, at the earliest (business days)",
+              type: "number",
+              validation: (r) => r.min(0).integer(),
+            }),
+            defineField({
+              name: "maxDays",
+              title: "Delivery, at the latest (business days)",
+              type: "number",
+              validation: (r) => r.min(0).integer(),
+            }),
+          ],
+          preview: {
+            select: { title: "title", extra: "extra", zones: "zones" },
+            prepare: ({ title, extra, zones }) => ({
+              title: `${title ?? "?"} (+${extra ?? 0} kr)`,
+              subtitle: (zones ?? []).join(", "),
+            }),
+          },
+        }),
+      ],
+    }),
     // Picking the order up at the office instead of having it sent
     defineField({
       name: "pickupEnabled",

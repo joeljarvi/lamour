@@ -45,7 +45,18 @@ export default async function ArticlesPage({
   return (
     <section className="theme-redwine relative flex flex-col w-full  ">
       <ColorTheme name="redwine" />
-      <HomeHero image={heroImage} text={heroText} />
+      <HomeHero
+        // Hidden for now
+        hidden
+        image={heroImage}
+        title={locale === "sv" ? "Artiklar" : "Articles"}
+        text={heroText}
+        // "Artiklar ☟": down to the articles' grid
+        jump={{
+          label: locale === "sv" ? "Artiklar" : "Articles",
+          target: "articles-grid",
+        }}
+      />
       <ArticlesPageClient />
     </section>
   );

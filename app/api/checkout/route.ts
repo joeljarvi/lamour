@@ -9,9 +9,7 @@ import {
   subscriptionPlanQuery,
 } from "@/lib/sanity/queries";
 import {
-  isDelivery,
   shippingPrice,
-  type Delivery,
   ZONE_COUNTRIES,
   type ShippingRates,
   type ShippingZone,
@@ -48,12 +46,14 @@ const ore = (kr: number) => Math.round(kr * 100);
 const error = (message: string, status = 400) =>
   NextResponse.json({ error: message }, { status });
 
-// Starts an embedded Stripe Checkout and returns its client secret, for
-// either
-//  - the cart: { items: [{ id, quantity, subscription? }], zone, locale }
-//    — issues (prices, titles and weights from Sanity; shipping from
-//    Shipping Rates by their total weight and the chosen zone, or zone
-//    "pickup": collected at the office, free, no address) and at most one
+// Starts a Stripe Checkout (Checkout Elements: our own checkout page,
+// built from Stripe's fields) and returns its client secret, and whether
+// its shipping is set from the address (dynamicShipping), for either
+//  - the cart: { items: [{ id, quantity, subscription? }], locale }
+//    — issues (prices, titles and weights from Sanity; the shipping
+//    options set by /api/checkout/shipping from the buyer's address, by
+//    their total weight; pickup at the office among them when offered) and
+//    at most one
 //    subscription plan (subscription: true; its price and interval from
 //    Sanity, shipping included; then everything goes to the plan's zone,
 //    the issues and their shipping charged with its first payment); or
@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
     if (!plan) return error("That subscription isn't offered", 404);
 
     const session = await stripe.checkout.sessions.create({
-      ui_mode: "embedded_page",
+      ui_mode: "elements",
       mode: "subscription",
       locale: stripeLocale,
       return_url: returnUrl,
@@ -120,7 +120,10 @@ export async function POST(request: NextRequest) {
       },
       metadata: { kind: "subscription", planId: plan._id },
     });
-    return NextResponse.json({ clientSecret: session.client_secret });
+    return NextResponse.json({
+      clientSecret: session.client_secret,
+      dynamicShipping: false,
+    });
   }
 
   // ── The cart: issues, and at most one subscription plan ──
@@ -165,38 +168,26 @@ export async function POST(request: NextRequest) {
       409,
     );
 
-  // Where it goes: with a subscription always posted to the plan's zone
-  // (the issues with it too); otherwise the chosen zone, or "pickup"
-  // (collected at the office, if offered in Shipping Rates)
-  let delivery: Delivery;
-  if (plan) delivery = plan.zone;
-  else if (isDelivery(body.zone)) delivery = body.zone;
-  else return error("Choose where to ship to");
-  const pickup = delivery === "pickup";
-  if (pickup && !rates?.pickupEnabled)
-    return error("Pickup isn't offered right now", 409);
-
-  // The issues' shipping by their total weight (an issue without a
-  // weight in Sanity counts as 0 g); nothing when picked up, or with no
-  // issues (a subscription's shipping is in its price)
+  // The issues' total weight (an issue without a weight in Sanity counts
+  // as 0 g): the shipping price follows from it
   const grams = issues.reduce(
     (sum, issue) => sum + (issue.weight ?? 0) * quantities.get(issue._id)!,
     0,
   );
+
+  // Without a subscription: the shipping is chosen in the checkout once
+  // the buyer has given their address (/api/checkout/shipping sets the
+  // options for its country, pickup at the office among them when offered)
+  const dynamic = !plan;
+
+  // With a subscription everything is posted to the plan's zone: the
+  // issues' shipping by their weight, charged once as a line of its own
+  // (Stripe's shipping options are for one-off payments)
   const shipping =
-    pickup || issues.length === 0
-      ? 0
-      : shippingPrice(rates, delivery as ShippingZone, grams);
+    plan && issues.length > 0 ? shippingPrice(rates, plan.zone, grams) : 0;
   if (shipping == null)
     return error("There's no shipping price for that destination yet", 409);
-  const pickupAddress = rates?.pickupAddress?.trim();
-  const shippingName = pickup
-    ? locale === "sv"
-      ? "Hämtas på kontoret"
-      : "Pickup at the office"
-    : locale === "sv"
-      ? "Frakt"
-      : "Shipping";
+  const shippingName = locale === "sv" ? "Frakt" : "Shipping";
 
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [
     // The subscription: charged every period (shipping included)
@@ -257,63 +248,42 @@ export async function POST(request: NextRequest) {
   ];
 
   const session = await stripe.checkout.sessions.create({
-    ui_mode: "embedded_page",
+    ui_mode: "elements",
     // A subscription in the cart: a subscription checkout (the issues and
     // their shipping on its first payment); otherwise a one-off payment
     mode: plan ? "subscription" : "payment",
     locale: stripeLocale,
     return_url: returnUrl,
     line_items: lineItems,
-    // Sent: a shipping address in the zone's countries. Picked up: no
-    // address, but a phone number (to say it's ready), and where to
-    // collect it shown by the pay button
-    ...(pickup
-      ? {
-          phone_number_collection: { enabled: true },
-          ...(pickupAddress
-            ? {
-                custom_text: {
-                  submit: {
-                    message:
-                      `${locale === "sv" ? "Hämtas på" : "Pick up at"}: ${pickupAddress}`.slice(
-                        0,
-                        1200,
-                      ),
-                  },
-                },
-              }
-            : {}),
-        }
-      : {
-          shipping_address_collection: {
-            allowed_countries: [...ZONE_COUNTRIES[delivery as ShippingZone]],
-          },
-        }),
-    // One-off payments: shipping as Stripe's shipping option
-    ...(plan
-      ? {}
-      : {
-          shipping_options: [
-            {
-              shipping_rate_data: {
-                type: "fixed_amount" as const,
-                display_name: shippingName,
-                fixed_amount: { amount: ore(shipping), currency: "sek" },
-              },
-            },
+    // The address: in the plan's zone with a subscription; otherwise
+    // anywhere shipped to, the shipping options set from our server once
+    // it's given (server_only: the browser can't change the address or
+    // the options itself)
+    shipping_address_collection: {
+      allowed_countries: plan
+        ? [...ZONE_COUNTRIES[plan.zone]]
+        : [
+            ...ZONE_COUNTRIES.sweden,
+            ...ZONE_COUNTRIES.europe,
+            ...ZONE_COUNTRIES.world,
           ],
-        }),
+    },
+    ...(dynamic
+      ? { permissions: { update_shipping_details: "server_only" as const } }
+      : {}),
     metadata: {
       kind: plan
         ? issues.length
           ? "subscription+issues"
           : "subscription"
         : "issues",
-      delivery,
+      ...(plan ? { delivery: plan.zone, planId: plan._id } : {}),
       grams: String(grams),
-      ...(plan ? { planId: plan._id } : {}),
     },
   });
 
-  return NextResponse.json({ clientSecret: session.client_secret });
+  return NextResponse.json({
+    clientSecret: session.client_secret,
+    dynamicShipping: dynamic,
+  });
 }

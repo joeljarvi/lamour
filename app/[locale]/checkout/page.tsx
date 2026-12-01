@@ -26,8 +26,11 @@ export default async function CheckoutPage({
   ]);
 
   return (
-    <section className="min-h-dvh w-full px-3 pt-24 pb-24 lg:pl-0 lg:ml-(--layout-ml) lg:pr-(--layout-mr) lg:transition-[margin,padding] lg:duration-500 lg:ease-in-out">
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 lg:mx-0">
+    // 20px in all round (p-5); its top below the navbar (pt-24). Desktop:
+    // the 12 columns, the title and the form in cols 3–9 (the form in two:
+    // cols 3–6 and 7–9)
+    <section className="min-h-dvh w-full p-5 pt-24 lg:grid lg:grid-cols-12 lg:gap-x-3 lg:items-start">
+      <div className="flex w-full max-w-2xl flex-col gap-6 lg:max-w-none lg:col-start-3 lg:col-span-7">
         <h1 className="pStyle">{t("title")}</h1>
         <CheckoutClient
           planId={plan}

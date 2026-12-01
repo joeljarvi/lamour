@@ -42,6 +42,8 @@ export default async function Home({
         className="pointer-events-none absolute inset-x-0 hidden top-0 h-[50vh] bg-linear-to-b from-secondary to-transparent"
       />
       <HomeHero
+        // Hidden for now
+        hidden
         image={heroImage}
         // "Affär ☟": down to the shop's grid
         jump={{

@@ -800,7 +800,7 @@ export default function LLNav() {
             the links in a column below "Meny", like the desktop menu ── */}
         <div
           // Below the header (which sits 24px down: top-6)
-          className={`flex flex-col flex-1 min-h-0 mt-6 pt-3 px-3 overflow-y-auto overscroll-contain lg:hidden ${navOpen ? "" : "hidden"}`}
+          className={`flex flex-col flex-1 min-h-0 mt-40  px-5 overflow-y-auto overscroll-contain lg:hidden ${navOpen ? "" : "hidden"}`}
         >
           <AnimatePresence>
             {navOpen && (
@@ -809,7 +809,7 @@ export default function LLNav() {
                 pathname={pathname}
                 close={() => setNavOpen(false)}
                 // A column; the links as the bar's other text (text-1)
-                listClassName="flex flex-col items-start list-none pt-3 pb-3"
+                listClassName="flex flex-col items-start list-none gap-y-0"
                 linkClassName="text-1 normal-case tracking-normal"
               />
             )}

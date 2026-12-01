@@ -266,13 +266,11 @@ export default function ArticlesPageClient({
 
   return (
     <div className="min-h-dvh px-3">
-      <section className="pb-24">
-        {/* Desktop: "Drunk" in col 12, at the right (20px in), level with
-            the filter row; it stays there (sticky, 20px from the top)
-            while this section scrolls by */}
-        <div className="pointer-events-none sticky top-5 z-80 hidden h-0 lg:block">
-          <DrunkToggle className="pointer-events-auto absolute top-3 right-2 w-auto" />
-        </div>
+      {/* id: the articles hero's "Artiklar ☟" scrolls here */}
+      <section
+        id="articles-grid"
+        className={cn("pb-24", !seriesSlug && "mt-48")}
+      >
         <div className="pt-3 flex flex-col gap-3">
           {/* One row, on the navbar's 12 columns (20px in, 12px apart) */}
           <div className="flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:grid lg:grid-cols-12 lg:gap-x-3">
@@ -354,14 +352,17 @@ export default function ArticlesPageClient({
             {/* The search, in col 7 (titles, authors, series; narrows
                 the open list); a cross on the right that empties it */}
             <>
-              <div className="group relative hidden w-40 shrink min-w-0 -ml-2 lg:block lg:w-auto lg:col-start-7 lg:col-span-2">
+              {/* "Drunk" (the drunk filter): col 10 on desktop; on mobile in the
+                  row, in the search's place */}
+              <DrunkToggle className="w-auto justify-self-start lg:col-start-10 lg:col-span-1 lg:row-start-1" />
+              <div className="group relative hidden w-40 shrink min-w-0 -ml-2 lg:block lg:w-auto lg:col-start-7 lg:col-span-2 lg:row-start-1 lg:translate-y-px">
                 <Input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={tFilter("searchPlaceholder")}
                   aria-label={tFilter("search")}
-                  className={`peer ${SEARCH_LOOK} h-auto px-4 pr-9 ${NAV_SIZE} lg:pr-5 lg:pt-[0.3em]`}
+                  className={`peer ${SEARCH_LOOK} h-auto px-4 pr-9 ${NAV_SIZE} lg:pr-5 lg:leading-[1.35]`}
                 />
                 <button
                   type="button"

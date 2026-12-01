@@ -13,6 +13,7 @@ export default function HomeHero({
   title = "En tids skrift",
   text = ABOUT_TEXT,
   jump,
+  hidden = false,
 }: {
   image?: { asset?: unknown; alt?: string } | null;
   // The italic title and the text below it (default: the home page's)
@@ -21,7 +22,11 @@ export default function HomeHero({
   // A button near the hero's bottom ("Affär ☟") that scrolls down to the
   // element with this id (the shop's grid…)
   jump?: { label: string; target: string };
+  hidden?: boolean;
 }) {
+  // Hidden (for now on the home and articles pages; their content starts
+  // 192px down instead: mt-48)
+  if (hidden) return null;
   return (
     <GridHero
       title={title}
@@ -33,8 +38,12 @@ export default function HomeHero({
       bigTitle={false}
       // Mobile: at least the screen less 60px, so the top 60px of what
       // follows (the shop's grid…) shows below it; desktop: the screen's
-      // height
-      className="min-h-[calc(100svh-60px)] lg:min-h-0 lg:h-screen lg:pb-40 lg:overflow-hidden"
+      // height. Its text and image centred vertically in it (80px clear
+      // of the navbar on mobile)
+      className="flex flex-col justify-center pt-20! pb-10 min-h-[calc(100svh-60px)] lg:min-h-0 lg:h-screen lg:pt-0! lg:pb-0 lg:overflow-hidden"
+      // No fixed row heights, gaps or padding in the grid, so what's
+      // centred is just the text and the image
+      gridClassName="lg:grid-rows-none! lg:gap-y-0! lg:pt-0! lg:pb-0!"
       extra={
         jump && (
           // 80px from the hero's bottom, in col 3 (col 2 on mobile): the

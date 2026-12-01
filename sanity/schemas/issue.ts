@@ -1,4 +1,5 @@
 import { defineField, defineType } from "sanity";
+import { blockquoteStyle } from "./blockquoteStyle";
 
 export default defineType({
   name: "issue",
@@ -131,7 +132,7 @@ export default defineType({
             { title: "Normal", value: "normal" },
             { title: "Heading 1", value: "h1" },
             { title: "Heading 2", value: "h2" },
-            { title: "Blockquote", value: "blockquote" },
+            blockquoteStyle,
             { title: "Quote", value: "quote" },
           ],
           lists: [],

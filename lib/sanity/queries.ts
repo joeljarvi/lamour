@@ -127,7 +127,8 @@ export const shippingRatesQuery = groq`*[_id == "shippingRates"][0] {
   europe[] { maxWeight, price },
   world[] { maxWeight, price },
   pickupEnabled,
-  pickupAddress
+  pickupAddress,
+  extraOptions[] { title, titleEn, zones, extra, minDays, maxDays }
 }`;
 
 // The subscription plans offered on the subscribe page, in order

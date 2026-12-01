@@ -8,6 +8,7 @@ export const isShippingZone = (value: unknown): value is ShippingZone =>
   typeof value === "string" && (SHIPPING_ZONES as string[]).includes(value);
 
 // ISO country codes Stripe may take the shipping address in, per zone
+// prettier-ignore
 export const ZONE_COUNTRIES = {
   sweden: ["SE"],
   // The EU outside Sweden, plus Norway, Iceland, Switzerland, the UK
@@ -35,9 +36,20 @@ export const isDelivery = (value: unknown): value is Delivery =>
 // A zone's price steps: up to `maxWeight` grams costs `price` kr; and
 // whether (and where) orders can be picked up instead
 export type RateStep = { maxWeight: number; price: number };
+// A further way to send an order (Shipping Rates' Extra shipping options):
+// the zone's price by weight plus `extra` kr, in the zones listed
+export type ExtraShippingOption = {
+  title: string;
+  titleEn?: string | null;
+  zones?: ShippingZone[] | null;
+  extra?: number | null;
+  minDays?: number | null;
+  maxDays?: number | null;
+};
 export type ShippingRates = Partial<Record<ShippingZone, RateStep[] | null>> & {
   pickupEnabled?: boolean | null;
   pickupAddress?: string | null;
+  extraOptions?: ExtraShippingOption[] | null;
 };
 
 // The shipping price (kr) for an order of `grams` to `zone`: the first step

@@ -240,13 +240,7 @@ export default function ShopClient() {
               filtered): the heading and the filter controls side by side
               above, the issues in all four columns below */}
           {/* id: the home hero's "Affär ☟" scrolls here */}
-          <section id="shop-grid">
-            {/* Desktop: "Drunk" in col 12, at the right (20px in), level with
-                  the filter row; it stays there (sticky, 20px from the top)
-                  while this section scrolls by */}
-            <div className="pointer-events-none sticky top-5 z-80 hidden h-0 lg:block">
-              <DrunkToggle className="pointer-events-auto absolute top-3 right-2 w-auto" />
-            </div>
+          <section id="shop-grid" className="mt-48">
             {/* The line above the section, sticking right below the navbar
                 while the section is on screen (the heading 12px under it) */}
 
@@ -346,7 +340,10 @@ export default function ShopClient() {
                     right); the chosen one italic */}
                 {/* Col 7: the search (titles, contributors…), a cross
                     inside it on the right that empties it */}
-                <div className="group relative hidden w-40 shrink min-w-0 -ml-2 lg:block lg:w-auto lg:col-start-7 lg:col-span-2">
+                {/* "Drunk" (the drunk filter): col 10 on desktop; on mobile in the
+                    row, in the search's place */}
+                <DrunkToggle className="w-auto justify-self-start lg:col-start-10 lg:col-span-1 lg:row-start-1" />
+                <div className="group relative hidden w-40 shrink min-w-0 -ml-2 lg:block lg:w-auto lg:col-start-7 lg:col-span-2 lg:row-start-1 lg:translate-y-px">
                   <Input
                     type="search"
                     value={query}
@@ -357,7 +354,7 @@ export default function ShopClient() {
                     aria-label={tFilter("search")}
                     // SEARCH_LOOK: transparent, a light grey fill sweeping in from
                     // the left on hover and while typing
-                    className={`peer ${SEARCH_LOOK} h-auto px-4 pr-9 ${NAV_SIZE} lg:pr-5 lg:pt-[0.3em]`}
+                    className={`peer ${SEARCH_LOOK} h-auto px-4 pr-9 ${NAV_SIZE} lg:pr-5 lg:leading-[1.35]`}
                   />
                   <button
                     type="button"

@@ -192,10 +192,6 @@ export default function IssuePage({
                 and the cover in cols 5–8 down both rows. Stacked on
                 mobile */}
             <div className="relative pt-15 lg:pt-40 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5 px-5 pb-24 lg:pb-3 font-baskervilleNeoText text-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-3 lg:gap-y-0 lg:h-dvh lg:items-start">
-              {/* Desktop, col 1: "[Nummer]" */}
-              <p className="hidden lg:block lg:col-start-1 lg:col-span-2 lg:row-start-1">
-                [{t("issueLabel")}]
-              </p>
               {/* The number and title side by side, 8px apart, the price 8px
                   below: below the cover on mobile; desktop: cols 3–5, row 1 */}
               <div className="order-2 col-start-1 col-span-4 flex flex-col gap-2 lg:order-none lg:col-start-3 lg:col-span-3 lg:row-start-1">

@@ -35,6 +35,7 @@ export default function GridHero({
   alt,
   className,
   extra,
+  gridClassName,
 }: {
   label?: React.ReactNode;
   tag?: React.ReactNode;
@@ -68,6 +69,8 @@ export default function GridHero({
   className?: string;
   // Laid over the hero (positioned against its outer box)
   extra?: React.ReactNode;
+  // Added to the grid itself (e.g. dropping its row heights and padding)
+  gridClassName?: string;
 }) {
   // Mobile: four columns, every label in col 1, everything else in
   // cols 2–4, one under the other (in the order below)
@@ -77,23 +80,19 @@ export default function GridHero({
     // On the page's background, its content 160px down (pt-40;
     // an article's only on desktop, below the navbar)
     <div
-      className={`relative bg-background ${stacked ? "lg:max-h-screen lg:overflow-hidden lg:pt-40" : "h-auto pt-40"} ${className ?? ""}`}
+      className={`relative bg-background ${stacked ? "h-[calc(100dvh-20px)] overflow-hidden lg:pt-40" : "h-auto pt-15 lg:pt-40"} ${className ?? ""}`}
     >
       {/* Mobile, an article's: the large title at the top, sticking at the
           top of the screen while the hero scrolls by (stopping at its
           bottom), cols 1–4, centred, see-through; 80px down, 60px above the
           rest (with its 20px top padding: 80px) */}
-      {bigTitle && stacked && (
-        <h1 className="sticky top-0 z-70 mb-15 px-5 pt-20 pb-3 text-6 font-baskervilleNeoText text-center lg:hidden">
-          {title}
-        </h1>
-      )}
       <div
         // The drunk filter moves its text too (DrunkFilter)
         data-drunk-display
-        // Mobile: an article's (stacked; no navbar there) 20px from the top
-        // (pt-5); a series' below the navbar (mt-40)
-        className={`${stacked ? "min-h-dvh" : "h-auto"} pt-5 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-0 px-5 pb-10 font-baskervilleNeoText text-1 text-foreground lg:grid-cols-12 lg:grid-rows-[minmax(--spacing(20),auto)_minmax(--spacing(20),auto)_auto_auto] lg:gap-y-10`}
+        // Mobile: an article's (stacked; no navbar there): the image first
+        // (cols 1–3), the texts below it (from col 1), the large title
+        // last
+        className={`${stacked ? "" : "h-auto"} pt-5 [&_*]:[font-feature-settings:normal] grid content-start lg:content-normal grid-cols-4 gap-x-3 gap-y-0 px-5 pb-10 font-baskervilleNeoText text-1 text-foreground lg:grid-cols-12 lg:grid-rows-[minmax(--spacing(20),auto)_minmax(--spacing(20),auto)_auto_auto] lg:gap-y-10 ${gridClassName ?? ""}`}
       >
         {/* "[label]" ("[Artiklar]"), when there is one */}
         {label && (
@@ -105,7 +104,7 @@ export default function GridHero({
           image), `note` 20px under it (a series' about text). Desktop:
           col 3, row 1 */}
         <div
-          className={`${CONTENT} flex flex-col lg:col-start-3 lg:row-start-1 ${stacked ? "gap-10 lg:col-span-2" : "gap-5 lg:col-span-3"}`}
+          className={`${stacked ? "col-start-1 col-span-4" : CONTENT} flex flex-col lg:col-start-3 lg:row-start-1 ${stacked ? "gap-10 lg:col-span-2" : "gap-5 lg:col-span-3"}`}
         >
           {/* Stacked (an article): `tag`, the title, `byline`, 20px apart */}
           {/* Stacked: `tag` (the series) 8px above the title */}
@@ -116,11 +115,14 @@ export default function GridHero({
           {note}
           {stacked && byline && <div>{byline}</div>}
         </div>
+        {/* Mobile, an article's: the large title hidden (for screen readers only), below the image
+            and the texts, 40px on (desktop: laid over the hero, below) */}
+        {bigTitle && stacked && <h1 className="sr-only lg:hidden">{title}</h1>}
         {!!image?.asset && (
           <div
             // Mobile: an article's in cols 2–4 below its text; a series'
             // first, in cols 1–3, its title and text below
-            className={`${stacked ? `${CONTENT} mt-5 lg:mt-0` : "-order-1 col-start-1 col-span-3 mb-10 lg:mb-0 lg:order-none"} ${imageAt} self-start border border-foreground lg:row-start-1 lg:row-span-3`}
+            className={`-order-1 col-start-1 ${stacked ? "col-span-2 mb-5" : "col-span-3 mb-10"} lg:mb-0 lg:order-none ${imageAt} self-start lg:row-start-1 lg:row-span-3`}
           >
             <Image
               src={urlFor(image).width(1200).url()}

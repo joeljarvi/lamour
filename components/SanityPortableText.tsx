@@ -149,7 +149,7 @@ function buildComponents(
           // The text column's full width
           <BodyImage
             value={value}
-            className="w-full border flex flex-col items-center"
+            className="w-full flex flex-col items-center"
             sizes="(min-width: 1024px) 50vw, 100vw"
           />
         ) : (

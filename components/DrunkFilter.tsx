@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import DrunkToggle from "./DrunkToggle";
 import { DRUNK_CHANGE, DRUNK_TOGGLE } from "@/lib/drunkEvents";
 import { Button } from "./ui/button";
 
@@ -116,8 +115,6 @@ export default function DrunkFilter() {
 
   return (
     <>
-      {/* Mobile: "Drunk" as a filter button, fixed bottom right */}
-      <DrunkToggle className="fixed right-5 bottom-5 z-80 w-auto lg:hidden" />
       <div
         data-reveal-part="nav"
         // Hidden for now
