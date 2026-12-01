@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import DrunkToggle from "./DrunkToggle";
+import { DRUNK_CHANGE, DRUNK_TOGGLE } from "@/lib/drunkEvents";
 import { Button } from "./ui/button";
 
 // The setting, remembered in this browser (on/off)
@@ -87,7 +89,19 @@ export default function DrunkFilter() {
     return () => style.remove();
   }, []);
 
-  // While on: the chosen font in use
+  // Toggled from elsewhere too (DrunkToggle: the filter rows' "Drunk" on
+  // mobile), through a window event
+  useEffect(() => {
+    const toggle = () =>
+      setOn((was) => {
+        if (!was) setSize(randomSize());
+        return !was;
+      });
+    window.addEventListener(DRUNK_TOGGLE, toggle);
+    return () => window.removeEventListener(DRUNK_TOGGLE, toggle);
+  }, []);
+
+  // While on: the chosen font in use (and the toggles told)
   useEffect(() => {
     const root = document.documentElement;
     if (on) {
@@ -97,27 +111,32 @@ export default function DrunkFilter() {
       root.removeAttribute("data-drunk");
       root.style.removeProperty("--drunk-family");
     }
+    window.dispatchEvent(new CustomEvent(DRUNK_CHANGE, { detail: on }));
   }, [on, size]);
 
   return (
-    <div
-      data-reveal-part="nav"
-      // Hidden for now
-      className="hidden pStyle fixed right-[24px] bottom-[24px] z-80"
-    >
-      {/* "Drunk": a toggle (shadcn's default button, rounded); pressed,
-          the drunk font on (a new random one each time), the button dark */}
-      <Button
-        variant={on ? "primary" : "secondary"}
-        size="pill-lg"
-        aria-pressed={on}
-        onClick={() => {
-          if (!on) setSize(randomSize());
-          setOn(!on);
-        }}
+    <>
+      {/* Mobile: "Drunk" as a filter button, fixed bottom right */}
+      <DrunkToggle className="fixed right-5 bottom-5 z-80 w-auto lg:hidden" />
+      <div
+        data-reveal-part="nav"
+        // Hidden for now
+        className="hidden pStyle fixed right-[24px] bottom-[24px] z-80"
       >
-        Drunk
-      </Button>
-    </div>
+        {/* "Drunk": a toggle (shadcn's default button, rounded); pressed,
+          the drunk font on (a new random one each time), the button dark */}
+        <Button
+          variant={on ? "primary" : "secondary"}
+          size="pill-lg"
+          aria-pressed={on}
+          onClick={() => {
+            if (!on) setSize(randomSize());
+            setOn(!on);
+          }}
+        >
+          Drunk
+        </Button>
+      </div>
+    </>
   );
 }

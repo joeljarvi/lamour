@@ -16,10 +16,18 @@ import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { LOGO_AT, NAV_AT, WORD_FADE, WORD_STAGGER } from "@/lib/introTiming";
 
-function useTypingAnimation(fullText: string, collapsed: boolean, speed = 70) {
+// Types `fullText` out letter by letter from nothing (on load), and while
+// `collapsed` deletes back to its first `keep` letters (typing the rest
+// out again when it's no longer collapsed)
+function useTypingAnimation(
+  fullText: string,
+  collapsed: boolean,
+  speed = 70,
+  keep = 1,
+) {
   const [text, setText] = useState("");
   useEffect(() => {
-    const target = collapsed ? fullText[0] : fullText;
+    const target = collapsed ? fullText.slice(0, keep) : fullText;
     if (text === target) return;
     const timer = setTimeout(() => {
       setText((prev) =>
@@ -29,7 +37,7 @@ function useTypingAnimation(fullText: string, collapsed: boolean, speed = 70) {
       );
     }, speed);
     return () => clearTimeout(timer);
-  }, [text, collapsed, fullText, speed]);
+  }, [text, collapsed, fullText, speed, keep]);
   return text;
 }
 
@@ -568,17 +576,17 @@ export default function LLNav() {
   // nav stays mounted while navigating, so it plays once)
   const [intro] = useState(() => pathname === "/");
 
-  const lamourText = useTypingAnimation("L'Amour", scrolled);
-  const lamortText = useTypingAnimation("La Mort", scrolled);
+  // Mobile logo: typed out on load; scrolled, typed back to "L'—L"
+  const lamourText = useTypingAnimation("L'Amour", scrolled, 70, 2);
+  const lamortText = useTypingAnimation("La Mort", scrolled, 70, 1);
 
-  // Not in the studio, nor on an article (/articles/<slug>); the articles
-  // page and a series' page (/articles/series/…) have it
-  if (
-    pathname.startsWith("/studio") ||
-    (pathname.startsWith("/articles/") &&
-      !pathname.startsWith("/articles/series/"))
-  )
-    return null;
+  // Not in the studio. On an article (/articles/<slug>; not a series'
+  // page) only on desktop: hidden on mobile (the article has its own
+  // "Stäng")
+  if (pathname.startsWith("/studio")) return null;
+  const articlePage =
+    pathname.startsWith("/articles/") &&
+    !pathname.startsWith("/articles/series/");
 
   return (
     <>
@@ -601,7 +609,7 @@ export default function LLNav() {
         // buttons take them.
         // Desktop: 168px tall, 7 rows of 24px, its bottom border (inside)
         // on the same pixels as LineNumbers' line under row 7
-        className={`fixed lg:absolute lg:in-data-pdp:fixed lg:in-data-pdp:-translate-y-(--pdp-scroll) lg:in-data-pdp:duration-0 top-0 left-0 right-0 lg:px-5 z-90 ${drawerOpen ? "lg:z-110" : ""} flex flex-col transition-[color,background-color,opacity,translate] duration-500 lg:h-auto lg:pointer-events-none lg:[&_a]:pointer-events-auto lg:[&_button]:pointer-events-auto 
+        className={`${articlePage ? "max-lg:hidden" : ""} fixed lg:absolute lg:in-data-pdp:fixed lg:in-data-pdp:-translate-y-(--pdp-scroll) lg:in-data-pdp:duration-0 top-0 left-0 right-0 lg:px-5 z-90 ${drawerOpen ? "lg:z-110" : ""} flex flex-col transition-[color,background-color,opacity,translate] duration-500 lg:h-auto lg:pointer-events-none lg:[&_a]:pointer-events-auto lg:[&_button]:pointer-events-auto 
         ${navText(navOpen)} ${navOpen ? "h-dvh bg-foreground lg:bg-transparent" : "bg-transparent h-[63px]"} ${navOpen ? "" : "max-lg:pointer-events-none"}`}
       >
         {/* ── DESKTOP: one row along the top: the nav links top left
@@ -643,9 +651,13 @@ export default function LLNav() {
                   pathname={pathname}
                   close={() => setNavOpen(false)}
                   linkVariant="LLButtonLeft"
-                  linkClassName={`${NAV_BTN} min-w-[110px] justify-start`}
+                  // Each 110px wide, the hand (☜) just past that, 8px on: the
+                  // same place on every link, whatever its text's length.
+                  // Hovering another link moves the hand there (the current
+                  // page's hides while another is hovered)
+                  linkClassName={`${NAV_BTN} relative w-[110px] justify-start after:absolute after:left-full after:ml-2 hover:after:ml-2 focus-visible:after:ml-2 aria-[current=page]:after:ml-2 group-has-[a:hover]/nav:not-hover:aria-[current=page]:after:opacity-0`}
                   exclude={["/about", "/checkout"]}
-                  listClassName="flex flex-col gap-0 items-start list-none"
+                  listClassName="group/nav flex flex-col gap-0 items-start list-none"
                 />
               </nav>
 
@@ -710,7 +722,7 @@ export default function LLNav() {
           {/* Logo, top left. No pointing hand (the link variant's ::after) */}
           <span
             // Open: dark, as the menu behind it (its text light: navText)
-            className={`flex justify-between w-full items-center h-auto pt-0 pl-5 lg:h-12 transition-colors duration-300 ${navOpen ? "bg-foreground border-background" : "bg-background border-foreground"}`}
+            className={`flex justify-between w-full items-center h-auto pt-0 pl-5 lg:h-12 transition-colors duration-300 ${navOpen ? "bg-foreground border-background" : "bg-transparent border-foreground"}`}
           >
             <Button
               data-reveal-part="mark"
@@ -720,20 +732,27 @@ export default function LLNav() {
               asChild
             >
               <Link href="/" aria-label="L´Amour — La Mort">
-                <Reveal on={intro} order={0} at={LOGO_AT}>
-                  <NavLogo />
-                </Reveal>
+                {/* "L'Amour — La Mort" typed out on load; scrolled, typed
+                    back to "L'—L" (the dash without its spaces) */}
+                <span
+                  aria-hidden
+                  className="block whitespace-nowrap font-baskervilleNeoText"
+                >
+                  {lamourText}
+                  {scrolled ? "—" : " — "}
+                  {lamortText}
+                </span>
               </Link>
             </Button>
 
             {/* Top right: "Cart" with the item count raised
-              (superscript), in pStyle, then the menu button: three lines, a
+              (superscript), in text-1 as the logo, then the menu button: three lines, a
               cross while the menu is open; no pointing hands */}
             <div data-reveal-part="nav" className="flex items-center">
               <Button
                 variant="link"
                 size="xs"
-                className="w-auto h-[21px] px-3 pStyle normal-case after:content-none"
+                className="w-auto h-[21px] px-3 font-baskervilleNeoText text-1 normal-case tracking-normal after:content-none"
                 onClick={() => setDrawerOpen(true)}
                 aria-label={t("openCart")}
               >
@@ -789,6 +808,9 @@ export default function LLNav() {
                 key="mobile-links"
                 pathname={pathname}
                 close={() => setNavOpen(false)}
+                // A column; the links as the bar's other text (text-1)
+                listClassName="flex flex-col items-start list-none pt-3 pb-3"
+                linkClassName="text-1 normal-case tracking-normal"
               />
             )}
           </AnimatePresence>

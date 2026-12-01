@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import GridHero from "@/components/GridHero";
 import { articleTitle } from "@/lib/articleTitle";
-import FocusToggle from "@/components/FocusToggle";
 import { bySeriesPart, useArticles } from "@/lib/contexts/ArticlesContext";
 import { ScrollContainerContext } from "@/lib/ScrollContainerContext";
 import SanityPortableText from "@/components/SanityPortableText";
@@ -166,7 +165,6 @@ export default function ArticleReader({
   useReaderFocus(bodyRef);
   const t = useTranslations("Article");
   const tFilter = useTranslations("Filter");
-  const tNav = useTranslations("Nav");
   // Its place in its series, oldest first ("Del 1/3"): none outside one
   const { articles } = useArticles();
   const inSeries = series
@@ -214,12 +212,15 @@ export default function ArticleReader({
       {/* The reader's own bar (ArticleNavbar: the trail, close, focus,
           the bottom bar) is off for now; the site's navbar shows instead:
           <ArticleNavbar … /> */}
-      {/* "fokus:" bottom left (the reading focus on / off) */}
-      <FocusToggle />
-      {/* "Stäng": back to the articles, fixed top right (20px in) */}
+      {/* "fokus:" bottom left (the reading focus on / off) is off for now,
+          and with it the focus itself (it's on only while the toggle
+          marks the page, html[data-focus]): <FocusToggle /> from
+          @/components/FocusToggle */}
+      {/* "Stäng": back to the articles, fixed top right (20px in). Mobile
+          only: on desktop the navbar shows (its "Korg" sits there) */}
       <Link
         href="/articles"
-        className="fixed top-5 right-5 z-80 font-baskervilleNeoText text-1 underline-offset-4 hover:underline"
+        className="fixed top-5 right-5 z-80 font-baskervilleNeoText text-1 underline-offset-4 hover:underline lg:hidden"
       >
         {tFilter("close")}
       </Link>
@@ -242,14 +243,6 @@ export default function ArticleReader({
               // Col 3: the series (or the category), the title, the author,
               // the series' titles
               stacked
-              label={
-                <Link
-                  href="/articles"
-                  className="underline-offset-4 hover:underline"
-                >
-                  {tNav("articles")}
-                </Link>
-              }
               tag={
                 series ? (
                   <Link
@@ -283,7 +276,7 @@ export default function ArticleReader({
                         2–4): its part, "2  /14"
                         (8px apart, the total light grey); "Föregående" and
                         "Nästa" (each only when there is one), 12px apart */}
-                    <div className="order-2 grid grid-cols-4 gap-x-3 items-baseline lg:order-1 lg:grid-cols-2">
+                    <div className="order-2 grid grid-cols-4 gap-x-3 items-baseline lg:order-1 lg:grid-cols-3">
                       <span
                         aria-label={t("part", { n: part.n, total: part.total })}
                         className="inline-flex items-baseline gap-x-2"

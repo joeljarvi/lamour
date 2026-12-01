@@ -15,8 +15,8 @@ export default async function SeriesPage({
   setRequestLocale(locale as Locale);
 
   return (
-    <section className="theme-blue relative flex flex-col w-full">
-      <ColorTheme name="blue" />
+    <section className="theme-redwine relative flex flex-col w-full">
+      <ColorTheme name="redwine" />
       <SeriesPageClient slug={slug} />
     </section>
   );

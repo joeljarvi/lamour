@@ -49,7 +49,7 @@ export default function ShopCover({
     // The cover in its square box, then the title (centred), and the
     // price below it
     <div
-      className={`group flex flex-col gap-3 lg:gap-0 w-auto ${className ?? ""}`}
+      className={`group flex flex-col gap-5 lg:gap-0 w-auto ${className ?? ""}`}
     >
       <Link
         href={`/shop/${issue.slug.current}`}
@@ -115,8 +115,8 @@ export default function ShopCover({
       >
         {/* One row: the number; the title (one line, scrolling as a
             ticker if longer than the space left); the price, 48px on */}
-        <div className="flex w-full min-w-0 items-baseline gap-x-3">
-          <span className="shrink-0 font-baskervilleNeoText text-1 tracking-normal [font-variant-caps:all-small-caps]">
+        <div className="flex w-full min-w-0 flex-wrap items-baseline gap-x-2 lg:flex-nowrap">
+          <span className="shrink-0 pl-5 font-baskervilleNeoText text-1 tracking-normal [font-variant-caps:all-small-caps]">
             {issueNumberLabel(issue)}
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
@@ -133,7 +133,7 @@ export default function ShopCover({
           {/* The price ("SLUTSÅLD" when sold out), with Baskerville Neo's
               swashes (the price's SEK: its K); clicking it adds the issue to
               the cart (and opens the cart) */}
-          <div className="relative ml-9 shrink-0 flex items-baseline justify-start gap-3 lg:gap-6 font-baskervilleNeoText text-2 tracking-wide text-primary [font-variant-caps:all-small-caps] [font-feature-settings:'swsh'_1]">
+          <div className="relative w-full pl-5 lg:w-auto lg:pl-0 lg:ml-9 shrink-0 flex items-baseline justify-start gap-3 lg:gap-6 font-baskervilleNeoText text-2 tracking-wide text-primary [font-variant-caps:all-small-caps] [font-feature-settings:'swsh'_1]">
             {soldOut ? (
               // In capitals: Baskerville Neo's swashes are on capitals only
               // (SLUTSÅLD: its T and Å)

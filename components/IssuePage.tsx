@@ -9,10 +9,10 @@ import {
   useTransform,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { urlFor } from "@/lib/sanity/image";
 import { useCart } from "@/lib/contexts/CartContext";
-import { type Issue, useIssues } from "@/lib/contexts/IssuesContext";
+import { type Issue } from "@/lib/contexts/IssuesContext";
 import { issueNumberLabel, issueTitle } from "@/lib/issueTitle";
 import { splitNames } from "@/lib/splitNames";
 import SanityPortableText from "@/components/SanityPortableText";
@@ -29,21 +29,6 @@ const PULL_TO_CLOSE = 120;
 // number, title, cover and information side by side. Slides up from the
 // bottom
 
-// The close button's cross
-function CrossIcon() {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 16 16"
-      className="size-3"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1"
-    >
-      <path d="M2 2 14 14M14 2 2 14" />
-    </svg>
-  );
-}
 export default function IssuePage({
   issue: openedIssue,
   onClose,
@@ -55,7 +40,6 @@ export default function IssuePage({
   onExited?: () => void;
 }) {
   const t = useTranslations("Issue");
-  const locale = useLocale();
   const { addToCart } = useCart();
   const scrollRef = useRef<HTMLDivElement>(null);
   // Another issue picked from the titles list, shown in place of the one
@@ -89,16 +73,6 @@ export default function IssuePage({
       root.style.removeProperty("--pdp-scroll");
     };
   }, [isOpen]);
-  function showIssue(other: Issue) {
-    setPicked(other);
-    // The address, replaced (not pushed): closing still goes back to the
-    // page the issue was opened from
-    window.history.replaceState(
-      window.history.state,
-      "",
-      `/${locale}/shop/${other.slug.current}`,
-    );
-  }
 
   // Mobile: swipe up past the end to close. Once scrolled to the bottom,
   // pulling further up drags the content after the finger (at half speed,
@@ -156,12 +130,13 @@ export default function IssuePage({
   const soldOut = issue?.inStock === false;
   // "Produktdetaljer" open; closed again for another issue
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // "Leveransinfo" open; closed again for another issue too
+  const [deliveryOpen, setDeliveryOpen] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDetailsOpen(false);
+    setDeliveryOpen(false);
   }, [issueId]);
-  // Every other issue, newest first (as they come)
-  const otherIssues = useIssues().filter((i) => i._id !== issueId);
   const productInfo = useProductInfo(issue);
   const contributors = splitNames(issue?.contributors);
   const editors = splitNames(issue?.editors);
@@ -201,32 +176,42 @@ export default function IssuePage({
             onTouchCancel={onTouchEnd}
             className="relative flex-1 min-h-0 overflow-y-auto"
           >
-            {/* Desktop: a 12-column grid (12px apart, 24px in), filling
-                the screen from 144px down to 12px above the bottom, two
-                rows: the first h-20 (80px), the second the rest.
-                  row 1: the number (col 1), the title (col 3), "Andra
-                         titlar" (col 10), close (col 12)
-                  row 2: the price and the information (cols 1–4), the
-                         other titles (cols 10–12)
+            {/* Mobile: four columns: the cover (cols 1–3), the number and
+                title (8px apart) below it, the price right below them, 40px
+                on the description and product details (cols 1–4), "Lägg i
+                korg" fixed along the screen's bottom; then the other
+                titles.
+                Desktop, as a series' hero: a 12-column grid (12px apart,
+                20px in), two rows: the first h-20 (80px), the second the
+                rest.
+                  row 1: "❦ Nummer" (col 1), the number and title (cols
+                         3–5), "Andra titlar" (col 11)
+                  row 2: the price and the information (cols 3–5), the
+                         other titles (cols 11–12)
+                and the cover in cols 7–9 down both rows
                 and the cover in cols 5–8 down both rows. Stacked on
                 mobile */}
-            <div className="relative mt-36 flex flex-col gap-6 px-6 pb-12 lg:pb-3 font-baskervilleNeoText text-1 lg:grid lg:grid-cols-12 lg:grid-rows-[--spacing(20)_minmax(0,1fr)] lg:gap-x-3 lg:gap-y-0 lg:h-[calc(100dvh-144px)] lg:items-start">
-              <p className="[font-variant-caps:all-small-caps] lg:col-start-1 lg:row-start-1">
-                {issueNumberLabel(issue)}
+            <div className="relative pt-15 lg:pt-40 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5 px-5 pb-24 lg:pb-3 font-baskervilleNeoText text-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-3 lg:gap-y-0 lg:h-dvh lg:items-start">
+              {/* Desktop, col 1: "[Nummer]" */}
+              <p className="hidden lg:block lg:col-start-1 lg:col-span-2 lg:row-start-1">
+                [{t("issueLabel")}]
               </p>
-              <h1 className="italic [font-variant-caps:all-small-caps] lg:col-start-3 lg:col-span-2 lg:row-start-1">
-                {issueTitle(issue.title)}
-              </h1>
-              {/* Close (×), top right */}
-              <Button
-                variant="Link"
-                size="xs"
-                className="absolute top-0 right-6 h-auto lg:h-auto px-0 lg:px-0 lg:static lg:col-start-12 lg:row-start-1 lg:justify-self-end"
-                onClick={onClose}
-                aria-label={t("close")}
-              >
-                <CrossIcon />
-              </Button>
+              {/* The number and title side by side, 8px apart, the price 8px
+                  below: below the cover on mobile; desktop: cols 3–5, row 1 */}
+              <div className="order-2 col-start-1 col-span-4 flex flex-col gap-2 lg:order-none lg:col-start-3 lg:col-span-3 lg:row-start-1">
+                <div className="flex items-baseline gap-x-2">
+                  <p>{issueNumberLabel(issue)}</p>
+                  <h1>{issueTitle(issue.title)}</h1>
+                </div>
+                {/* The price, 8px below */}
+                <p>
+                  {soldOut
+                    ? t("soldOut")
+                    : issue.price != null
+                      ? `${issue.price} SEK`
+                      : null}
+                </p>
+              </div>
 
               {/* The cover in a box as in the shop (ShopCover's), 3:4 on
                   mobile; on desktop cols 5–8 down both rows, the cover its
@@ -236,7 +221,7 @@ export default function IssuePage({
               <div
                 className={cn(
                   COVER_BOX,
-                  "aspect-3/4 bg-background lg:col-start-5 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:aspect-auto lg:h-full lg:self-stretch lg:items-start lg:pt-5",
+                  "order-1 col-start-1 col-span-3 aspect-3/4 bg-background  lg:order-none lg:col-start-7 lg:col-span-3 lg:row-start-1 lg:row-span-2 lg:aspect-auto lg:h-full lg:self-stretch lg:items-start lg:pt-0",
                 )}
               >
                 {issue.cover?.asset && (
@@ -259,20 +244,11 @@ export default function IssuePage({
                   description and details scrolling themselves if taller),
                   "Lägg i korg" at its bottom. Mobile: in the flow, the
                   button fixed along the screen's bottom */}
-              <div className="flex flex-col items-start gap-6 pb-16 lg:pb-0 lg:col-start-1 lg:col-span-4 lg:row-start-2 lg:h-full lg:min-h-0 lg:self-stretch lg:overflow-hidden">
-                {/* The price */}
-                <p className="[font-variant-caps:all-small-caps]">
-                  {soldOut
-                    ? t("soldOut")
-                    : issue.price != null
-                      ? `${issue.price} SEK`
-                      : null}
-                </p>
-
+              <div className="order-3 col-start-1 col-span-4 mt-5 flex flex-col items-start gap-6 lg:mt-10 lg:order-none lg:pb-0 lg:col-start-3 lg:col-span-3 lg:row-start-2 lg:min-h-0 lg:self-stretch lg:overflow-hidden">
                 {/* The description and product details scroll on their own
                     (desktop), between the price row and "Lägg i korg", which
                     stay put */}
-                <div className="flex w-full flex-col items-start gap-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto scrollbar-none">
+                <div className="flex w-full flex-col items-start gap-6 lg:min-h-0 lg:shrink lg:overflow-y-auto scrollbar-none">
                   {issue.description && (
                     <div className="text-1 font-baskervilleNeoText flex flex-col [&_p]:hyphens-auto [&_p]:text-1">
                       <SanityPortableText value={issue.description} />
@@ -281,7 +257,7 @@ export default function IssuePage({
 
                   {/* "Produktdetaljer": shows and hides the details (year,
                       format, pages, ISBN…, editors, contributors, credits) */}
-                  <div className="flex w-full flex-col border-t pt-3">
+                  <div className="flex w-full flex-col border-y pt-3 pb-3">
                     <button
                       type="button"
                       onClick={() => setDetailsOpen((v) => !v)}
@@ -301,7 +277,7 @@ export default function IssuePage({
                           transition={{ duration: 0.3, ease: "easeInOut" }}
                           className="overflow-hidden"
                         >
-                          <dl className="flex flex-col gap-3 pt-3">
+                          <dl className="flex flex-col gap-3 pt-10">
                             {[
                               ...productInfo.map((r) => ({
                                 label: r.label,
@@ -325,12 +301,12 @@ export default function IssuePage({
                             ].map((row) => (
                               <div
                                 key={row.label}
-                                className="grid grid-cols-3 gap-x-3"
+                                className="grid grid-cols-4 gap-x-3"
                               >
-                                <dt className="text-neutral-600">
+                                <dt className="col-span-1 text-neutral-600">
                                   {row.label}
                                 </dt>
-                                <dd className="col-span-2">
+                                <dd className="col-span-3">
                                   {row.values.map((v) => (
                                     <span key={v} className="block">
                                       {v}
@@ -344,6 +320,49 @@ export default function IssuePage({
                       )}
                     </AnimatePresence>
                   </div>
+                  {/* "Leveransinfo": shows and hides the delivery info
+                      (placeholder for now), below the product details, as
+                      that toggle; its line on the bottom (the top one is the
+                      details' bottom line) */}
+                  <div className="-mt-6 flex w-full flex-col border-b pt-3 pb-3">
+                    <button
+                      type="button"
+                      onClick={() => setDeliveryOpen((v) => !v)}
+                      aria-expanded={deliveryOpen}
+                      className="flex w-full cursor-pointer items-baseline justify-between text-left"
+                    >
+                      <span>{t("deliveryInfo")}</span>
+                      <span aria-hidden>{deliveryOpen ? "−" : "+"}</span>
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {deliveryOpen && (
+                        <motion.div
+                          key="delivery"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.3, ease: "easeInOut" }}
+                          className="overflow-hidden"
+                        >
+                          {/* Placeholder text */}
+                          <div className="flex flex-col gap-3 pt-10">
+                            <p>
+                              Skickas inom 2–4 arbetsdagar med PostNord. Fri
+                              frakt inom Sverige vid köp över 500 SEK.
+                            </p>
+                            <p>
+                              Till övriga Europa och resten av världen
+                              tillkommer porto, som visas i kassan.
+                            </p>
+                            <p>
+                              Frågor om din beställning? Skriv till
+                              order@lamourlamort.se.
+                            </p>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
                 </div>
 
                 {/* "Lägg i korg": at the bottom of the column (desktop),
@@ -353,32 +372,11 @@ export default function IssuePage({
                   size="pill"
                   disabled={soldOut}
                   onClick={handleAddToCart}
-                  className="fixed bottom-3 inset-x-3 z-10 w-auto bg-primary text-secondary lg:static lg:mt-auto lg:w-full"
+                  className="fixed bottom-3 inset-x-3 z-10 w-auto bg-primary text-secondary lg:static lg:mt-14 lg:w-full"
                 >
                   {soldOut ? t("soldOut") : t("addToCart")}
                 </Button>
               </div>
-
-              {/* The other issues' titles: "Andra titlar" (col 10, row 1),
-                  the titles below it (cols 10–12, row 2, scrolling
-                  themselves, fading out towards the bottom), one per line,
-                  faded (full strength on hover); a click opens that issue */}
-              <h2 className="lg:col-start-10 lg:col-span-2 lg:row-start-1">
-                {t("otherTitles")}
-              </h2>
-              <ul className="-mt-3 lg:mt-0 flex flex-col items-start list-none max-h-[50dvh] overflow-y-auto scrollbar-none lg:max-h-none lg:col-start-10 lg:col-span-3 lg:row-start-2 lg:h-full lg:min-h-0 lg:self-stretch mask-[linear-gradient(to_bottom,black_30%,transparent)]">
-                {otherIssues.map((other) => (
-                  <li key={other._id}>
-                    <button
-                      type="button"
-                      onClick={() => showIssue(other)}
-                      className="cursor-pointer text-left font-baskervilleNeoText text-foreground opacity-50 transition-opacity hover:opacity-100 [font-variant-caps:all-small-caps]"
-                    >
-                      {issueTitle(other.title)}
-                    </button>
-                  </li>
-                ))}
-              </ul>
             </div>
           </motion.div>
         </motion.aside>

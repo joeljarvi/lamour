@@ -33,13 +33,15 @@ export default function GridHero({
   byline,
   image,
   alt,
+  className,
+  extra,
 }: {
-  label: React.ReactNode;
+  label?: React.ReactNode;
   tag?: React.ReactNode;
   title: React.ReactNode;
   part?: React.ReactNode;
   partNav?: React.ReactNode;
-  // Cols 10–11, from row 1: e.g. an article's series' titles
+  // Cols 9–11, from row 1: e.g. an article's series' titles
   seriesList?: React.ReactNode;
   // Col 3 as a stack (an article's): `tag`, the title and `byline`, 20px
   // apart, in row 1; `seriesList` in cols 10–11
@@ -62,149 +64,180 @@ export default function GridHero({
   byline?: React.ReactNode;
   image?: { asset?: unknown; alt?: string } | null;
   alt: string;
+  // Added to the hero's outer box (e.g. pb-40)
+  className?: string;
+  // Laid over the hero (positioned against its outer box)
+  extra?: React.ReactNode;
 }) {
   // Mobile: four columns, every label in col 1, everything else in
   // cols 2–4, one under the other (in the order below)
   const CONTENT = "col-start-2 col-span-3";
   return (
+    // The hero (the mobile title sticks within it, up to its bottom)
+    // On the page's background, its content 160px down (pt-40;
+    // an article's only on desktop, below the navbar)
     <div
-      // The drunk filter moves its text too (DrunkFilter)
-      data-drunk-display
-      // Mobile: an article's (stacked; no navbar there) 20px from the top
-      // (pt-5); a series' below the navbar (mt-40)
-      className={`${stacked ? "mt-0" : "mt-40"} lg:min-h-[90vh] pt-5 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5 px-5 pb-12 font-baskervilleNeoText text-1 bg-background text-foreground lg:grid-cols-12 lg:grid-rows-[minmax(--spacing(20),auto)_minmax(--spacing(20),auto)_auto_auto] lg:gap-y-10`}
+      className={`relative bg-background ${stacked ? "lg:max-h-screen lg:overflow-hidden lg:pt-40" : "h-auto pt-40"} ${className ?? ""}`}
     >
-      {/* A ❦, then `label` ("Artiklar", "Serier") */}
-      <p className="col-start-1 col-span-1 lg:col-span-2 lg:row-start-1">
-        [{label}]
-      </p>
-      {/* The title (text-1, italic; the heading is the large one below the
+      {/* Mobile, an article's: the large title at the top, sticking at the
+          top of the screen while the hero scrolls by (stopping at its
+          bottom), cols 1–4, centred, see-through; 80px down, 60px above the
+          rest (with its 20px top padding: 80px) */}
+      {bigTitle && stacked && (
+        <h1 className="sticky top-0 z-70 mb-15 px-5 pt-20 pb-3 text-6 font-baskervilleNeoText text-center lg:hidden">
+          {title}
+        </h1>
+      )}
+      <div
+        // The drunk filter moves its text too (DrunkFilter)
+        data-drunk-display
+        // Mobile: an article's (stacked; no navbar there) 20px from the top
+        // (pt-5); a series' below the navbar (mt-40)
+        className={`${stacked ? "min-h-dvh" : "h-auto"} pt-5 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-0 px-5 pb-10 font-baskervilleNeoText text-1 text-foreground lg:grid-cols-12 lg:grid-rows-[minmax(--spacing(20),auto)_minmax(--spacing(20),auto)_auto_auto] lg:gap-y-10`}
+      >
+        {/* "[label]" ("[Artiklar]"), when there is one */}
+        {label && (
+          <p className="col-start-1 col-span-1 lg:col-span-2 lg:row-start-1">
+            [{label}]
+          </p>
+        )}
+        {/* The title (text-1, italic; the heading is the large one below the
           image), `note` 20px under it (a series' about text). Desktop:
           col 3, row 1 */}
-      <div
-        className={`${CONTENT} flex flex-col gap-10 lg:col-start-3 lg:row-start-1 ${stacked ? "lg:col-span-2" : "lg:col-span-3"}`}
-      >
-        {/* Stacked (an article): `tag`, the title, `byline`, 20px apart */}
-        {/* Stacked: `tag` (the series) 8px above the title */}
-        <div className="flex flex-col gap-y-0">
-          {stacked && tag && <p>{tag}</p>}
-          <p className="italic">{title}</p>
-        </div>
-        {note}
-        {stacked && byline && <div>{byline}</div>}
-      </div>
-      {!!image?.asset && (
         <div
-          className={`${CONTENT} ${imageAt} self-start lg:row-start-1 lg:row-span-3`}
+          className={`${CONTENT} flex flex-col lg:col-start-3 lg:row-start-1 ${stacked ? "gap-10 lg:col-span-2" : "gap-5 lg:col-span-3"}`}
         >
-          <Image
-            src={urlFor(image).width(1200).url()}
-            alt={image.alt ?? alt}
-            width={1200}
-            height={1600}
-            sizes="(min-width: 1024px) 17vw, 75vw"
-            className="block w-full h-auto"
-            priority
-          />
+          {/* Stacked (an article): `tag`, the title, `byline`, 20px apart */}
+          {/* Stacked: `tag` (the series) 8px above the title */}
+          <div className="flex flex-col gap-y-0">
+            {stacked && tag && <p>{tag}</p>}
+            <p className="italic">{title}</p>
+          </div>
+          {note}
+          {stacked && byline && <div>{byline}</div>}
         </div>
-      )}
-      {/* Col 3, row 2: `byline` (the author; with the title when stacked) */}
-      {!stacked && byline && (
-        <div
-          className={`${CONTENT} lg:col-start-3 lg:col-span-3 lg:row-start-2`}
-        >
-          {byline}
-        </div>
-      )}
-      {/* Cols 10–11, from row 1: `seriesList` (an article's series'
+        {!!image?.asset && (
+          <div
+            // Mobile: an article's in cols 2–4 below its text; a series'
+            // first, in cols 1–3, its title and text below
+            className={`${stacked ? `${CONTENT} mt-5 lg:mt-0` : "-order-1 col-start-1 col-span-3 mb-10 lg:mb-0 lg:order-none"} ${imageAt} self-start border border-foreground lg:row-start-1 lg:row-span-3`}
+          >
+            <Image
+              src={urlFor(image).width(1200).url()}
+              alt={image.alt ?? alt}
+              width={1200}
+              height={1600}
+              sizes="(min-width: 1024px) 17vw, 75vw"
+              className="block w-full h-auto"
+              priority
+            />
+          </div>
+        )}
+        {/* Col 3, row 2: `byline` (the author; with the title when stacked) */}
+        {!stacked && byline && (
+          <div
+            className={`${CONTENT} lg:col-start-3 lg:col-span-3 lg:row-start-2`}
+          >
+            {byline}
+          </div>
+        )}
+        {/* Cols 10–11, from row 1: `seriesList` (an article's series'
           titles) */}
-      {seriesList && (
-        <div
-          // Desktop only (on mobile the article shows it after its text)
-          className="hidden lg:block lg:col-start-10 lg:col-span-2 lg:row-start-1 lg:row-span-3"
-        >
-          {seriesList}
-        </div>
-      )}
-      {/* Not stacked: `tag` in col 10, `part` below it */}
-      {!stacked && tag && (
-        <p
-          className={`${CONTENT} lg:col-start-10 lg:col-span-2 lg:row-start-1`}
-        >
-          {tag}
-        </p>
-      )}
-      {part && (
-        <p
-          className={`${CONTENT} lg:col-start-10 lg:col-span-1 lg:row-start-2`}
-        >
-          {part}
-        </p>
-      )}
-      {/* Desktop: cols 11–12, previous / next part */}
-      {partNav && (
-        <div
-          className={`${CONTENT} lg:col-start-11 lg:col-span-2 lg:row-start-2`}
-        >
-          {partNav}
-        </div>
-      )}
-      {rowThreeLabel && (
-        <p className="col-start-1 col-span-1 lg:col-span-2 lg:row-start-2">
-          {rowThreeLabel}
-        </p>
-      )}
-      {rowThree && (
-        <div
-          className={`${CONTENT} lg:col-start-3 lg:col-span-3 lg:row-start-2`}
-        >
-          {rowThree}
-        </div>
-      )}
-      {/* `asideLabel` and `aside` (e.g. "Författare" and a series'
+        {seriesList && (
+          <div
+            // Desktop only (on mobile the article shows it after its text)
+            className="hidden lg:block lg:col-start-9 lg:col-span-3 lg:row-start-1 lg:row-span-3"
+          >
+            {seriesList}
+          </div>
+        )}
+        {/* Not stacked: `tag` in col 10, `part` below it */}
+        {!stacked && tag && (
+          <p
+            className={`${CONTENT} lg:col-start-10 lg:col-span-2 lg:row-start-1`}
+          >
+            {tag}
+          </p>
+        )}
+        {part && (
+          <p
+            className={`${CONTENT} lg:col-start-10 lg:col-span-1 lg:row-start-2`}
+          >
+            {part}
+          </p>
+        )}
+        {/* Desktop: cols 11–12, previous / next part */}
+        {partNav && (
+          <div
+            className={`${CONTENT} lg:col-start-11 lg:col-span-2 lg:row-start-2`}
+          >
+            {partNav}
+          </div>
+        )}
+        {rowThreeLabel && (
+          <p className="col-start-1 col-span-1 lg:col-span-2 lg:row-start-2">
+            {rowThreeLabel}
+          </p>
+        )}
+        {rowThree && (
+          <div
+            className={`${CONTENT} mt-20 lg:mt-10 lg:col-start-3 lg:col-span-3 lg:row-start-2`}
+          >
+            {rowThree}
+          </div>
+        )}
+        {/* `asideLabel` and `aside` (e.g. "Författare" and a series'
           authors). Mobile: the label in col 1, the rest in cols 2–4.
           Desktop: both in cols 11–12 from row 1, 20px apart */}
-      {aside && (
-        <div className="contents lg:flex lg:flex-col lg:gap-10 lg:col-start-11 lg:col-span-2 lg:row-start-1">
-          {asideLabel && <p className="col-start-1 col-span-1">{asideLabel}</p>}
-          <div className={CONTENT}>{aside}</div>
-          {/* With an aside, close goes below it (desktop: under the list,
+        {aside && (
+          <div className="contents lg:flex lg:flex-col lg:gap-10 lg:col-start-11 lg:col-span-2 lg:row-start-1">
+            {asideLabel && (
+              <p className="col-start-1 col-span-1">{asideLabel}</p>
+            )}
+            <div className={CONTENT}>{aside}</div>
+            {/* With an aside, close goes below it (desktop: under the list,
               20px down; mobile: last, col 2) */}
-          {close && (
-            <div className={`${CONTENT} justify-self-start`}>{close}</div>
-          )}
-        </div>
-      )}
-      {/* Last on mobile (col 2). Desktop: col 12, at its left edge:
+            {close && (
+              <div className={`${CONTENT} justify-self-start`}>{close}</div>
+            )}
+          </div>
+        )}
+        {/* Last on mobile (col 2). Desktop: col 12, at its left edge:
           `close` ("Stäng"); with an aside, it's in that instead */}
-      {close && !aside && (
-        <div
-          className={`${CONTENT} justify-self-start lg:col-start-12 lg:col-span-1 lg:row-start-1`}
-        >
-          {close}
-        </div>
-      )}
-      {/* The title again, large (text-6 on mobile, text-9 on desktop), in
+        {close && !aside && (
+          <div
+            className={`${CONTENT} justify-self-start lg:col-start-11 lg:col-span-2 lg:row-start-1`}
+          >
+            {close}
+          </div>
+        )}
+        {/* The title again, large (text-6 on mobile, text-9 on desktop), in
           the Display face */}
-      {bigTitle ? (
-        <>
-          {/* Mobile: fixed at the top of the screen, the full width (20px
-              in), see-through; desktop: in row 4 of the grid */}
-          <h1 className="fixed inset-x-0 top-0 z-70 w-full bg-transparent px-5 pt-5 pb-3 col-start-1 col-span-4 text-6 font-baskervilleNeoText lg:relative lg:inset-auto lg:z-10 lg:bg-transparent lg:p-0 lg:col-start-3 lg:col-span-8 lg:row-start-4 lg:text-9 text-center">
+        {bigTitle ? (
+          // Not stacked: the large title in row 4. Stacked (an article): on
+          // mobile above the grid, on desktop over it (below), both sticking
+          !stacked && (
+            <h1 className="relative z-10 col-start-1 col-span-4 text-6 font-baskervilleNeoText text-center lg:col-start-3 lg:col-span-8 lg:row-start-4 lg:text-9">
+              {title}
+            </h1>
+          )
+        ) : (
+          // No large title: the heading for screen readers only
+          <h1 className="sr-only">{title}</h1>
+        )}
+      </div>
+      {/* Desktop, an article's: the large title over the hero, in cols
+          3–10, at its bottom, 80px up (pb-20) (a layer as tall as the
+          hero; clicks pass through to what's under it) */}
+      {bigTitle && stacked && (
+        <div className="pointer-events-none absolute inset-0 z-10 hidden lg:grid grid-cols-12 grid-rows-[1fr] gap-x-3 px-5 pb-20">
+          <h1 className="self-end col-start-3 col-span-8 text-9 font-baskervilleNeoText text-center">
             {title}
           </h1>
-          {/* Mobile: its place in the hero, kept (invisible) */}
-          <p
-            aria-hidden
-            className="invisible -order-1 col-start-1 col-span-4 text-6 font-baskervilleNeoText text-center lg:hidden"
-          >
-            {title}
-          </p>
-        </>
-      ) : (
-        // No large title: the heading for screen readers only
-        <h1 className="sr-only">{title}</h1>
+        </div>
       )}
+      {/* `extra`: anything laid over the hero (e.g. HomeHero's "Affär ☟") */}
+      {extra}
     </div>
   );
 }

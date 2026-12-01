@@ -2,7 +2,8 @@ import ColorTheme from "@/components/ColorTheme";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import ShopClient from "@/components/ShopClient";
-import Hero from "@/components/Hero";
+import HomeHero from "@/components/HomeHero";
+import { randomMediaImage } from "@/lib/randomMediaImage";
 import IntroCard from "@/components/IntroCard";
 import JustifyLetters from "@/components/JustifyLetters";
 import HeroGrid from "@/components/HeroGrid";
@@ -28,6 +29,9 @@ export default async function Home({
   // it back: client.fetch<BackgroundMediaData>(backgroundMediaQuery,
   // { id: "heroMedia" }) and render BackgroundMedia in the hero
 
+  // A random image from the Media Library for the hero
+  const heroImage = await randomMediaImage();
+
   return (
     <div className="theme-redwine relative flex flex-col mt-0  px-0 ">
       <ColorTheme name="redwine" />
@@ -37,7 +41,14 @@ export default async function Home({
         aria-hidden
         className="pointer-events-none absolute inset-x-0 hidden top-0 h-[50vh] bg-linear-to-b from-secondary to-transparent"
       />
-      <Hero />
+      <HomeHero
+        image={heroImage}
+        // "Affär ☟": down to the shop's grid
+        jump={{
+          label: locale === "sv" ? "Affär" : "Shop",
+          target: "shop-grid",
+        }}
+      />
       <ShopClient />
 
       <BottomNav />

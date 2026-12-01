@@ -29,7 +29,7 @@ export default function SeriesCover({
 }) {
   const t = useTranslations("Article");
   return (
-    <div className={cn("group flex flex-col gap-3 lg:gap-0 w-auto", className)}>
+    <div className={cn("group flex flex-col gap-5 lg:gap-0 w-auto", className)}>
       <Link
         href={`/articles/series/${series.slug.current}`}
         aria-label={series.title}

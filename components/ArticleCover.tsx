@@ -38,7 +38,7 @@ export default function ArticleCover({
   const title = articleTitle(article.title);
   const href = `/articles/${article.slug.current}`;
   return (
-    <div className={cn("group flex flex-col gap-3 lg:gap-0 w-auto", className)}>
+    <div className={cn("group flex flex-col gap-5 lg:gap-0 w-auto", className)}>
       <Link
         href={href}
         aria-label={title}
@@ -55,7 +55,8 @@ export default function ArticleCover({
           view={view}
         />
       </Link>
-      <CoverCaption view={view} title={title}>
+      {/* "Läs nu": desktop only */}
+      <CoverCaption view={view} title={title} rightClassName="hidden lg:block">
         <Link
           href={href}
           className="normal-case tracking-wide underline-offset-4 hover:underline"
@@ -114,10 +115,13 @@ export function CoverCaption({
   view,
   title,
   children,
+  rightClassName,
 }: {
   view: CoverView;
   title: string;
   children: React.ReactNode;
+  // Added to the right side (e.g. hidden on mobile)
+  rightClassName?: string;
 }) {
   return (
     <div
@@ -126,12 +130,19 @@ export function CoverCaption({
         CAPTION_LOOK(view),
       )}
     >
-      <div className="flex w-full min-w-0 items-baseline gap-x-3">
+      {/* The title, then below it the right-hand part ("Läs nu", "Serie
+          · 3 artiklar"), lined up with it */}
+      <div className="flex w-full min-w-0 flex-col items-start gap-y-1">
         {/* The title, wrapping onto more lines as needed */}
-        <h3 className="min-w-0 flex-1 text-left font-baskervilleNeoText text-2 tracking-normal [font-variant-caps:all-small-caps] break-words">
+        <h3 className="min-w-0 pl-5 text-left font-baskervilleNeoText text-2 tracking-normal [font-variant-caps:all-small-caps] break-words">
           {title}
         </h3>
-        <div className="ml-9 shrink-0 font-baskervilleNeoText text-2 tracking-wide text-primary [font-variant-caps:all-small-caps] [font-feature-settings:'swsh'_1]">
+        <div
+          className={cn(
+            "pl-5 font-baskervilleNeoText text-2 tracking-wide text-primary [font-variant-caps:all-small-caps] [font-feature-settings:'swsh'_1]",
+            rightClassName,
+          )}
+        >
           {children}
         </div>
       </div>

@@ -23,7 +23,9 @@ export const IMAGE_LOOK: Record<CoverView, string> = {
   3: "w-full h-full object-contain object-left-bottom",
 };
 
-// The caption under a cover, by the view (views 1, 3: 8px down, 20px in on
-// the right; view 2: 20px down, 40px in on the left, 20px right)
+// The caption under a cover: on mobile 20px down (the tile's gap-5); on
+// desktop by the view (views 1, 3: 8px down; view 2: 20px down); 20px in on
+// each side; the title a further 20px in (pl-5 on
+// it: 40px in all)
 export const CAPTION_LOOK = (view: CoverView) =>
-  view === 2 ? "pt-5 pl-10 pr-5" : "mt-2 pl-0 pr-5";
+  view === 2 ? "lg:pt-5 pl-5 pr-5" : "lg:mt-2 pl-5 pr-5";

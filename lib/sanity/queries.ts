@@ -235,3 +235,9 @@ export const authorBySlugQuery = groq`*[_type == "author" && slug.current == $sl
 // The editorial team (the about page's "Redaktionen"): the latest issue's
 // editors, as written in Sanity (one per line or comma)
 export const currentEditorsQuery = groq`*[_type == "issue"] | order(issueNumber desc)[0].editors`;
+
+// Every image in the Media Library (a video's poster in its place), for the
+// home hero to pick one at random
+export const mediaImagesQuery = groq`*[_type == "mediaItem" && (defined(image.asset) || defined(poster.asset))] | order(_createdAt asc) {
+  "image": select(mediaType == "video" => poster, image)
+}`;

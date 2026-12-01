@@ -82,7 +82,7 @@ export default function CookieAccept() {
         <motion.div
           role="dialog"
           aria-label={t("label")}
-          className="fixed inset-x-0 bottom-0 z-[95] flex min-h-8 flex-col gap-x-6 gap-y-1 bg-foreground px-6 py-2 text-secondary lg:flex-row lg:items-center lg:justify-between"
+          className="fixed inset-x-0 bottom-0 z-[95] flex min-h-8 flex-col gap-x-2 gap-y-5 bg-foreground px-5 py-5 lg:px-2 lg:py-2 text-secondary lg:flex-row lg:items-center lg:justify-between"
           initial={{ y: "100%" }}
           animate={{ y: 0, transition: { duration: 0.4, ease: "easeOut" } }}
           exit={{ y: "100%", transition: { duration: 0.3, ease: "easeIn" } }}

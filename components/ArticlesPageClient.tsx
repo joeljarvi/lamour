@@ -13,6 +13,7 @@ import ArticleCover from "./ArticleCover";
 import type { CoverView } from "./ShopCover";
 import SeriesCover from "./SeriesCover";
 import { Button } from "./ui/button";
+import DrunkToggle from "@/components/DrunkToggle";
 import { Input, SEARCH_LOOK } from "./ui/input";
 import { cn } from "@/lib/utils";
 import { titleCase } from "@/lib/titleCase";
@@ -265,7 +266,13 @@ export default function ArticlesPageClient({
 
   return (
     <div className="min-h-dvh px-3">
-      <section className={cn("pb-24", !seriesSlug && "mt-48")}>
+      <section className="pb-24">
+        {/* Desktop: "Drunk" in col 12, at the right (20px in), level with
+            the filter row; it stays there (sticky, 20px from the top)
+            while this section scrolls by */}
+        <div className="pointer-events-none sticky top-5 z-80 hidden h-0 lg:block">
+          <DrunkToggle className="pointer-events-auto absolute top-3 right-2 w-auto" />
+        </div>
         <div className="pt-3 flex flex-col gap-3">
           {/* One row, on the navbar's 12 columns (20px in, 12px apart) */}
           <div className="flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:grid lg:grid-cols-12 lg:gap-x-3">
@@ -286,37 +293,40 @@ export default function ArticlesPageClient({
               className="z-40 flex min-w-0 flex-1 flex-col items-stretch h-auto pStyle normal-case lg:col-start-3 lg:col-span-4"
             >
               <div className="relative flex min-w-0 flex-row flex-wrap items-baseline gap-x-6 gap-y-3 h-auto w-full">
-                {(
-                  [
-                    ["series", t("series")],
-                    ["category", tFilter("categories")],
-                    ["author", tFilter("authors")],
-                  ] as const
-                )
-                  // A series' page: "Författare" only
-                  .filter(([kind]) => !seriesSlug || kind === "author")
-                  .map(([kind, label]) => {
-                    const shown = filterOpen && listKind === kind;
-                    return (
-                      <Fragment key={kind}>
-                        <Button
-                          variant="Link"
-                          size="xs"
-                          className={BTN}
-                          aria-expanded={shown}
-                          onClick={() => {
-                            if (shown) setFilterOpen(false);
-                            else {
-                              setListKind(kind);
-                              setFilterOpen(true);
-                            }
-                          }}
-                        >
-                          {label}
-                        </Button>
-                      </Fragment>
-                    );
-                  })}
+                {/* "Serier", "Kategorier", "Författare": one group, 20px apart */}
+                <span className="flex flex-wrap items-baseline gap-x-5">
+                  {(
+                    [
+                      ["series", t("series")],
+                      ["category", tFilter("categories")],
+                      ["author", tFilter("authors")],
+                    ] as const
+                  )
+                    // A series' page: "Författare" only
+                    .filter(([kind]) => !seriesSlug || kind === "author")
+                    .map(([kind, label]) => {
+                      const shown = filterOpen && listKind === kind;
+                      return (
+                        <Fragment key={kind}>
+                          <Button
+                            variant="Link"
+                            size="xs"
+                            className={BTN}
+                            aria-expanded={shown}
+                            onClick={() => {
+                              if (shown) setFilterOpen(false);
+                              else {
+                                setListKind(kind);
+                                setFilterOpen(true);
+                              }
+                            }}
+                          >
+                            {label}
+                          </Button>
+                        </Fragment>
+                      );
+                    })}
+                </span>
                 {anyFilter && (
                   <Button
                     variant="Link"
@@ -343,15 +353,15 @@ export default function ArticlesPageClient({
 
             {/* The search, in col 7 (titles, authors, series; narrows
                 the open list); a cross on the right that empties it */}
-            {
-              <div className="group relative w-40 shrink min-w-0 -ml-2 lg:w-auto lg:col-start-7 lg:col-span-2">
+            <>
+              <div className="group relative hidden w-40 shrink min-w-0 -ml-2 lg:block lg:w-auto lg:col-start-7 lg:col-span-2">
                 <Input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={tFilter("searchPlaceholder")}
                   aria-label={tFilter("search")}
-                  className={`peer ${SEARCH_LOOK} px-4 pr-9 ${NAV_SIZE} lg:pr-5 lg:pt-[0.3em]`}
+                  className={`peer ${SEARCH_LOOK} h-auto px-4 pr-9 ${NAV_SIZE} lg:pr-5 lg:pt-[0.3em]`}
                 />
                 <button
                   type="button"
@@ -363,12 +373,13 @@ export default function ArticlesPageClient({
                   <CrossIcon />
                 </button>
               </div>
-            }
+            </>
 
             {/* Cols 9–12, on the right: the sort (italic; a click
                 switches it), 24px on "1 2 3" (how the covers show; the
                 chosen one italic) */}
-            <div className="ml-auto flex items-baseline justify-end gap-x-6 lg:ml-0 lg:col-start-9 lg:col-span-4">
+            {/* Hidden for now (desktop too) */}
+            <div className="hidden items-baseline justify-end gap-x-6 lg:col-start-9 lg:col-span-4">
               <button
                 type="button"
                 onClick={() => setSort(sort === "latest" ? "az" : "latest")}

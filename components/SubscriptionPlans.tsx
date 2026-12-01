@@ -34,7 +34,7 @@ export default async function SubscriptionPlans() {
     // Laid out as the shop (ShopClient): the heading on the navbar's 12
     // columns (20px in, 12px apart), then the plans as shop covers.
     // id: the subscribe page's submenu link ("Prenumerationer")
-    <section id="plans" data-section="plans" className="mt-48 pb-24 px-3">
+    <section id="plans" data-section="plans" className="pb-24 px-3">
       <div className="pt-3 flex flex-col gap-3">
         <div className="-mx-3 px-5 lg:grid lg:grid-cols-12 lg:gap-x-3">
           {/* "Prenumerationer" with the number raised */}

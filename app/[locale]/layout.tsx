@@ -244,7 +244,8 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang={locale}>
+    // The red (redwine) colour theme on every page (globals.css)
+    <html lang={locale} className="theme-redwine">
       <body
         className={`${baskerville.variable} ${baskervilleOldFace.variable} ${baskervilleClassic.variable} ${baskervilleSC.variable} ${universTypewriter.variable} ${johnSans.variable} ${baskervilleNeoDisplay.variable} ${baskervilleNeoText.variable} ${unifraktur.variable} ${abcDiatype.variable} ${universBlackCond.variable} ${universBlackExt.variable} ${universXBlack.variable} ${egyptienne.variable} ${venusAcier.variable} ${venusPlomb.variable} ${rage.variable} antialiased`}
       >
