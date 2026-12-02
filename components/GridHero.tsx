@@ -30,6 +30,12 @@ export default function GridHero({
   note,
   rowThreeLabel,
   rowThree,
+  rowThreeAt = "lg:mt-10 lg:col-start-3 lg:col-span-3 lg:row-start-2",
+  belowImage,
+  belowImageAt,
+  hideTitleCell = false,
+  titleCellAt,
+  seriesListAt = "lg:col-start-9 lg:col-span-3 lg:row-start-1 lg:row-span-3",
   byline,
   image,
   alt,
@@ -62,6 +68,18 @@ export default function GridHero({
   // `byline`), e.g. "Innehåll" and a series' articles
   rowThreeLabel?: React.ReactNode;
   rowThree?: React.ReactNode;
+  // Where `rowThree` sits on desktop (default cols 3–5, row 2)
+  rowThreeAt?: string;
+  // Under the image, in its column (e.g. a series' title and text); with
+  // `belowImageAt`, a grid item of its own placed there on desktop
+  belowImage?: React.ReactNode;
+  belowImageAt?: string;
+  // Leave out the title's own cell (col 3), e.g. when `belowImage` has it
+  hideTitleCell?: boolean;
+  // Where the title's cell sits on desktop (default col 1, row 1)
+  titleCellAt?: string;
+  // Where `seriesList` sits on desktop (default cols 9–11, from row 1)
+  seriesListAt?: string;
   byline?: React.ReactNode;
   image?: { asset?: unknown; alt?: string } | null;
   alt: string;
@@ -80,7 +98,7 @@ export default function GridHero({
     // On the page's background, its content 160px down (pt-40;
     // an article's only on desktop, below the navbar)
     <div
-      className={`relative bg-background ${stacked ? "h-[calc(100dvh-20px)] overflow-hidden lg:pt-40" : "h-auto pt-15 lg:pt-40"} ${className ?? ""}`}
+      className={`relative bg-background ${stacked ? "h-[calc(100dvh-20px)] overflow-hidden" : "h-auto pt-15 lg:pt-0"} ${className ?? ""}`}
     >
       {/* Mobile, an article's: the large title at the top, sticking at the
           top of the screen while the hero scrolls by (stopping at its
@@ -92,7 +110,7 @@ export default function GridHero({
         // Mobile: an article's (stacked; no navbar there): the image first
         // (cols 1–3), the texts below it (from col 1), the large title
         // last
-        className={`${stacked ? "" : "h-auto"} pt-5 [&_*]:[font-feature-settings:normal] grid content-start lg:content-normal grid-cols-4 gap-x-3 gap-y-0 px-5 pb-10 font-baskervilleNeoText text-1 text-foreground lg:grid-cols-12 lg:grid-rows-[minmax(--spacing(20),auto)_minmax(--spacing(20),auto)_auto_auto] lg:gap-y-10 ${gridClassName ?? ""}`}
+        className={`${stacked ? "" : "h-auto"} pt-5 [&_*]:[font-feature-settings:normal] grid content-start lg:content-normal grid-cols-4 gap-x-3 gap-y-10 px-5 lg:px-10 lg:py-10 pb-10 font-baskervilleNeoText text-1 text-foreground lg:grid-cols-12 lg:grid-rows-[minmax(--spacing(20),auto)_minmax(--spacing(20),auto)_auto_auto] lg:gap-y-10 ${gridClassName ?? ""}`}
       >
         {/* "[label]" ("[Artiklar]"), when there is one */}
         {label && (
@@ -103,26 +121,28 @@ export default function GridHero({
         {/* The title (text-1, italic; the heading is the large one below the
           image), `note` 20px under it (a series' about text). Desktop:
           col 3, row 1 */}
-        <div
-          className={`${stacked ? "col-start-1 col-span-4" : CONTENT} flex flex-col lg:col-start-3 lg:row-start-1 ${stacked ? "gap-10 lg:col-span-2" : "gap-5 lg:col-span-3"}`}
-        >
-          {/* Stacked (an article): `tag`, the title, `byline`, 20px apart */}
-          {/* Stacked: `tag` (the series) 8px above the title */}
-          <div className="flex flex-col gap-y-0">
-            {stacked && tag && <p>{tag}</p>}
-            <p className="italic">{title}</p>
+        {!hideTitleCell && (
+          <div
+            className={`${stacked ? "col-start-1 col-span-4" : CONTENT} flex flex-col ${titleCellAt ?? `lg:col-start-1 lg:row-start-1 ${stacked ? "lg:col-span-2" : "lg:col-span-3"}`} ${stacked ? "gap-10" : "gap-5"}`}
+          >
+            {/* Stacked (an article): `tag`, the title, `byline`, 20px apart */}
+            {/* Stacked: `tag` (the series) 8px above the title */}
+            <div className="flex flex-col gap-y-0">
+              {stacked && tag && <p>{tag}</p>}
+              <p className="italic">{title}</p>
+            </div>
+            {note}
+            {stacked && byline && <div>{byline}</div>}
           </div>
-          {note}
-          {stacked && byline && <div>{byline}</div>}
-        </div>
-        {/* Mobile, an article's: the large title hidden (for screen readers only), below the image
+        )}
+        {/* An article's large title: hidden (for screen readers only), below the image
             and the texts, 40px on (desktop: laid over the hero, below) */}
-        {bigTitle && stacked && <h1 className="sr-only lg:hidden">{title}</h1>}
+        {bigTitle && stacked && <h1 className="sr-only">{title}</h1>}
         {!!image?.asset && (
           <div
             // Mobile: an article's in cols 2–4 below its text; a series'
             // first, in cols 1–3, its title and text below
-            className={`-order-1 col-start-1 ${stacked ? "col-span-2 mb-5" : "col-span-3 mb-10"} lg:mb-0 lg:order-none ${imageAt} self-start lg:row-start-1 lg:row-span-3`}
+            className={`-order-1 col-start-1 ${stacked ? "col-span-2 mb-5" : "col-span-3 mb-10"} lg:mb-0 lg:order-none ${imageAt} self-start lg:row-start-2 lg:row-span-3 lg:col-span-1`}
           >
             <Image
               src={urlFor(image).width(1200).url()}
@@ -133,6 +153,18 @@ export default function GridHero({
               className="block w-full h-auto"
               priority
             />
+            {belowImage && !belowImageAt && (
+              <div className="mt-5">{belowImage}</div>
+            )}
+          </div>
+        )}
+        {/* `belowImage` as its own item (mobile: right after the image,
+            the full width) */}
+        {belowImage && belowImageAt && (
+          <div
+            className={`-order-1 col-start-1 col-span-4 mb-10 lg:mb-0 lg:order-none ${belowImageAt}`}
+          >
+            {belowImage}
           </div>
         )}
         {/* Col 3, row 2: `byline` (the author; with the title when stacked) */}
@@ -148,7 +180,7 @@ export default function GridHero({
         {seriesList && (
           <div
             // Desktop only (on mobile the article shows it after its text)
-            className="hidden lg:block lg:col-start-9 lg:col-span-3 lg:row-start-1 lg:row-span-3"
+            className={`hidden lg:block ${seriesListAt}`}
           >
             {seriesList}
           </div>
@@ -182,11 +214,7 @@ export default function GridHero({
           </p>
         )}
         {rowThree && (
-          <div
-            className={`${CONTENT} mt-20 lg:mt-10 lg:col-start-3 lg:col-span-3 lg:row-start-2`}
-          >
-            {rowThree}
-          </div>
+          <div className={`${CONTENT} mt-20 ${rowThreeAt}`}>{rowThree}</div>
         )}
         {/* `asideLabel` and `aside` (e.g. "Författare" and a series'
           authors). Mobile: the label in col 1, the rest in cols 2–4.
@@ -228,16 +256,6 @@ export default function GridHero({
           <h1 className="sr-only">{title}</h1>
         )}
       </div>
-      {/* Desktop, an article's: the large title over the hero, in cols
-          3–10, at its bottom, 80px up (pb-20) (a layer as tall as the
-          hero; clicks pass through to what's under it) */}
-      {bigTitle && stacked && (
-        <div className="pointer-events-none absolute inset-0 z-10 hidden lg:grid grid-cols-12 grid-rows-[1fr] gap-x-3 px-5 pb-20">
-          <h1 className="self-end col-start-3 col-span-8 text-9 font-baskervilleNeoText text-center">
-            {title}
-          </h1>
-        </div>
-      )}
       {/* `extra`: anything laid over the hero (e.g. HomeHero's "Affär ☟") */}
       {extra}
     </div>

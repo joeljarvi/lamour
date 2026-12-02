@@ -128,6 +128,8 @@
     "readNow": "Läs nu",
     "part": "Del {n}/{total}",
     "contents": "Innehåll:",
+    "partsCount": "{count, plural, one {# del} other {# delar}}",
+    "random": "Slumpa",
     "readAll": "Läs alla",
     "readLater": "lägg i kön",
     "inQueue": "i kö",

@@ -273,7 +273,9 @@ export default function ArticlesPageClient({
       >
         <div className="pt-3 flex flex-col gap-3">
           {/* One row, on the navbar's 12 columns (20px in, 12px apart) */}
-          <div className="flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:grid lg:grid-cols-12 lg:gap-x-3">
+          <div
+            className={`flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:px-10 lg:grid lg:grid-cols-12 ${seriesSlug ? "lg:gap-x-10" : "lg:gap-x-3"}`}
+          >
             {/* "Artiklar" with the number shown raised, then the sort
                 (italic; a click switches it) */}
             {/* Col 1: "Filter", a heading */}
@@ -413,8 +415,10 @@ export default function ArticlesPageClient({
               then each option (title case); the chosen one italic, the rest
               faded */}
           {open && (
-            <div className="-mx-3 px-5">
-              <div className="border-y border-foreground lg:grid lg:grid-cols-12 lg:gap-x-3">
+            <div className="-mx-3 px-5 lg:px-10">
+              <div
+                className={`border-y border-foreground lg:grid lg:grid-cols-12 ${seriesSlug ? "lg:gap-x-10" : "lg:gap-x-3"}`}
+              >
                 <div className="flex flex-wrap gap-x-3 gap-y-3 justify-start h-auto max-h-dvh overflow-y-auto scrollbar-none bg-background py-5 text-1 normal-case font-baskervilleNeoText [&_button]:font-baskervilleNeoText lg:col-start-3 lg:col-span-10">
                   {[undefined, ...open.options].map((option) => {
                     const on = filters[open.key] === option?.value;
@@ -441,7 +445,10 @@ export default function ArticlesPageClient({
           <ul
             id="archive"
             data-section="archive"
-            className={cn("grid gap-x-5 gap-y-10 -mx-3 px-5 list-none", COLS)}
+            className={cn(
+              "grid gap-x-5 gap-y-10 lg:gap-x-10 -mx-3 px-5 lg:px-10 list-none",
+              COLS,
+            )}
           >
             {items.map((item) => (
               <li key={itemKey(item)}>{cover(item)}</li>

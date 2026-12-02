@@ -609,7 +609,7 @@ export default function LLNav() {
         // buttons take them.
         // Desktop: 168px tall, 7 rows of 24px, its bottom border (inside)
         // on the same pixels as LineNumbers' line under row 7
-        className={`${articlePage ? "max-lg:hidden" : ""} fixed lg:absolute lg:in-data-pdp:fixed lg:in-data-pdp:-translate-y-(--pdp-scroll) lg:in-data-pdp:duration-0 top-0 left-0 right-0 lg:px-5 z-90 ${drawerOpen ? "lg:z-110" : ""} flex flex-col transition-[color,background-color,opacity,translate] duration-500 lg:h-auto lg:pointer-events-none lg:[&_a]:pointer-events-auto lg:[&_button]:pointer-events-auto 
+        className={`${articlePage ? "max-lg:hidden" : ""} fixed lg:absolute lg:in-data-pdp:fixed lg:in-data-pdp:-translate-y-(--pdp-scroll) lg:in-data-pdp:duration-0 top-0 left-0 right-0 lg:px-10 z-90 ${drawerOpen ? "lg:z-110" : ""} flex flex-col transition-[color,background-color,opacity,translate] duration-500 lg:h-auto lg:pointer-events-none lg:[&_a]:pointer-events-auto lg:[&_button]:pointer-events-auto 
         ${navText(navOpen)} ${navOpen ? "h-dvh bg-foreground lg:bg-transparent" : "bg-transparent h-[63px]"} ${navOpen ? "" : "max-lg:pointer-events-none"}`}
       >
         {/* ── DESKTOP: one row along the top: the nav links top left
@@ -622,17 +622,18 @@ export default function LLNav() {
             data-top-bar
             // On the page's background; transparent while an issue page is
             // open (data-pdp on <html>, set by IssuePage)
-            className="relative px-0 pt-5 pb-2 bg-transparent in-data-pdp:bg-transparent"
+            className="relative px-0 pt-10 pb-2 bg-transparent in-data-pdp:bg-transparent"
           >
-            {/* 12 columns, 12px apart: the logo (cols 1–2); the pages
-                (col 3); Om LL and Logga in (col 10); Korg (col 12) */}
+            {/* 12 columns, 12px apart, 40px in: the pages (cols 1–2, top
+                left); the logo (centred); Korg (col 12) */}
             <div className="grid grid-cols-12 gap-x-3 items-baseline">
-              <div className="col-span-2">
+              {/* The logo, in the middle (cols 5–8, centred) */}
+              <div className="col-start-5 col-span-4 row-start-1 flex justify-center">
                 <Button
                   data-reveal-part="mark"
                   variant="Link"
                   size="xs"
-                  className={`${NAV_BTN} justify-start`}
+                  className={`${NAV_BTN} justify-center`}
                   asChild
                 >
                   <Link href="/" aria-label="L´Amour — La Mort">
@@ -643,9 +644,12 @@ export default function LLNav() {
                 </Button>
               </div>
 
-              {/* The pages, one under the other, the hand on their right
-                  pointing back at them */}
-              <nav data-reveal-part="nav" className="col-start-3">
+              {/* Top left: the pages, one under the other, the hand on their
+                  right pointing back at them */}
+              <nav
+                data-reveal-part="nav"
+                className="col-start-1 col-span-2 row-start-1"
+              >
                 <NavLinks
                   key="desktop-links"
                   pathname={pathname}
@@ -661,34 +665,8 @@ export default function LLNav() {
                 />
               </nav>
 
-              <div
-                className={`col-start-10 col-span-2 flex flex-row items-baseline gap-x-3 transition-opacity duration-300 ${drawerOpen ? "pointer-events-none opacity-0 [&_*]:pointer-events-none!" : ""}`}
-              >
-                {[
-                  { href: "/about", label: t("about") },
-                  { href: "/login", label: t("login") },
-                ].map(({ href, label }) => (
-                  <Button
-                    key={href}
-                    variant="Link"
-                    size="xs"
-                    className={`${NAV_BTN}  `}
-                    asChild
-                  >
-                    <Link
-                      href={href}
-                      aria-current={
-                        isActive(pathname, href) ? "page" : undefined
-                      }
-                    >
-                      {label}
-                    </Link>
-                  </Button>
-                ))}
-              </div>
-
               {/* "Korg[n]" (opens the cart), top right */}
-              <div className="col-start-12 flex justify-end">
+              <div className="col-start-12 row-start-1 flex justify-end">
                 <Button
                   variant="Link"
                   size="xs"

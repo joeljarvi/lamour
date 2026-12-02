@@ -191,187 +191,193 @@ export default function IssuePage({
                 and the cover in cols 7–9 down both rows
                 and the cover in cols 5–8 down both rows. Stacked on
                 mobile */}
-            <div className="relative pt-15 lg:pt-40 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5 px-5 pb-24 lg:pb-3 font-baskervilleNeoText text-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-3 lg:gap-y-0 lg:h-dvh lg:items-start">
-              {/* The number and title side by side, 8px apart, the price 8px
-                  below: below the cover on mobile; desktop: cols 3–5, row 1 */}
-              <div className="order-2 col-start-1 col-span-4 flex flex-col gap-2 lg:order-none lg:col-start-3 lg:col-span-3 lg:row-start-1">
-                <div className="flex items-baseline gap-x-2">
-                  <p>{issueNumberLabel(issue)}</p>
-                  <h1>{issueTitle(issue.title)}</h1>
+            <div className="relative pt-15 lg:pt-40 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5  px-5 lg:px-10 pb-5 lg:pb-10 font-baskervilleNeoText text-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-3 lg:gap-y-10 lg:h-dvh lg:items-start">
+              {/* The number, title and price, and the information below
+                  them: on mobile each in its own place (contents); on
+                  desktop together in cols 1–4, down both rows, at the
+                  bottom left */}
+              <div className="contents lg:col-start-1 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:flex lg:flex-col lg:justify-end lg:items-start lg:self-stretch lg:min-h-0">
+                {/* The number and title side by side, 8px apart, the price 8px
+                  below: below the cover on mobile; desktop: cols 1–4, row 1 */}
+                <div className="order-2 col-start-1 col-span-4 flex flex-col gap-5 lg:order-none lg:col-start-1 lg:col-span-4 lg:row-start-1">
+                  <div className="flex items-baseline gap-x-2">
+                    <p>{issueNumberLabel(issue)}</p>
+                    <h1>{issueTitle(issue.title)}</h1>
+                  </div>
+                  {/* The price, 8px below */}
+                  <p>
+                    {soldOut
+                      ? t("soldOut")
+                      : issue.price != null
+                        ? `${issue.price} SEK`
+                        : null}
+                  </p>
                 </div>
-                {/* The price, 8px below */}
-                <p>
-                  {soldOut
-                    ? t("soldOut")
-                    : issue.price != null
-                      ? `${issue.price} SEK`
-                      : null}
-                </p>
-              </div>
 
-              {/* The cover in a box as in the shop (ShopCover's), 3:4 on
+                {/* The cover in a box as in the shop (ShopCover's), 3:4 on
                   mobile; on desktop cols 5–8 down both rows, the cover its
                   full width, its height its own (shrunk to fit if taller),
                   at the top of the box 20px down, so one cover doesn't
                   scroll */}
-              <div
-                className={cn(
-                  COVER_BOX,
-                  "order-1 col-start-1 col-span-3 aspect-3/4 bg-background  lg:order-none lg:col-start-7 lg:col-span-3 lg:row-start-1 lg:row-span-2 lg:aspect-auto lg:h-full lg:self-stretch lg:items-start lg:pt-0",
-                )}
-              >
-                {issue.cover?.asset && (
-                  <Image
-                    src={urlFor(issue.cover).width(1600).url()}
-                    alt={issue.cover.alt ?? issueTitle(issue.title)}
-                    width={1600}
-                    height={2200}
-                    sizes="(min-width: 1024px) 33vw, 100vw"
-                    className={cn(
-                      COVER_IN_BOX,
-                      "lg:w-full lg:h-auto lg:max-w-full lg:max-h-full lg:object-contain lg:object-top",
-                    )}
-                    priority
-                  />
-                )}
-              </div>
+                <div
+                  className={cn(
+                    COVER_BOX,
+                    "order-1 col-start-1 col-span-3 aspect-3/4 bg-background  lg:order-none lg:col-start-7 lg:col-span-3 lg:row-start-1 lg:row-span-2 lg:aspect-auto lg:h-full lg:self-stretch lg:items-start lg:pt-0",
+                  )}
+                >
+                  {issue.cover?.asset && (
+                    <Image
+                      src={urlFor(issue.cover).width(1600).url()}
+                      alt={issue.cover.alt ?? issueTitle(issue.title)}
+                      width={1600}
+                      height={2200}
+                      sizes="(min-width: 1024px) 33vw, 100vw"
+                      className={cn(
+                        COVER_IN_BOX,
+                        "lg:w-full lg:h-auto lg:max-w-full lg:max-h-full lg:object-contain lg:object-top",
+                      )}
+                      priority
+                    />
+                  )}
+                </div>
 
-              {/* Desktop: cols 1–4, row 2, down to the bottom (the
+                {/* Desktop: cols 1–4, row 2, down to the bottom (the
                   description and details scrolling themselves if taller),
                   "Lägg i korg" at its bottom. Mobile: in the flow, the
                   button fixed along the screen's bottom */}
-              <div className="order-3 col-start-1 col-span-4 mt-5 flex flex-col items-start gap-6 lg:mt-10 lg:order-none lg:pb-0 lg:col-start-3 lg:col-span-3 lg:row-start-2 lg:min-h-0 lg:self-stretch lg:overflow-hidden">
-                {/* The description and product details scroll on their own
+                <div className="order-3 col-start-1 col-span-4  flex flex-col items-start gap-10  lg:order-none lg:pb-0 lg:col-start-1 lg:col-span-4 lg:row-start-2 lg:min-h-0 lg:self-stretch lg:overflow-hidden">
+                  {/* The description and product details scroll on their own
                     (desktop), between the price row and "Lägg i korg", which
                     stay put */}
-                <div className="flex w-full flex-col items-start gap-6 lg:min-h-0 lg:shrink lg:overflow-y-auto scrollbar-none">
-                  {issue.description && (
-                    <div className="text-1 font-baskervilleNeoText flex flex-col [&_p]:hyphens-auto [&_p]:text-1">
-                      <SanityPortableText value={issue.description} />
-                    </div>
-                  )}
+                  <div className="flex w-full flex-col items-start gap-6 lg:min-h-0 lg:shrink lg:overflow-y-auto scrollbar-none">
+                    {issue.description && (
+                      <div className="text-1 font-baskervilleNeoText flex flex-col [&_p]:hyphens-auto [&_p]:text-1">
+                        <SanityPortableText value={issue.description} />
+                      </div>
+                    )}
 
-                  {/* "Produktdetaljer": shows and hides the details (year,
+                    {/* "Produktdetaljer": shows and hides the details (year,
                       format, pages, ISBN…, editors, contributors, credits) */}
-                  <div className="flex w-full flex-col border-y pt-3 pb-3">
-                    <button
-                      type="button"
-                      onClick={() => setDetailsOpen((v) => !v)}
-                      aria-expanded={detailsOpen}
-                      className="flex w-full cursor-pointer items-baseline justify-between text-left"
-                    >
-                      <span>{t("productDetails")}</span>
-                      <span aria-hidden>{detailsOpen ? "−" : "+"}</span>
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {detailsOpen && (
-                        <motion.div
-                          key="details"
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.3, ease: "easeInOut" }}
-                          className="overflow-hidden"
-                        >
-                          <dl className="flex flex-col gap-3 pt-10">
-                            {[
-                              ...productInfo.map((r) => ({
-                                label: r.label,
-                                values: [r.value],
-                              })),
-                              ...(editors.length > 0
-                                ? [{ label: t("editors"), values: editors }]
-                                : []),
-                              ...(contributors.length > 0
-                                ? [
-                                    {
-                                      label: t("contributors"),
-                                      values: contributors,
-                                    },
-                                  ]
-                                : []),
-                              ...creditRows.map((r) => ({
-                                label: r.label,
-                                values: r.names,
-                              })),
-                            ].map((row) => (
-                              <div
-                                key={row.label}
-                                className="grid grid-cols-4 gap-x-3"
-                              >
-                                <dt className="col-span-1 text-neutral-600">
-                                  {row.label}
-                                </dt>
-                                <dd className="col-span-3">
-                                  {row.values.map((v) => (
-                                    <span key={v} className="block">
-                                      {v}
-                                    </span>
-                                  ))}
-                                </dd>
-                              </div>
-                            ))}
-                          </dl>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                  {/* "Leveransinfo": shows and hides the delivery info
+                    <div className="flex w-full flex-col border-y pt-3 pb-3">
+                      <button
+                        type="button"
+                        onClick={() => setDetailsOpen((v) => !v)}
+                        aria-expanded={detailsOpen}
+                        className="flex w-full cursor-pointer items-baseline justify-between text-left"
+                      >
+                        <span>{t("productDetails")}</span>
+                        <span aria-hidden>{detailsOpen ? "−" : "+"}</span>
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {detailsOpen && (
+                          <motion.div
+                            key="details"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.3, ease: "easeInOut" }}
+                            className="overflow-hidden"
+                          >
+                            <dl className="flex flex-col gap-3 pt-10">
+                              {[
+                                ...productInfo.map((r) => ({
+                                  label: r.label,
+                                  values: [r.value],
+                                })),
+                                ...(editors.length > 0
+                                  ? [{ label: t("editors"), values: editors }]
+                                  : []),
+                                ...(contributors.length > 0
+                                  ? [
+                                      {
+                                        label: t("contributors"),
+                                        values: contributors,
+                                      },
+                                    ]
+                                  : []),
+                                ...creditRows.map((r) => ({
+                                  label: r.label,
+                                  values: r.names,
+                                })),
+                              ].map((row) => (
+                                <div
+                                  key={row.label}
+                                  className="grid grid-cols-4 gap-x-3"
+                                >
+                                  <dt className="col-span-1 text-neutral-600">
+                                    {row.label}
+                                  </dt>
+                                  <dd className="col-span-3">
+                                    {row.values.map((v) => (
+                                      <span key={v} className="block">
+                                        {v}
+                                      </span>
+                                    ))}
+                                  </dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                    {/* "Leveransinfo": shows and hides the delivery info
                       (placeholder for now), below the product details, as
                       that toggle; its line on the bottom (the top one is the
                       details' bottom line) */}
-                  <div className="-mt-6 flex w-full flex-col border-b pt-3 pb-3">
-                    <button
-                      type="button"
-                      onClick={() => setDeliveryOpen((v) => !v)}
-                      aria-expanded={deliveryOpen}
-                      className="flex w-full cursor-pointer items-baseline justify-between text-left"
-                    >
-                      <span>{t("deliveryInfo")}</span>
-                      <span aria-hidden>{deliveryOpen ? "−" : "+"}</span>
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {deliveryOpen && (
-                        <motion.div
-                          key="delivery"
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.3, ease: "easeInOut" }}
-                          className="overflow-hidden"
-                        >
-                          {/* Placeholder text */}
-                          <div className="flex flex-col gap-3 pt-10">
-                            <p>
-                              Skickas inom 2–4 arbetsdagar med PostNord. Fri
-                              frakt inom Sverige vid köp över 500 SEK.
-                            </p>
-                            <p>
-                              Till övriga Europa och resten av världen
-                              tillkommer porto, som visas i kassan.
-                            </p>
-                            <p>
-                              Frågor om din beställning? Skriv till
-                              order@lamourlamort.se.
-                            </p>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    <div className="-mt-6 flex w-full flex-col border-b pt-3 pb-3">
+                      <button
+                        type="button"
+                        onClick={() => setDeliveryOpen((v) => !v)}
+                        aria-expanded={deliveryOpen}
+                        className="flex w-full cursor-pointer items-baseline justify-between text-left"
+                      >
+                        <span>{t("deliveryInfo")}</span>
+                        <span aria-hidden>{deliveryOpen ? "−" : "+"}</span>
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {deliveryOpen && (
+                          <motion.div
+                            key="delivery"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.3, ease: "easeInOut" }}
+                            className="overflow-hidden"
+                          >
+                            {/* Placeholder text */}
+                            <div className="flex flex-col gap-3 pt-10">
+                              <p>
+                                Skickas inom 2–4 arbetsdagar med PostNord. Fri
+                                frakt inom Sverige vid köp över 500 SEK.
+                              </p>
+                              <p>
+                                Till övriga Europa och resten av världen
+                                tillkommer porto, som visas i kassan.
+                              </p>
+                              <p>
+                                Frågor om din beställning? Skriv till
+                                order@lamourlamort.se.
+                              </p>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
                   </div>
-                </div>
 
-                {/* "Lägg i korg": at the bottom of the column (desktop),
+                  {/* "Lägg i korg": at the bottom of the column (desktop),
                     along the screen's bottom (mobile) */}
-                <Button
-                  variant="primary"
-                  size="pill"
-                  disabled={soldOut}
-                  onClick={handleAddToCart}
-                  className="fixed bottom-3 inset-x-3 z-10 w-auto bg-primary text-secondary lg:static lg:mt-14 lg:w-full"
-                >
-                  {soldOut ? t("soldOut") : t("addToCart")}
-                </Button>
+                  <Button
+                    variant="primary"
+                    size="pill"
+                    disabled={soldOut}
+                    onClick={handleAddToCart}
+                    className="fixed bottom-3 inset-x-3 z-10 w-auto bg-primary text-secondary lg:static lg:mt-14 lg:w-full"
+                  >
+                    {soldOut ? t("soldOut") : t("addToCart")}
+                  </Button>
+                </div>
               </div>
             </div>
           </motion.div>

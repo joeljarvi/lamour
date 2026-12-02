@@ -251,7 +251,7 @@ export default function ShopClient() {
               {/* Desktop: 12 columns as the navbar's (20px in, 12px apart):
                   the heading in cols 1–2, the filter from col 3 (under the
                   navbar's pages) */}
-              <div className="flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:grid lg:grid-cols-12 lg:gap-x-3">
+              <div className="flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:px-10 lg:grid lg:grid-cols-12 lg:gap-x-3">
                 {/* Col 1: "Filter", a heading */}
                 <h2 className="font-baskervilleNeoText text-1 lg:col-span-2">
                   {tFilter("filterButton")}
@@ -406,7 +406,7 @@ export default function ShopClient() {
                   filters by one (several at once); chosen ones italic, the
                   rest faded */}
               {contributorsOpen && (
-                <div className="-mx-3 px-5">
+                <div className="-mx-3 px-5 lg:px-10">
                   <div className="border-y border-foreground lg:grid lg:grid-cols-12 lg:gap-x-3">
                     <div
                       // The names one after another, wrapping onto as many lines as
@@ -481,7 +481,7 @@ export default function ShopClient() {
                   20px in, as the navbar */}
               <ul
                 className={cn(
-                  "grid grid-cols-2 gap-x-5 gap-y-10 -mx-3 px-5 mb-20 list-none",
+                  "grid grid-cols-2 gap-x-5 gap-y-10 lg:gap-x-10 -mx-3 px-5 lg:px-10 mb-20 list-none",
                   // View 1: items lined up at their tops
                   gridView === 1
                     ? "lg:grid-cols-6 items-start"

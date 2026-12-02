@@ -128,6 +128,8 @@
     "readNow": "Read Now",
     "part": "Part {n}/{total}",
     "contents": "Contents:",
+    "partsCount": "{count, plural, one {# part} other {# parts}}",
+    "random": "Random",
     "readAll": "Read all",
     "readLater": "add to queue",
     "inQueue": "in queue",

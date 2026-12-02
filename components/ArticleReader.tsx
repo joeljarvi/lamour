@@ -165,6 +165,7 @@ export default function ArticleReader({
   useReaderFocus(bodyRef);
   const t = useTranslations("Article");
   const tFilter = useTranslations("Filter");
+  const tNav = useTranslations("Nav");
   // Its place in its series, oldest first ("Del 1/3"): none outside one
   const { articles } = useArticles();
   const inSeries = series
@@ -243,6 +244,15 @@ export default function ArticleReader({
               // Col 3: the series (or the category), the title, the author,
               // the series' titles
               stacked
+              // Desktop, as a series' hero: 40px gaps; the series' parts
+              // and the part line bottom left (cols 1–4); the cover from col
+              // 6 (rows 2–3); the series, title and author to its right, at
+              // its top (cols 9–12); the grid filling the hero
+              className="lg:flex lg:flex-col"
+              gridClassName="lg:flex-1 lg:gap-x-10!"
+              seriesListAt="lg:col-start-1 lg:col-span-3 lg:row-span-full lg:self-end"
+              imageAt="lg:col-start-6 lg:col-span-2 lg:row-start-2! lg:row-span-2!"
+              titleCellAt="lg:col-start-8 lg:col-span-4 lg:row-start-2 lg:self-start"
               tag={
                 series ? (
                   <Link
@@ -276,7 +286,7 @@ export default function ArticleReader({
                         2–4): its part, "2  /14"
                         (8px apart, the total light grey); "Föregående" and
                         "Nästa" (each only when there is one), 12px apart */}
-                    <div className="order-2 grid grid-cols-4 gap-x-3 items-baseline lg:order-1 lg:grid-cols-3">
+                    <div className="order-2 grid grid-cols-4 gap-x-3 items-baseline lg:flex lg:gap-x-5">
                       <span
                         aria-label={t("part", { n: part.n, total: part.total })}
                         className="inline-flex items-baseline gap-x-2"
@@ -304,7 +314,30 @@ export default function ArticleReader({
                       </span>
                     </div>
                     {/* Desktop only, below the part line */}
-                    <ul className="order-1 flex flex-col list-none lg:order-2">
+                    {/* Above the list: "Artiklar / <series> / <title>",
+                        20px apart (Artiklar and the series to their pages) */}
+                    <p className="order-0 flex flex-wrap items-baseline gap-x-5 gap-y-2">
+                      <Link
+                        href="/articles"
+                        className="underline-offset-4 hover:underline"
+                      >
+                        {tNav("articles")}
+                      </Link>
+                      <span aria-hidden>/</span>
+                      {series && (
+                        <>
+                          <Link
+                            href={`/articles/series/${series.slug.current}`}
+                            className="underline-offset-4 hover:underline"
+                          >
+                            {series.title}
+                          </Link>
+                          <span aria-hidden>/</span>
+                        </>
+                      )}
+                      <span className="italic">{title}</span>
+                    </p>
+                    <ul className="order-1 flex flex-col list-none">
                       {inSeries.map((a) => {
                         const current = a.slug.current === slug;
                         return (
