@@ -165,7 +165,6 @@ export default function ArticleReader({
   useReaderFocus(bodyRef);
   const t = useTranslations("Article");
   const tFilter = useTranslations("Filter");
-  const tNav = useTranslations("Nav");
   // Its place in its series, oldest first ("Del 1/3"): none outside one
   const { articles } = useArticles();
   const inSeries = series
@@ -249,10 +248,20 @@ export default function ArticleReader({
               // 6 (rows 2–3); the series, title and author to its right, at
               // its top (cols 9–12); the grid filling the hero
               className="lg:flex lg:flex-col"
-              gridClassName="lg:flex-1 lg:gap-x-10!"
-              seriesListAt="lg:col-start-1 lg:col-span-3 lg:row-span-full lg:self-end"
-              imageAt="lg:col-start-6 lg:col-span-2 lg:row-start-2! lg:row-span-2!"
-              titleCellAt="lg:col-start-8 lg:col-span-4 lg:row-start-2 lg:self-start"
+              // Desktop: the cover top left (cols 1–2), the series, title
+              // and author under it (40px down); the list bottom right
+              gridClassName="lg:flex-1 lg:gap-x-10! lg:grid-rows-[auto_1fr]! lg:pt-40!"
+              seriesListAt="lg:col-start-1 lg:col-span-4 lg:row-start-1 lg:row-span-full lg:flex! lg:flex-col"
+              // The cover in cols 8–9 (not in a series: cols 3–4, the title
+              // and author to its right)
+              imageAt={`${part ? "lg:col-[8/span_2]!" : "lg:col-[3/span_2]!"} lg:row-start-1! lg:row-span-1!`}
+              // In a series, the title and author are in the list's column
+              // (`seriesList`); otherwise to the cover's right
+              titleCellAt={
+                part
+                  ? "lg:hidden"
+                  : "lg:col-start-5 lg:col-span-3 lg:row-start-1 lg:self-start"
+              }
               tag={
                 series ? (
                   <Link
@@ -281,7 +290,10 @@ export default function ArticleReader({
               // part of it ("Del 2/5") and the previous / next parts
               seriesList={
                 part && (
-                  <div className="flex flex-col gap-10">
+                  // From the cover's top to the hero's bottom: the
+                  // breadcrumb at the top, the list, the part line at the
+                  // bottom
+                  <div className="flex flex-col gap-10 lg:flex-1 lg:justify-between">
                     {/* Two columns (cols 10 and 11; mobile: col 1 and cols
                         2–4): its part, "2  /14"
                         (8px apart, the total light grey); "Föregående" and
@@ -313,46 +325,51 @@ export default function ArticleReader({
                         )}
                       </span>
                     </div>
-                    {/* Desktop only, below the part line */}
-                    {/* Above the list: "Artiklar / <series> / <title>",
-                        20px apart (Artiklar and the series to their pages) */}
-                    <p className="order-0 flex flex-wrap items-baseline gap-x-5 gap-y-2">
-                      <Link
-                        href="/articles"
-                        className="underline-offset-4 hover:underline"
-                      >
-                        {tNav("articles")}
-                      </Link>
-                      <span aria-hidden>/</span>
-                      {series && (
-                        <>
-                          <Link
-                            href={`/articles/series/${series.slug.current}`}
-                            className="underline-offset-4 hover:underline"
-                          >
-                            {series.title}
-                          </Link>
-                          <span aria-hidden>/</span>
-                        </>
-                      )}
-                      <span className="italic">{title}</span>
-                    </p>
-                    <ul className="order-1 flex flex-col list-none">
-                      {inSeries.map((a) => {
-                        const current = a.slug.current === slug;
-                        return (
-                          <li key={a._id}>
+                    {/* At the top: the breadcrumb, the list 40px below */}
+                    <div className="order-0 flex flex-col gap-10">
+                      {/* Above the list: the series, the title (no gap) and the
+                          author, 40px below */}
+                      <div className="flex flex-col gap-10">
+                        <div className="flex flex-col">
+                          {series && (
                             <Link
-                              href={`/articles/${a.slug.current}`}
-                              aria-current={current ? "page" : undefined}
-                              className={`underline-offset-4 hover:underline transition-opacity ${current ? "" : "opacity-50 hover:opacity-100"}`}
+                              href={`/articles/series/${series.slug.current}`}
+                              className="self-start underline-offset-4 hover:underline"
                             >
-                              {articleTitle(a.title)}
+                              {series.title}
                             </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
+                          )}
+                          <p className="italic">
+                            {title}
+                            {subtitle && <> — {subtitle}</>}
+                          </p>
+                        </div>
+                        {author && (
+                          <Link
+                            href={`/authors/${author.slug.current}`}
+                            className="self-start underline-offset-4 hover:underline"
+                          >
+                            {author.name}
+                          </Link>
+                        )}
+                      </div>
+                      <ul className="flex flex-col list-none">
+                        {inSeries.map((a) => {
+                          const current = a.slug.current === slug;
+                          return (
+                            <li key={a._id}>
+                              <Link
+                                href={`/articles/${a.slug.current}`}
+                                aria-current={current ? "page" : undefined}
+                                className={`underline-offset-4 hover:underline transition-opacity ${current ? "" : "opacity-50 hover:opacity-100"}`}
+                              >
+                                {articleTitle(a.title)}
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
                   </div>
                 )
               }

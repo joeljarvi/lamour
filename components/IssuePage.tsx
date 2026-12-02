@@ -191,7 +191,7 @@ export default function IssuePage({
                 and the cover in cols 7–9 down both rows
                 and the cover in cols 5–8 down both rows. Stacked on
                 mobile */}
-            <div className="relative pt-15 lg:pt-40 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5  px-5 lg:px-10 pb-5 lg:pb-10 font-baskervilleNeoText text-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-3 lg:gap-y-10 lg:h-dvh lg:items-start">
+            <div className="relative pt-15 lg:pt-40 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5  px-5 lg:px-10 pb-5 lg:pb-10 font-baskervilleNeoText text-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-10 lg:h-dvh lg:items-start">
               {/* The number, title and price, and the information below
                   them: on mobile each in its own place (contents); on
                   desktop together in cols 1–4, down both rows, at the
@@ -212,33 +212,6 @@ export default function IssuePage({
                         ? `${issue.price} SEK`
                         : null}
                   </p>
-                </div>
-
-                {/* The cover in a box as in the shop (ShopCover's), 3:4 on
-                  mobile; on desktop cols 5–8 down both rows, the cover its
-                  full width, its height its own (shrunk to fit if taller),
-                  at the top of the box 20px down, so one cover doesn't
-                  scroll */}
-                <div
-                  className={cn(
-                    COVER_BOX,
-                    "order-1 col-start-1 col-span-3 aspect-3/4 bg-background  lg:order-none lg:col-start-7 lg:col-span-3 lg:row-start-1 lg:row-span-2 lg:aspect-auto lg:h-full lg:self-stretch lg:items-start lg:pt-0",
-                  )}
-                >
-                  {issue.cover?.asset && (
-                    <Image
-                      src={urlFor(issue.cover).width(1600).url()}
-                      alt={issue.cover.alt ?? issueTitle(issue.title)}
-                      width={1600}
-                      height={2200}
-                      sizes="(min-width: 1024px) 33vw, 100vw"
-                      className={cn(
-                        COVER_IN_BOX,
-                        "lg:w-full lg:h-auto lg:max-w-full lg:max-h-full lg:object-contain lg:object-top",
-                      )}
-                      priority
-                    />
-                  )}
                 </div>
 
                 {/* Desktop: cols 1–4, row 2, down to the bottom (the
@@ -378,6 +351,33 @@ export default function IssuePage({
                     {soldOut ? t("soldOut") : t("addToCart")}
                   </Button>
                 </div>
+              </div>
+
+              {/* The cover in a box as in the shop (ShopCover's), 3:4 on
+                mobile; on desktop cols 6–10 down both rows, the cover its
+                full width, its height its own (shrunk to fit if taller),
+                at the top of the box 20px down, so one cover doesn't
+                scroll */}
+              <div
+                className={cn(
+                  COVER_BOX,
+                  "order-1 col-start-1 col-span-3 aspect-3/4 bg-background  lg:order-none lg:col-start-6 lg:col-span-5 lg:row-start-1 lg:row-span-2 lg:aspect-auto lg:h-full lg:self-stretch lg:items-start lg:pt-0",
+                )}
+              >
+                {issue.cover?.asset && (
+                  <Image
+                    src={urlFor(issue.cover).width(1600).url()}
+                    alt={issue.cover.alt ?? issueTitle(issue.title)}
+                    width={1600}
+                    height={2200}
+                    sizes="(min-width: 1024px) 33vw, 100vw"
+                    className={cn(
+                      COVER_IN_BOX,
+                      "lg:w-full lg:h-auto lg:max-w-full lg:max-h-full lg:object-contain lg:object-top",
+                    )}
+                    priority
+                  />
+                )}
               </div>
             </div>
           </motion.div>

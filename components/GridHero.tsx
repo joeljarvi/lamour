@@ -150,7 +150,8 @@ export default function GridHero({
               width={1200}
               height={1600}
               sizes="(min-width: 1024px) 17vw, 75vw"
-              className="block w-full h-auto"
+              // An article's with a 1px border
+              className={`block w-full h-auto ${stacked ? "border border-foreground" : ""}`}
               priority
             />
             {belowImage && !belowImageAt && (

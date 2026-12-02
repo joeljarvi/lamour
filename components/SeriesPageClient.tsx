@@ -16,7 +16,6 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
   const { series, articles } = useArticles();
   const current = series.find((s) => s.slug.current === slug);
   const t = useTranslations("Article");
-  const tNav = useTranslations("Nav");
   const router = useRouter();
   if (!current) notFound();
   const text = current.aboutText ?? current.description;
@@ -37,9 +36,9 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
         // Desktop: at least the screen's height, the grid filling it (so the list
         // sits at its bottom)
         className="lg:min-h-screen lg:flex lg:flex-col"
-        gridClassName="lg:flex-1 lg:gap-x-10!"
-        // Desktop: to the cover's right, at its top (cols 9–12, row 2)
-        belowImageAt="lg:col-start-9 lg:col-span-4 lg:row-start-2 lg:self-start"
+        gridClassName="lg:flex-1 lg:gap-x-10! lg:grid-rows-[auto_1fr]! lg:pt-40!"
+        // Mobile only: on desktop they're above the list
+        belowImageAt="lg:hidden"
         belowImage={
           <div className="flex flex-col gap-10">
             <p className="italic">{current.title}</p>
@@ -51,37 +50,33 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
         // hover), each to the article; below them, 20px on, how many
         // parts, "Läs alla" (from the first) and "Slumpa" (a part at
         // random)
-        rowThreeAt="lg:mt-0 lg:col-start-1 lg:col-span-4 lg:row-span-full lg:self-end"
+        rowThreeAt="lg:mt-0 lg:col-start-1 lg:col-span-4 lg:row-start-1 lg:row-span-full lg:flex lg:flex-col"
         rowThree={
           inSeries.length > 0 && (
-            <div className="flex flex-col gap-y-10">
-              {/* "Artiklar / <series>", above the list */}
-              <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
-                {/* "Artiklar / <series>", 20px apart (Artiklar to the
-                    articles page) */}
-                <span className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
-                  <Link
-                    href="/articles"
-                    className="underline-offset-4 hover:underline"
-                  >
-                    {tNav("articles")}
-                  </Link>
-                  <span aria-hidden>/</span>
-                  <span className="italic">{current.title}</span>
-                </span>
+            // From the cover's top to the hero's bottom: the breadcrumb,
+            // the list, the count and buttons at the bottom
+            <div className="flex flex-col gap-y-10 lg:flex-1 lg:justify-between">
+              {/* At the top: the breadcrumb, the list 40px below */}
+              <div className="flex flex-col gap-y-10">
+                {/* Desktop: the title and its about text, 40px apart (on
+                    mobile they're under the cover) */}
+                <div className="hidden lg:flex flex-col gap-10">
+                  <p className="italic">{current.title}</p>
+                  {text && <p className="hyphens-auto">{text}</p>}
+                </div>
+                <ul className="flex flex-col list-none">
+                  {inSeries.map((a) => (
+                    <li key={a._id}>
+                      <Link
+                        href={`/articles/${a.slug.current}`}
+                        className="opacity-50 transition-opacity hover:opacity-100 underline-offset-4 hover:underline"
+                      >
+                        {articleTitle(a.title)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="flex flex-col list-none">
-                {inSeries.map((a) => (
-                  <li key={a._id}>
-                    <Link
-                      href={`/articles/${a.slug.current}`}
-                      className="opacity-50 transition-opacity hover:opacity-100 underline-offset-4 hover:underline"
-                    >
-                      {articleTitle(a.title)}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
               <div className="flex flex-wrap items-baseline gap-x-5">
                 <span>{t("partsCount", { count: inSeries.length })}</span>
                 <Link
@@ -106,8 +101,8 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
           )
         }
         bigTitle={false}
-        // The image in cols 6–8, rows 2–3
-        imageAt="lg:col-start-6 lg:col-span-3 lg:row-start-2! lg:row-span-2!"
+        // The image in cols 8–9, at the top
+        imageAt="lg:col-[8/span_2]! lg:row-start-1! lg:row-span-1!"
         image={current.coverImage}
         alt={current.title}
       />
