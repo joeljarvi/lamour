@@ -1,5 +1,7 @@
 {
   "Nav": {
+    "submenuSettings": "Inställningar",
+    "articlesAz": "Artiklar (A–Ö)",
     "newIssue": "Nytt nr",
     "soundOn": "Ljud på",
     "soundOff": "Ljud av",
@@ -113,6 +115,7 @@
     "andMore": "m.m"
   },
   "Article": {
+    "languageName": "{language, select, sv {Svenska} en {Engelska} other {Annat språk}}",
     "close": "stäng",
     "settings": "inst.",
     "settingsLabel": "Inställningar",
@@ -120,6 +123,8 @@
     "interview": "intervju",
     "fromIssue": "ur: LL#{number} — {title}",
     "partOf": "Del av {series}",
+    "footnotes": "Fotnoter",
+    "colophonTitle": "Kolofon",
     "colophonAuthor": "Text",
     "colophonDate": "Publicerad",
     "colophonSeries": "Serie",
@@ -127,7 +132,7 @@
     "fromSeries": "ur serien — <i>{series}</i>",
     "readNow": "Läs nu",
     "part": "Del {n}/{total}",
-    "contents": "Innehåll:",
+    "contents": "Innehåll",
     "partsCount": "{count, plural, one {# del} other {# delar}}",
     "random": "Slumpa",
     "readAll": "Läs alla",
@@ -153,6 +158,9 @@
     "articles": "Artiklar"
   },
   "Filter": {
+    "myLanguageOption": "Visa bara nummer och artiklar på mitt språk",
+    "allLanguagesOption": "Visa nummer och artiklar på alla språk",
+    "showAllLanguages": "Visa alla språk",
     "sortHighLow": "Pris högst till lägst",
     "sortLowHigh": "Pris lägst till högst",
     "allArticlesAz": "Alla artiklar A–Ö",

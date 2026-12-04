@@ -2,14 +2,17 @@
 
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import GridHero from "@/components/GridHero";
 import { articleTitle } from "@/lib/articleTitle";
 import { bySeriesPart, useArticles } from "@/lib/contexts/ArticlesContext";
 import { ScrollContainerContext } from "@/lib/ScrollContainerContext";
-import SanityPortableText from "@/components/SanityPortableText";
-import ArticleFooter from "@/components/ArticleFooter";
+import SanityPortableText, {
+  TEXT_COLUMNS,
+} from "@/components/SanityPortableText";
 import { Link } from "@/i18n/navigation";
+import { ArticlesMenu } from "@/components/ArticlesSubmenu";
+import { collectFootnotes } from "@/lib/footnotes";
 
 // The body text's colours while focus is on (ArticleNavbar's toggle:
 // html[data-focus]): dark (neutral-800) from the reading line (FOCUS_SHARE:
@@ -127,6 +130,37 @@ function useReaderFocus(body: React.RefObject<HTMLElement | null>) {
 }
 import ColumnNumbers from "@/components/ColumnNumbers";
 
+// The text in another language (Sanity: "Other language versions")
+export type ArticleVersion = {
+  _key: string;
+  language?: string;
+  otherLanguage?: string;
+  label?: string;
+  body?: any[];
+};
+
+// "sv" / "en" as the lang attribute (hyphenation, screen readers); another
+// language has none
+const langAttr = (language?: string) =>
+  language === "sv" || language === "en" ? language : undefined;
+
+// A language version's heading (its label or language's name), a key: in
+// the menu's "Innehåll", jumping here
+function VersionHeading({ id, label }: { id: string; label: string }) {
+  return (
+    <div className={TEXT_COLUMNS}>
+      <h2
+        id={id}
+        data-section="key"
+        data-key-name={label}
+        className="scroll-mt-10 pb-6 font-baskervilleNeoText text-1 italic"
+      >
+        {label}
+      </h2>
+    </div>
+  );
+}
+
 type ArticleReaderProps = {
   slug: string;
   title: string;
@@ -146,6 +180,15 @@ type ArticleReaderProps = {
   coverImage?: { asset: any; alt?: string };
   category?: string;
   publishedAt?: string;
+  // Credits and notes (Portable Text), shown in the menu under "Kolofon"
+  colophon?: any[];
+  colophonLanguage?: string;
+  // The colophon in other languages: the one in the site's language shown
+  colophonVersions?: ArticleVersion[] | null;
+  // The main text's language, and the text in other languages
+  language?: string;
+  otherLanguage?: string;
+  versions?: ArticleVersion[] | null;
 };
 
 export default function ArticleReader({
@@ -158,12 +201,35 @@ export default function ArticleReader({
   series,
   coverImage,
   category,
+  colophon,
+  colophonLanguage,
+  colophonVersions,
+  language,
+  otherLanguage,
+  versions: versionsProp,
 }: ArticleReaderProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   // The line in the middle of the screen dark, the rest light grey
   useReaderFocus(bodyRef);
   const t = useTranslations("Article");
+  // A version's heading: its label, else its language's name
+  const versionLabel = (v: Omit<ArticleVersion, "_key" | "body">) =>
+    v.label ||
+    (v.language === "other" && v.otherLanguage) ||
+    t("languageName", { language: v.language ?? "sv" });
+  // (null from Sanity when there are none)
+  const versions = versionsProp ?? [];
+  // The colophon shown: the one in the site's language (sv / en), else the
+  // main one, else the first there is
+  const locale = useLocale();
+  const colophons = [
+    { language: colophonLanguage ?? "sv", body: colophon },
+    ...(colophonVersions ?? []),
+  ].filter((c) => c.body?.length);
+  const shownColophon =
+    colophons.find((c) => c.language === locale) ?? colophons[0];
+  const withVersions = versions.some((v) => v.body?.length);
   const tFilter = useTranslations("Filter");
   // Its place in its series, oldest first ("Del 1/3"): none outside one
   const { articles } = useArticles();
@@ -234,6 +300,21 @@ export default function ArticleReader({
         {/* Column numbers along the top (desktop) */}
 
         <ScrollContainerContext.Provider value={scrollRef}>
+          {/* Desktop: the article's submenu, in the nav's vertical menu
+              under "Artiklar" */}
+          <ArticlesMenu
+            pathname={`/articles/${slug}`}
+            colophon={shownColophon?.body}
+            colophonLang={langAttr(shownColophon?.language)}
+            footnotes={collectFootnotes(body)}
+            // An interview or a poem: its title, subtitle and author, and
+            // its keys (found on the page)
+            interview={
+              category === "interview" || category === "poem"
+                ? { title, subtitle, author }
+                : undefined
+            }
+          />
           <article className="flex flex-col pb-32">
             {/* The hero, on the 12 columns (GridHero): "Artiklar" (to the
                 articles page), the
@@ -243,25 +324,14 @@ export default function ArticleReader({
               // Col 3: the series (or the category), the title, the author,
               // the series' titles
               stacked
-              // Desktop, as a series' hero: 40px gaps; the series' parts
-              // and the part line bottom left (cols 1–4); the cover from col
-              // 6 (rows 2–3); the series, title and author to its right, at
-              // its top (cols 9–12); the grid filling the hero
-              className="lg:flex lg:flex-col"
-              // Desktop: the cover top left (cols 1–2), the series, title
-              // and author under it (40px down); the list bottom right
+              // Desktop: 40px gaps; the series' parts and the part line
+              // on the left (cols 1–3); the cover in cols 6–7, the series,
+              // title and author under it (40px down); the hero as tall as
+              // that, the article's text right after it
+              className="lg:flex lg:flex-col lg:h-auto! lg:overflow-visible!"
               gridClassName="lg:flex-1 lg:gap-x-10! lg:grid-rows-[auto_1fr]! lg:pt-40!"
-              seriesListAt="lg:col-start-1 lg:col-span-4 lg:row-start-1 lg:row-span-full lg:flex! lg:flex-col"
-              // The cover in cols 8–9 (not in a series: cols 3–4, the title
-              // and author to its right)
-              imageAt={`${part ? "lg:col-[8/span_2]!" : "lg:col-[3/span_2]!"} lg:row-start-1! lg:row-span-1!`}
-              // In a series, the title and author are in the list's column
-              // (`seriesList`); otherwise to the cover's right
-              titleCellAt={
-                part
-                  ? "lg:hidden"
-                  : "lg:col-start-5 lg:col-span-3 lg:row-start-1 lg:self-start"
-              }
+              imageAt="lg:col-[5/span_2]! lg:row-start-1! lg:row-span-1!"
+              titleCellAt="lg:col-start-5 lg:col-span-4 lg:row-start-2 lg:self-start lg:text-[20px] lg:text-left"
               tag={
                 series ? (
                   <Link
@@ -285,94 +355,6 @@ export default function ArticleReader({
                   )}
                 </>
               }
-              // Row 4 (col 3): every part's title, in the series' order, each to the article, this one at full
-              // strength and the rest faded (50%); above them, 40px up, its
-              // part of it ("Del 2/5") and the previous / next parts
-              seriesList={
-                part && (
-                  // From the cover's top to the hero's bottom: the
-                  // breadcrumb at the top, the list, the part line at the
-                  // bottom
-                  <div className="flex flex-col gap-10 lg:flex-1 lg:justify-between">
-                    {/* Two columns (cols 10 and 11; mobile: col 1 and cols
-                        2–4): its part, "2  /14"
-                        (8px apart, the total light grey); "Föregående" and
-                        "Nästa" (each only when there is one), 12px apart */}
-                    <div className="order-2 grid grid-cols-4 gap-x-3 items-baseline lg:flex lg:gap-x-5">
-                      <span
-                        aria-label={t("part", { n: part.n, total: part.total })}
-                        className="inline-flex items-baseline gap-x-2"
-                      >
-                        <span>{part.n}</span>
-                        <span className="text-neutral-300">/{part.total}</span>
-                      </span>
-                      <span className="col-span-3 flex items-baseline gap-x-3 whitespace-nowrap lg:col-span-1">
-                        {prevPart && (
-                          <Link
-                            href={`/articles/${prevPart.slug.current}`}
-                            className="underline-offset-4 hover:underline"
-                          >
-                            {t("prevInSeries")}
-                          </Link>
-                        )}
-                        {nextPart && (
-                          <Link
-                            href={`/articles/${nextPart.slug.current}`}
-                            className="underline-offset-4 hover:underline"
-                          >
-                            {t("nextInSeries")}
-                          </Link>
-                        )}
-                      </span>
-                    </div>
-                    {/* At the top: the breadcrumb, the list 40px below */}
-                    <div className="order-0 flex flex-col gap-10">
-                      {/* Above the list: the series, the title (no gap) and the
-                          author, 40px below */}
-                      <div className="flex flex-col gap-10">
-                        <div className="flex flex-col">
-                          {series && (
-                            <Link
-                              href={`/articles/series/${series.slug.current}`}
-                              className="self-start underline-offset-4 hover:underline"
-                            >
-                              {series.title}
-                            </Link>
-                          )}
-                          <p className="italic">
-                            {title}
-                            {subtitle && <> — {subtitle}</>}
-                          </p>
-                        </div>
-                        {author && (
-                          <Link
-                            href={`/authors/${author.slug.current}`}
-                            className="self-start underline-offset-4 hover:underline"
-                          >
-                            {author.name}
-                          </Link>
-                        )}
-                      </div>
-                      <ul className="flex flex-col list-none">
-                        {inSeries.map((a) => {
-                          const current = a.slug.current === slug;
-                          return (
-                            <li key={a._id}>
-                              <Link
-                                href={`/articles/${a.slug.current}`}
-                                aria-current={current ? "page" : undefined}
-                                className={`underline-offset-4 hover:underline transition-opacity ${current ? "" : "opacity-50 hover:opacity-100"}`}
-                              >
-                                {articleTitle(a.title)}
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  </div>
-                )
-              }
               byline={
                 author && (
                   <Link
@@ -387,12 +369,9 @@ export default function ArticleReader({
               alt={title}
             />
 
-            {/* Body text justified and hyphenated (in the page's language)
-                to keep the word spacing even. Set on the normal paragraphs
-                themselves ([&_.pStyle]:), since SanityPortableText gives
-                each one its own alignment (text-left, or text-center in
-                interviews); interviews are justified too. Other styles
-                (names, preamble…) keep their own alignment */}
+            {/* Body text left-aligned and hyphenated (in the page's
+                language), set on the normal paragraphs themselves
+                ([&_.pStyle]:) */}
             <div
               ref={bodyRef}
               // Text light grey except the line in the middle of the
@@ -403,15 +382,45 @@ export default function ArticleReader({
               // the images
               // Desktop: the body text 21px (28px lines), about 70
               // characters a line across columns 4–9
-              className="px-5 pt-6 [&_.pStyle]:text-justify [&_.pStyle]:hyphens-auto lg:[&_.pStyle]:text-[21px] lg:[&_.pStyle]:leading-[28px]"
+              className="px-5 lg:px-10 pt-6 [&_.pStyle]:text-left [&_.pStyle]:hyphens-auto lg:[&_.pStyle]:text-[21px] lg:[&_.pStyle]:leading-[28px]"
             >
-              {body && (
-                <SanityPortableText
-                  value={body}
-                  category={category}
-                  articleLayout
-                />
-              )}
+              {/* The main text, under its language's name when there are
+                  other language versions */}
+              <div lang={langAttr(language)}>
+                {withVersions && (
+                  <VersionHeading
+                    id="section-version-main"
+                    label={versionLabel({ language, otherLanguage })}
+                  />
+                )}
+                {body && (
+                  <SanityPortableText
+                    value={body}
+                    category={category}
+                    articleLayout
+                  />
+                )}
+              </div>
+              {/* The same text in other languages, one after another */}
+              {versions
+                .filter((v) => v.body?.length)
+                .map((v) => (
+                  <section
+                    key={v._key}
+                    lang={langAttr(v.language)}
+                    className="pt-20"
+                  >
+                    <VersionHeading
+                      id={`section-version-${v._key}`}
+                      label={versionLabel(v)}
+                    />
+                    <SanityPortableText
+                      value={v.body}
+                      category={category}
+                      articleLayout
+                    />
+                  </section>
+                ))}
             </div>
           </article>
           {/* Mobile, after the text: its series (in the hero on desktop),
@@ -463,8 +472,6 @@ export default function ArticleReader({
               </ul>
             </section>
           )}
-          {/* Colophon and the series' other articles */}
-          <ArticleFooter slug={slug} />
         </ScrollContainerContext.Provider>
       </motion.div>
     </>

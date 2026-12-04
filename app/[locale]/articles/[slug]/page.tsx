@@ -2,7 +2,7 @@ import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { client } from "@/lib/sanity/client";
 import { articleBySlugQuery } from "@/lib/sanity/queries";
-import ArticleReader from "@/components/ArticleReader";
+import ArticleReader, { type ArticleVersion } from "@/components/ArticleReader";
 import { articleTitle } from "@/lib/articleTitle";
 import { notFound } from "next/navigation";
 
@@ -20,13 +20,23 @@ type Article = {
     bio?: any[];
   };
   issue?: { title: string; issueNumber: number; slug: { current: string } };
-  series?: { title: string; slug: { current: string }; coverImage?: { asset: any; alt?: string } };
+  series?: {
+    title: string;
+    slug: { current: string };
+    coverImage?: { asset: any; alt?: string };
+  };
   coverImage?: { asset: any; alt?: string };
   body?: any[];
+  language?: string;
+  otherLanguage?: string;
+  versions?: ArticleVersion[];
+  colophonLanguage?: string;
+  colophonVersions?: ArticleVersion[] | null;
+  // Credits and notes, shown in the article's menu (Portable Text)
+  colophon?: any[];
   category?: string;
   publishedAt?: string;
 };
-
 
 export default async function ArticlePage({
   params,
@@ -52,11 +62,17 @@ export default async function ArticlePage({
         title={articleTitle(article.title)}
         subtitle={article.subtitle}
         body={article.body}
+        language={article.language}
+        otherLanguage={article.otherLanguage}
+        versions={article.versions}
+        colophonLanguage={article.colophonLanguage}
+        colophonVersions={article.colophonVersions}
         author={article.author}
         issue={article.issue}
         series={article.series}
         coverImage={article.coverImage}
         category={article.category}
+        colophon={article.colophon}
         publishedAt={article.publishedAt}
       />
     </div>

@@ -1,4 +1,6 @@
 import { PortableText, PortableTextComponents } from "@portabletext/react";
+import { collectFootnotes } from "@/lib/footnotes";
+import FootnoteRef from "./FootnoteRef";
 import Image from "next/image";
 import { urlFor } from "@/lib/sanity/image";
 import { cn } from "@/lib/utils";
@@ -75,11 +77,10 @@ function buildComponents(
   // Article layout: images left in the text are small and centred
   // (sticky and wide ones are laid out by the sections instead)
   articleLayout = false,
+  // Each footnote's number, by its key
+  footnoteNumbers: Map<string, number> = new Map(),
 ): PortableTextComponents {
-  const normalAlign =
-    category === "interview"
-      ? "text-left lg:text-justify"
-      : "text-left lg:text-justify";
+  const normalAlign = category === "interview" ? "text-left" : "text-left";
   return {
     block: {
       normal: ({ children, value }) => {
@@ -95,40 +96,42 @@ function buildComponents(
           </p>
         );
       },
-      h1: ({ children }) => (
-        <h1 className="font-baskervilleNeoDisplay text-4xl tracking-wide text-center">
-          {children}
-        </h1>
-      ),
-      h2: ({ children }) => (
-        <h2 className="font-baskervilleNeoDisplay text-2xl tracking-wide text-center">
-          {children}
-        </h2>
-      ),
+      h1: ({ children }) => <h1 className="">{children}</h1>,
+      h2: ({ children }) => <h2 className="">{children}</h2>,
       blockquote: ({ children }) => (
-        <blockquote className="font-baskervilleNeoDisplay text-2xl italic tracking-wider border-l-2 border-foreground pl-6 text-foreground/80">
+        <blockquote className="font-baskervilleNeoText  text-left italic ">
           {children}
         </blockquote>
       ),
       quote: ({ children }) => (
-        <blockquote className="font-universTypewriter text-xl text-center italic px-8 text-foreground/90">
+        <blockquote className="font-baskervilleNeoText  text-left italic ">
           {children}
         </blockquote>
       ),
       preamble: ({ children }) => (
-        <p className="font-baskervilleNeoText italic text-[18px] lg:text-lg  text-justify mb-6">
+        <p className="font-baskervilleNeoText italic text- text-left mb-6">
           {children}
         </p>
       ),
-      key: ({ children }) => (
-        <p className="font-universTypewriter tracking-widest uppercase text-xl">
+      // Its id: the article menu jumps to it (an interview's sections)
+      key: ({ children, value }) => (
+        <p
+          id={`section-${value._key}`}
+          data-section="key"
+          className=" scroll-mt-10"
+        >
           {children}
         </p>
       ),
       // Centred across the column: full width (w-full), as the column
       // aligns its items to the start, which would shrink it to its text
-      name: ({ children }) => (
-        <p className="text-[18px] lg:text-sm uppercase tracking-widest font-baskervilleNeoText   w-full text-left">
+      // Its id: the article menu jumps to it (an interview's sections)
+      name: ({ children, value }) => (
+        <p
+          id={`section-${value._key}`}
+          data-section="name"
+          className="   font-baskervilleNeoText   w-full text-left scroll-mt-10"
+        >
           {children}
         </p>
       ),
@@ -167,13 +170,36 @@ function buildComponents(
         ),
     },
     marks: {
+      // A named key (set in Sanity) on the marked words, which show as
+      // they are: the article's menu lists it by its name and jumps here
+      sectionKey: ({ children, value }) => (
+        <span
+          id={`section-${value?._key}`}
+          data-section="key"
+          data-key-name={value?.name ?? ""}
+          className="scroll-mt-10"
+        >
+          {children}
+        </span>
+      ),
+      // A footnote: the marked words, then its number raised, which opens
+      // the note in the article's menu (FOOTNOTE_EVENT)
+      footnote: ({ children, value }) => {
+        const n = footnoteNumbers.get(value?._key);
+        return (
+          <>
+            {children}
+            {n != null && <FootnoteRef id={value._key} n={n} />}
+          </>
+        );
+      },
       em: ({ children }) => <em className="italic ">{children}</em>,
       // Added by markDropcap, not by editors in Sanity
       firstWord: ({ children }) => (
         <span className="dropcap-word font-normal">{children}</span>
       ),
       strong: ({ children }) => (
-        <strong className="font-baskervilleNeoText font-normal  tracking-[24%] [font-variant-caps:all-small-caps]">
+        <strong className="font-baskervilleNeoText font-bold">
           {children}
         </strong>
       ),
@@ -298,6 +324,12 @@ function sections(blocks: any[]): Section[] {
   return result.filter((s) => s.kind === "wide" || s.image || s.blocks.length);
 }
 
+// Desktop: the text in columns 5–10 of the 12 (40px apart, in a box 40px
+// in from the screen's sides: ArticleReader): four columns and gaps in,
+// six columns and five gaps wide
+export const TEXT_COLUMNS =
+  "w-full mx-auto lg:mr-0 lg:ml-[calc((100%-440px)/12*4+160px)] lg:w-[calc((100%-440px)/12*6+200px)]";
+
 export default function SanityPortableText({
   value,
   category,
@@ -334,15 +366,18 @@ export default function SanityPortableText({
       block?._type === "image" ? { ...block, _fig: ++fig } : block,
     );
   }
-  const components = buildComponents(category, articleLayout);
+  const components = buildComponents(
+    category,
+    articleLayout,
+    new Map(collectFootnotes(value).map((f) => [f.key, f.n])),
+  );
 
   // Interviews: everything in one column, one after another (flex-col):
   // the text half the width on desktop, centred, every image inline in it,
   // centred (whatever its placement in Sanity: no sticky or wide images)
-  // Desktop: the text in columns 4–9 of the 12 (12px apart, in a box 20px
-  // in from the screen's sides: ArticleReader): six columns and five
-  // gaps wide, centred
-  const TEXT_COLUMNS = "w-full mx-auto lg:w-[calc((100%-132px)/2+60px)]";
+  // Desktop: the text in columns 5–10 of the 12 (40px apart, in a box 40px
+  // in from the screen's sides: ArticleReader): four columns and gaps in,
+  // six columns and five gaps wide
   if (articleLayout && category === "interview" && Array.isArray(normalized)) {
     return (
       <section className={TEXT_COLUMNS}>
@@ -357,7 +392,7 @@ export default function SanityPortableText({
     // Sticky images alternate sides: right, left, right…
     let stickyCount = 0;
     return (
-      <div className="flex flex-col gap-24 lg:gap-6">
+      <div className="flex flex-col gap-20 lg:gap-6">
         {sections(normalized).map((section, i) => {
           if (section.kind === "wide") {
             return (
@@ -380,7 +415,7 @@ export default function SanityPortableText({
             </div>
           );
 
-          // No sticky image: the text alone, in columns 4–9
+          // No sticky image: the text alone, in columns 5–10
           if (!section.image) {
             return (
               <section key={i} className={TEXT_COLUMNS}>

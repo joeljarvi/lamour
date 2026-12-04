@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { bySeriesPart, useArticles } from "@/lib/contexts/ArticlesContext";
 import ArticlesPageClient from "./ArticlesPageClient";
 import GridHero from "./GridHero";
+import { ArticlesMenu } from "./ArticlesSubmenu";
 import { articleTitle } from "@/lib/articleTitle";
 import { Link, useRouter } from "@/i18n/navigation";
 
@@ -25,7 +26,11 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
     .sort(bySeriesPart);
 
   return (
-    <>
+    // The menu's box: the whole page
+    <div className="relative">
+      {/* Desktop: the series' submenu, in the nav's vertical menu under
+          "Artiklar" */}
+      <ArticlesMenu pathname={`/articles/series/${slug}`} />
       {/* The hero, as an article's (GridHero): "Serier" (to the articles
           page), the title and its about text below it, the image */}
       <GridHero
@@ -33,15 +38,15 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
         // The title and its about text under the cover (cols 7–9), not in
         // a column of their own
         hideTitleCell
-        // Desktop: at least the screen's height, the grid filling it (so the list
-        // sits at its bottom)
-        className="lg:min-h-screen lg:flex lg:flex-col"
+        // Desktop, as an article's: the cover in cols 5–6, the title and
+        // its about text under it (cols 5–8, left-aligned, 40px down); the hero
+        // as tall as that
+        className="lg:flex lg:flex-col"
         gridClassName="lg:flex-1 lg:gap-x-10! lg:grid-rows-[auto_1fr]! lg:pt-40!"
-        // Mobile only: on desktop they're above the list
-        belowImageAt="lg:hidden"
+        belowImageAt="lg:col-start-5 lg:col-span-4 lg:row-start-2 lg:self-start lg:text-left"
         belowImage={
           <div className="flex flex-col gap-10">
-            <p className="italic">{current.title}</p>
+            <p className="italic lg:text-[20px]">{current.title}</p>
             {text && <p className="hyphens-auto">{text}</p>}
           </div>
         }
@@ -50,7 +55,8 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
         // hover), each to the article; below them, 20px on, how many
         // parts, "Läs alla" (from the first) and "Slumpa" (a part at
         // random)
-        rowThreeAt="lg:mt-0 lg:col-start-1 lg:col-span-4 lg:row-start-1 lg:row-span-full lg:flex lg:flex-col"
+        // Mobile only (on desktop the navbar's menu lists the parts)
+        rowThreeAt="lg:hidden"
         rowThree={
           inSeries.length > 0 && (
             // From the cover's top to the hero's bottom: the breadcrumb,
@@ -101,8 +107,8 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
           )
         }
         bigTitle={false}
-        // The image in cols 8–9, at the top
-        imageAt="lg:col-[8/span_2]! lg:row-start-1! lg:row-span-1!"
+        // The image in cols 5–6, at the top
+        imageAt="lg:col-[5/span_2]! lg:row-start-1! lg:row-span-1!"
         image={current.coverImage}
         alt={current.title}
       />
@@ -111,6 +117,6 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
       <div className="hidden lg:block">
         <ArticlesPageClient seriesSlug={slug} />
       </div>
-    </>
+    </div>
   );
 }

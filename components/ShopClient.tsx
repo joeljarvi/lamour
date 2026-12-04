@@ -3,13 +3,15 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useIssues, type Issue } from "@/lib/contexts/IssuesContext";
+import { useLanguageFilter } from "@/lib/languageFilter";
+import { contributorsOf, useShopFilter } from "@/lib/shopFilter";
 import { issueTitle } from "@/lib/issueTitle";
 import ShopCover, { type CoverView } from "./ShopCover";
 import { Button } from "@/components/ui/button";
 import DrunkToggle from "@/components/DrunkToggle";
 import { Input, SEARCH_LOOK } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { NAV_SIZE } from "./filterBarStyles";
+import { CrossIcon, NAV_SIZE } from "./filterBarStyles";
 import { titleCase } from "@/lib/titleCase";
 import ShopFilterDrawer, { type ShopSort } from "./ShopFilterDrawer";
 
@@ -24,14 +26,6 @@ function matchesSearch(issue: Issue, query: string) {
     issue.contributors,
     issue.editors,
   ].some((text) => text?.toLowerCase().includes(q));
-}
-
-// The issue's contributors: one name per line or comma in Sanity
-function contributorsOf(issue: Issue) {
-  return (issue.contributors ?? "")
-    .split(/[\n,]/)
-    .map((name) => name.trim())
-    .filter(Boolean);
 }
 
 // The shop: every issue as a grid of tiles, searched, sorted and filtered
@@ -70,17 +64,29 @@ function sortIssues(list: Issue[], sort: ShopSort) {
 export default function ShopClient() {
   const t = useTranslations("Nav");
   const tFilter = useTranslations("Filter");
-  const issues = useIssues();
+  // Only those in the site's language, unless "Visa alla språk" (the nav's
+  // submenu) is checked
+  const { matches } = useLanguageFilter();
+  const issues = useIssues().filter((i) => matches(i.language));
   const [filterOpen, setFilterOpen] = useState(false);
-  const [query, setQuery] = useState("");
+  // The search and the chosen contributors: shared with the nav's submenu
+  // (desktop: "Sök", "Filter → Medverkande")
+  const {
+    query,
+    setQuery,
+    searchOpen,
+    setSearchOpen,
+    chosen,
+    setChosen,
+    toggleContributor,
+  } = useShopFilter();
   const [sort, setSort] = useState<ShopSort>("latest");
   // "Alla nummer"'s own sort (its heading's last part; a click moves to
   // the next)
   const [allSort, setAllSort] = useState<ShopSort>("latest");
   // How the issues are shown ("1 2 3" top right): 1 six a row, each cover
-  // its own height; 2 four a row in squares; 3 four a row in 3:4 boxes
+  // its own height; 2 three a row in squares; 3 three a row in 3:4 boxes
   const [gridView, setGridView] = useState<CoverView>(2);
-  const [chosen, setChosen] = useState<string[]>([]);
   // The contributor list below the header, shown or not
   const [contributorsOpen, setContributorsOpen] = useState(false);
   // The sort list in the grid's first column (desktop), shown or not
@@ -132,11 +138,6 @@ export default function ShopClient() {
       : items;
   const listedContributors = listed(contributors, chosen);
   const listedTitles = listed(titles, chosenTitles);
-
-  const toggleContributor = (name: string) =>
-    setChosen((prev) =>
-      prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name],
-    );
 
   // Searched, then by contributor (any of the chosen), then sorted: newest
   // first (as they come) or by title A–Ö
@@ -251,7 +252,9 @@ export default function ShopClient() {
               {/* Desktop: 12 columns as the navbar's (20px in, 12px apart):
                   the heading in cols 1–2, the filter from col 3 (under the
                   navbar's pages) */}
-              <div className="flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:px-10 lg:grid lg:grid-cols-12 lg:gap-x-3">
+              {/* Desktop: none (the search and the contributors are in the
+                  nav's submenu; its "Sök" opens the search below) */}
+              <div className="flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:hidden">
                 {/* Col 1: "Filter", a heading */}
                 <h2 className="font-baskervilleNeoText text-1 lg:col-span-2">
                   {tFilter("filterButton")}
@@ -342,7 +345,8 @@ export default function ShopClient() {
                     inside it on the right that empties it */}
                 {/* "Drunk" (the drunk filter): col 10 on desktop; on mobile in the
                     row, in the search's place */}
-                <DrunkToggle className="w-auto justify-self-start lg:col-start-10 lg:col-span-1 lg:row-start-1" />
+                {/* Mobile only: on desktop in the nav, under the pages */}
+                <DrunkToggle className="w-auto justify-self-start lg:hidden" />
                 <div className="group relative hidden w-40 shrink min-w-0 -ml-2 lg:block lg:w-auto lg:col-start-7 lg:col-span-2 lg:row-start-1 lg:translate-y-px">
                   <Input
                     type="search"
@@ -405,8 +409,37 @@ export default function ShopClient() {
                   from the screen's sides), the names from col 3. A click
                   filters by one (several at once); chosen ones italic, the
                   rest faded */}
+              {/* Desktop: the search, opened from the nav's submenu
+                  ("Sök"), from the grid's second column; a cross on its
+                  right empties it */}
+              {searchOpen && (
+                <div className="hidden lg:block -mx-3 px-10 pl-[calc(40px+(100%-16px)/4)] pb-5">
+                  <div className="relative w-[calc((100%-80px)/3)]">
+                    <Input
+                      type="search"
+                      autoFocus
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") setSearchOpen(false);
+                      }}
+                      placeholder={tFilter("searchPlaceholder")}
+                      aria-label={tFilter("search")}
+                      className={`peer ${SEARCH_LOOK} h-auto px-0 pr-6 ${NAV_SIZE} leading-[1.35]`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setQuery("")}
+                      aria-label={tFilter("clearSearch")}
+                      className="absolute right-0 top-1/2 -translate-y-1/2 hidden peer-[:not(:placeholder-shown)]:flex size-4 cursor-pointer items-center justify-center text-primary hover:opacity-60"
+                    >
+                      <CrossIcon />
+                    </button>
+                  </div>
+                </div>
+              )}
               {contributorsOpen && (
-                <div className="-mx-3 px-5 lg:px-10">
+                <div className="-mx-3 px-5 lg:hidden">
                   <div className="border-y border-foreground lg:grid lg:grid-cols-12 lg:gap-x-3">
                     <div
                       // The names one after another, wrapping onto as many lines as
@@ -477,15 +510,17 @@ export default function ShopClient() {
                   </div>
                 </div>
               )}
-              {/* Desktop: six issues a row (view 1) or four (views 2, 3);
+              {/* Desktop: six issues a row (view 1) or three (views 2, 3);
                   20px in, as the navbar */}
               <ul
                 className={cn(
                   "grid grid-cols-2 gap-x-5 gap-y-10 lg:gap-x-10 -mx-3 px-5 lg:px-10 mb-20 list-none",
                   // View 1: items lined up at their tops
+                  // Desktop: the first column left free (the nav's submenu is there),
+                  // every row starting in the second
                   gridView === 1
-                    ? "lg:grid-cols-6 items-start"
-                    : "lg:grid-cols-4",
+                    ? "lg:grid-cols-7 items-start lg:[&>li:nth-child(6n+1)]:col-start-2"
+                    : "lg:grid-cols-4 lg:[&>li:nth-child(3n+1)]:col-start-2",
                 )}
               >
                 {issuesAz.map((issue) => (

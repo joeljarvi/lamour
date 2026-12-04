@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
-import { NAV_SIZE } from "./filterBarStyles";
 import { DRUNK_CHANGE, DRUNK_TOGGLE } from "@/lib/drunkEvents";
 
-// "Drunk" as a filter button (the filter rows' look: normal case, upright,
-// italic on hover and while on): turns the drunk filter (DrunkFilter) on
-// and off
+// "Drunk" as a checkbox (as the language settings': a bordered box, filled
+// (bg-primary) while on; the text faded while off): turns the drunk filter
+// (DrunkFilter) on and off
 export default function DrunkToggle({ className }: { className?: string }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
@@ -20,18 +18,25 @@ export default function DrunkToggle({ className }: { className?: string }) {
     return () => window.removeEventListener(DRUNK_CHANGE, changed);
   }, []);
   return (
-    <Button
-      variant="Link"
-      size="xs"
-      aria-pressed={on}
-      onClick={() => window.dispatchEvent(new Event(DRUNK_TOGGLE))}
+    <label
       className={cn(
-        NAV_SIZE,
-        "px-0 lg:px-0 normal-case lg:normal-case tracking-normal lg:tracking-normal not-italic hover:italic aria-pressed:italic",
+        "flex cursor-pointer items-baseline gap-x-2 font-baskervilleNeoText text-1 normal-case tracking-normal",
         className,
       )}
     >
-      Drunk
-    </Button>
+      <input
+        type="checkbox"
+        checked={on}
+        onChange={() => window.dispatchEvent(new Event(DRUNK_TOGGLE))}
+        className="size-3 shrink-0 translate-y-px cursor-pointer appearance-none border border-current bg-transparent checked:bg-primary"
+      />
+      <span
+        className={
+          on ? undefined : "opacity-50 transition-opacity hover:opacity-100"
+        }
+      >
+        Drunk
+      </span>
+    </label>
   );
 }

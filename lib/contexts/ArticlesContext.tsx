@@ -19,6 +19,8 @@ export type Article = {
   color?: string;
   // Article, Interview or Poem (unset = Article)
   category?: "article" | "interview" | "poem";
+  // The main text's language (unset: Swedish)
+  language?: "sv" | "en" | "other";
 };
 
 export type Series = {

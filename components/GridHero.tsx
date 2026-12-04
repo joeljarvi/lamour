@@ -123,7 +123,7 @@ export default function GridHero({
           col 3, row 1 */}
         {!hideTitleCell && (
           <div
-            className={`${stacked ? "col-start-1 col-span-4" : CONTENT} flex flex-col ${titleCellAt ?? `lg:col-start-1 lg:row-start-1 ${stacked ? "lg:col-span-2" : "lg:col-span-3"}`} ${stacked ? "gap-10" : "gap-5"}`}
+            className={`${stacked ? "col-start-1 col-span-4" : CONTENT} flex flex-col ${titleCellAt ?? `lg:col-start-1 lg:row-start-1 ${stacked ? "lg:col-span-2" : "lg:col-span-3"}`} gap-5`}
           >
             {/* Stacked (an article): `tag`, the title, `byline`, 20px apart */}
             {/* Stacked: `tag` (the series) 8px above the title */}

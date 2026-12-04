@@ -197,6 +197,7 @@ export const articlesQuery = groq`*[_type == "article"] | order(coalesce(publish
   coverImage,
   publishedAt,
   color,
+  language,
   "category": coalesce(
     category,
     select(series->title == "Intervjuer" => "interview")
@@ -211,10 +212,25 @@ export const articleBySlugQuery = groq`*[_type == "article" && slug.current == $
   slug,
   "author": author->{name, slug, image, bio},
   "issue": issue->{title, issueNumber, slug},
-  "series": series->{title, slug, coverImage { asset->, alt }},
+  // Not "Intervjuer" (a category, see seriesQuery): its articles are
+  // interviews outside any series, as in the articles list
+  "series": select(
+    series->title == "Intervjuer" => null,
+    series->{title, slug, coverImage { asset->, alt }}
+  ),
   seriesPart,
+  language,
+  otherLanguage,
   body,
-  category,
+  // The text in other languages, each after the main text
+  versions[]{ _key, language, otherLanguage, label, body },
+  colophon,
+  colophonLanguage,
+  colophonVersions[]{ _key, language, otherLanguage, body },
+  "category": coalesce(
+    category,
+    select(series->title == "Intervjuer" => "interview")
+  ),
   publishedAt,
   coverImage { asset->, alt }
 }`;

@@ -1,6 +1,8 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
+import { useLanguageFilter } from "@/lib/languageFilter";
+import { useArticleSearch } from "@/lib/articleSearch";
 import { useTranslations } from "next-intl";
 import {
   bySeriesPart,
@@ -70,7 +72,7 @@ const itemKey = (
 // navbar's 12 columns, "Artiklar" with the count and the sort (cols 1–2),
 // the filters ("Författare", "Serier", "Kategorier", "Rensa filter", the
 // search) from col 3, "1 2 3" (how the covers show) in col 12; the open
-// list below; then the covers, six a row (view 1) or four (2, 3). A series
+// list below; then the covers, six a row (view 1) or three (2, 3). A series
 // is one cover; a click shows its articles instead
 // `seriesSlug`: on a series' page, only that series' articles (each its
 // own cover, no "Serier" filter)
@@ -80,16 +82,25 @@ export default function ArticlesPageClient({
   seriesSlug?: string;
 } = {}) {
   const { articles: allArticles, series } = useArticles();
+  // A series' parts; else every article, only those in the site's
+  // language unless "Visa alla språk" (the nav's submenu) is checked
+  const { matches } = useLanguageFilter();
   const articles = seriesSlug
     ? allArticles.filter((a) => a.series?.slug.current === seriesSlug)
-    : allArticles;
+    : allArticles.filter((a) => matches(a.language));
   const t = useTranslations("Nav");
   const tFilter = useTranslations("Filter");
 
   // The chosen series and author (one each; none = all), the search text,
   // the sort, and which option list is open
   const [filters, setFilters] = useState<Filters>({});
-  const [query, setQuery] = useState("");
+  // The search: shared with the nav's submenu ("Sök" opens it, desktop)
+  const {
+    open: searchOpen,
+    query,
+    setQuery,
+    setOpen: setSearchOpen,
+  } = useArticleSearch();
   // The heading's sort: newest first (the default) or A–Ö, a click
   // switching
   const [sort, setSort] = useState<"latest" | "az">("latest");
@@ -111,6 +122,13 @@ export default function ArticlesPageClient({
       setListKind(kind);
       setFilterOpen(true);
     }
+    // ?category=interview (e.g. from an article's navigation): filtered
+    // by it
+    const category = new URLSearchParams(window.location.search).get(
+      "category",
+    );
+    if (CATEGORIES.some((c) => c === category))
+      setFilters((f) => ({ ...f, category: category! }));
   }, []);
 
   const filtered = articles.filter(
@@ -257,7 +275,11 @@ export default function ArticlesPageClient({
   const COLS = cn(
     "grid-cols-2",
     // View 1: items lined up at their tops
-    gridView === 1 ? "lg:grid-cols-6 items-start" : "lg:grid-cols-4",
+    // Desktop: the first column left free (the nav's submenu is there),
+    // every row starting in the second
+    gridView === 1
+      ? "lg:grid-cols-7 items-start lg:[&>li:nth-child(6n+1)]:col-start-2"
+      : "lg:grid-cols-4 lg:[&>li:nth-child(3n+1)]:col-start-2",
   );
   const sortName = {
     latest: tFilter("recentlyAdded"),
@@ -274,7 +296,9 @@ export default function ArticlesPageClient({
         <div className="pt-3 flex flex-col gap-3">
           {/* One row, on the navbar's 12 columns (20px in, 12px apart) */}
           <div
-            className={`flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:px-10 lg:grid lg:grid-cols-12 ${seriesSlug ? "lg:gap-x-10" : "lg:gap-x-3"}`}
+            // Desktop, the articles page: none (the filters are in the
+            // nav's submenu; its "Sök" opens the search below instead)
+            className={`flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:px-10 lg:pl-[calc(40px+(100%-16px)/4)] lg:grid lg:grid-cols-12 ${seriesSlug ? "lg:gap-x-10" : "lg:hidden"}`}
           >
             {/* "Artiklar" with the number shown raised, then the sort
                 (italic; a click switches it) */}
@@ -293,18 +317,13 @@ export default function ArticlesPageClient({
               className="z-40 flex min-w-0 flex-1 flex-col items-stretch h-auto pStyle normal-case lg:col-start-3 lg:col-span-4"
             >
               <div className="relative flex min-w-0 flex-row flex-wrap items-baseline gap-x-6 gap-y-3 h-auto w-full">
-                {/* "Serier", "Kategorier", "Författare": one group, 20px apart */}
+                {/* "Författare" (no "Serier" or "Kategorier": they're in
+                    the nav's submenu) */}
                 <span className="flex flex-wrap items-baseline gap-x-5">
-                  {(
-                    [
-                      ["series", t("series")],
-                      ["category", tFilter("categories")],
-                      ["author", tFilter("authors")],
-                    ] as const
-                  )
-                    // A series' page: "Författare" only
-                    .filter(([kind]) => !seriesSlug || kind === "author")
-                    .map(([kind, label]) => {
+                  {/* No "Kategorier": the categories are in the nav's
+                      submenu */}
+                  {([["author", tFilter("authors")]] as const).map(
+                    ([kind, label]) => {
                       const shown = filterOpen && listKind === kind;
                       return (
                         <Fragment key={kind}>
@@ -325,7 +344,8 @@ export default function ArticlesPageClient({
                           </Button>
                         </Fragment>
                       );
-                    })}
+                    },
+                  )}
                 </span>
                 {anyFilter && (
                   <Button
@@ -356,7 +376,8 @@ export default function ArticlesPageClient({
             <>
               {/* "Drunk" (the drunk filter): col 10 on desktop; on mobile in the
                   row, in the search's place */}
-              <DrunkToggle className="w-auto justify-self-start lg:col-start-10 lg:col-span-1 lg:row-start-1" />
+              {/* Mobile only: on desktop in the nav, under the pages */}
+              <DrunkToggle className="w-auto justify-self-start lg:hidden" />
               <div className="group relative hidden w-40 shrink min-w-0 -ml-2 lg:block lg:w-auto lg:col-start-7 lg:col-span-2 lg:row-start-1 lg:translate-y-px">
                 <Input
                   type="search"
@@ -414,8 +435,39 @@ export default function ArticlesPageClient({
               sides), the options from col 3: "Alla …" (clears the choice),
               then each option (title case); the chosen one italic, the rest
               faded */}
+          {/* Desktop, the articles page: the search, opened from the
+              nav's submenu ("Sök"), from the grid's second column; a
+              cross on its right empties it */}
+          {!seriesSlug && searchOpen && (
+            <div className="hidden lg:block -mx-3 px-10 pl-[calc(40px+(100%-16px)/4)] pb-5">
+              <div className="relative w-[calc((100%-80px)/3)]">
+                <Input
+                  type="search"
+                  autoFocus
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setSearchOpen(false);
+                  }}
+                  placeholder={tFilter("searchPlaceholder")}
+                  aria-label={tFilter("search")}
+                  className={`peer ${SEARCH_LOOK} h-auto px-0 pr-6 ${NAV_SIZE} leading-[1.35]`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label={tFilter("clearSearch")}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 hidden peer-[:not(:placeholder-shown)]:flex size-4 cursor-pointer items-center justify-center text-primary hover:opacity-60"
+                >
+                  <CrossIcon />
+                </button>
+              </div>
+            </div>
+          )}
           {open && (
-            <div className="-mx-3 px-5 lg:px-10">
+            <div
+              className={`-mx-3 px-5 lg:px-10 lg:pl-[calc(40px+(100%-16px)/4)] ${seriesSlug ? "" : "lg:hidden"}`}
+            >
               <div
                 className={`border-y border-foreground lg:grid lg:grid-cols-12 ${seriesSlug ? "lg:gap-x-10" : "lg:gap-x-3"}`}
               >
@@ -440,7 +492,7 @@ export default function ArticlesPageClient({
             </div>
           )}
 
-          {/* The covers: six a row (view 1) or four (2, 3), 20px apart and
+          {/* The covers: six a row (view 1) or three (2, 3), 20px apart and
               20px in, as the shop's */}
           <ul
             id="archive"

@@ -161,8 +161,18 @@ export default function IssuePage({
           // Below the navbar (z-90), which stays visible over it; the cart
           // (z-100) above both
           className="fixed inset-0 z-85 w-full bg-background flex flex-col"
-          initial={{ y: "100%" }}
-          animate={{ y: 0 }}
+          // Revealed from the top down, once the navbar (above it) is
+          // showing
+          initial={{ clipPath: "inset(0% 0% 100% 0%)", y: 0 }}
+          animate={{
+            clipPath: "inset(0% 0% 0% 0%)",
+            y: 0,
+            transition: {
+              duration: 0.6,
+              ease: [0.65, 0, 0.35, 1],
+              delay: 0.25,
+            },
+          }}
           // Closed by swiping up: leave upwards; otherwise slide down
           exit={{ y: exitUp ? "-100%" : "100%" }}
           transition={{ duration: 0.35, ease: "easeInOut" }}
@@ -191,12 +201,22 @@ export default function IssuePage({
                 and the cover in cols 7–9 down both rows
                 and the cover in cols 5–8 down both rows. Stacked on
                 mobile */}
-            <div className="relative pt-15 lg:pt-40 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5  px-5 lg:px-10 pb-5 lg:pb-10 font-baskervilleNeoText text-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-10 lg:h-dvh lg:items-start">
+            <div className="relative pt-15 lg:pt-40 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5  px-5 lg:px-10 pb-40 font-baskervilleNeoText text-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-10 lg:h-dvh lg:items-start">
+              {/* "Tillbaka": closes the page. Desktop: top left, level with
+                  the cover's top (160px down); mobile: top right, level with the
+                  cover (below the navbar's Korg) */}
+              <button
+                type="button"
+                onClick={onClose}
+                className="absolute top-15 right-5 z-10 cursor-pointer underline-offset-4 hover:underline lg:top-40 lg:right-auto lg:left-10"
+              >
+                {t("back")}
+              </button>
               {/* The number, title and price, and the information below
                   them: on mobile each in its own place (contents); on
                   desktop together in cols 1–4, down both rows, at the
                   bottom left */}
-              <div className="contents lg:col-start-1 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:flex lg:flex-col lg:justify-end lg:items-start lg:self-stretch lg:min-h-0">
+              <div className="contents lg:col-start-1 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:flex lg:flex-col lg:gap-10 lg:justify-end lg:items-start lg:self-stretch lg:min-h-0">
                 {/* The number and title side by side, 8px apart, the price 8px
                   below: below the cover on mobile; desktop: cols 1–4, row 1 */}
                 <div className="order-2 col-start-1 col-span-4 flex flex-col gap-5 lg:order-none lg:col-start-1 lg:col-span-4 lg:row-start-1">
@@ -218,7 +238,7 @@ export default function IssuePage({
                   description and details scrolling themselves if taller),
                   "Lägg i korg" at its bottom. Mobile: in the flow, the
                   button fixed along the screen's bottom */}
-                <div className="order-3 col-start-1 col-span-4  flex flex-col items-start gap-10  lg:order-none lg:pb-0 lg:col-start-1 lg:col-span-4 lg:row-start-2 lg:min-h-0 lg:self-stretch lg:overflow-hidden">
+                <div className="order-3 col-start-1 col-span-4 mt-5 flex flex-col items-start gap-10 lg:mt-0 lg:order-none lg:pb-0 lg:col-start-1 lg:col-span-4 lg:row-start-2 lg:min-h-0 lg:self-stretch lg:overflow-hidden">
                   {/* The description and product details scroll on their own
                     (desktop), between the price row and "Lägg i korg", which
                     stay put */}
@@ -346,7 +366,7 @@ export default function IssuePage({
                     size="pill"
                     disabled={soldOut}
                     onClick={handleAddToCart}
-                    className="fixed bottom-3 inset-x-3 z-10 w-auto bg-primary text-secondary lg:static lg:mt-14 lg:w-full"
+                    className="fixed bottom-3 inset-x-3 z-10 h-10 w-auto bg-primary text-secondary lg:static lg:mt-14 lg:w-full"
                   >
                     {soldOut ? t("soldOut") : t("addToCart")}
                   </Button>

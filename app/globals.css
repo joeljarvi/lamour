@@ -239,9 +239,10 @@
   --primary-foreground: #ffcccc;
   --secondary: #ffcccc;
   --secondary-foreground: #6f0000;
-  --foreground: #330000;
-  --card-foreground: #330000;
-  --popover-foreground: #330000;
+  /* The text: neutral-800 (not the theme's darkest red) */
+  --foreground: var(--color-neutral-800);
+  --card-foreground: var(--color-neutral-800);
+  --popover-foreground: var(--color-neutral-800);
   --glow-1: color-mix(in oklab, var(--primary) 45%, var(--secondary));
   --glow-2: color-mix(in oklab, var(--primary) 25%, var(--secondary));
   --glow-3: var(--secondary);

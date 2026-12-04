@@ -1,5 +1,7 @@
 {
   "Nav": {
+    "submenuSettings": "Settings",
+    "articlesAz": "Articles (A–Z)",
     "newIssue": "New issue",
     "soundOn": "Sound on",
     "soundOff": "Sound off",
@@ -113,6 +115,7 @@
     "andMore": "and more"
   },
   "Article": {
+    "languageName": "{language, select, sv {Swedish} en {English} other {Other language}}",
     "close": "close",
     "settings": "settings",
     "settingsLabel": "Settings",
@@ -120,6 +123,8 @@
     "interview": "interview",
     "fromIssue": "from: LL#{number} — {title}",
     "partOf": "Part of {series}",
+    "footnotes": "Footnotes",
+    "colophonTitle": "Colophon",
     "colophonAuthor": "Text",
     "colophonDate": "Published",
     "colophonSeries": "Series",
@@ -127,7 +132,7 @@
     "fromSeries": "from the series — <i>{series}</i>",
     "readNow": "Read Now",
     "part": "Part {n}/{total}",
-    "contents": "Contents:",
+    "contents": "Contents",
     "partsCount": "{count, plural, one {# part} other {# parts}}",
     "random": "Random",
     "readAll": "Read all",
@@ -153,6 +158,9 @@
     "articles": "Articles"
   },
   "Filter": {
+    "myLanguageOption": "Show me only issues and articles in my preferred language",
+    "allLanguagesOption": "Show me issues and articles in all languages",
+    "showAllLanguages": "Show all languages",
     "sortHighLow": "Price high to low",
     "sortLowHigh": "Price low to high",
     "allArticlesAz": "All articles A–Z",
