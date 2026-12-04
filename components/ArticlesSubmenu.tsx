@@ -14,9 +14,10 @@ import { articleTitle } from "@/lib/articleTitle";
 import { FOOTNOTE_EVENT, type Footnote } from "@/lib/footnotes";
 import { bySeriesPart, useArticles } from "@/lib/contexts/ArticlesContext";
 
-// Italic on hover and when it's the current page
+// No underline or italic on hover: moved 8px right (ml-2); italic only
+// when it's the current page
 export const LINK =
-  "underline-offset-4 hover:underline hover:italic aria-[current=page]:italic transition-opacity";
+  "hover:ml-2 aria-[current=page]:italic transition-[margin,opacity]";
 // Not the current one: faded, full strength on hover
 export const FADED = "opacity-50 hover:opacity-100";
 
@@ -669,7 +670,8 @@ export function Heading({
   faded?: boolean;
 }) {
   return (
-    <div className="flex items-baseline gap-x-2">
+    // "Serier+": the "+" right after the label
+    <div className="flex items-baseline">
       {href ? (
         <Link
           href={href}

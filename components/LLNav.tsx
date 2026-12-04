@@ -161,7 +161,7 @@ const PAGES = [
   { key: "subscribe", href: "/subscribe" },
   // The second part (the vertical menu's, below the pages): "Logga in"
   // (no page yet: shown as text until there is one), "Om LL", "Kassa"
-  // (the checkout), then "Korg[n]" (onCart)
+  // (the checkout)
   { key: "login", href: null },
   { key: "about", href: "/about" },
   { key: "toCheckout", href: "/checkout" },
@@ -565,6 +565,26 @@ export default function LLNav() {
   // The navbar's height, as --nav-h on the page (desktop), so sticky
   // parts below it (the latest issue's cover and title, the issue page's
   // cover…) move down while the menu's links make it taller
+  // The grey bottom menu's height, as --bottom-nav-h on the page
+  // (desktop): the submenus above it grow (pushing the pages below them
+  // down) until they reach it, then scroll
+  const bottomNavRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = bottomNavRef.current;
+    if (!nav) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() =>
+      root.style.setProperty(
+        "--bottom-nav-h",
+        `${nav.getBoundingClientRect().height}px`,
+      ),
+    );
+    observer.observe(nav);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--bottom-nav-h");
+    };
+  }, []);
   const barRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const bar = barRef.current;
@@ -614,7 +634,7 @@ export default function LLNav() {
     ) : pathname === "/articles" ? (
       <ArticlesNavSubmenu />
     ) : pathname.startsWith("/articles/") ? (
-      <NavSubmenuSlot className="pt-5 pb-10 pl-5 w-full lg:w-[calc((100vw-520px)/4+80px)] whitespace-normal font-baskervilleNeoText text-1 normal-case tracking-normal" />
+      <NavSubmenuSlot className="mb-2 pl-5 lg:max-h-[calc(100dvh-176px-var(--bottom-nav-h,200px))] lg:overflow-y-auto scrollbar-none w-full lg:w-[calc((100vw-520px)/4+80px)] whitespace-normal font-baskervilleNeoText text-1 normal-case tracking-normal" />
     ) : undefined;
   // Right below the pages: "sv / en" and "Inställningar +" (which
   // languages' issues and articles show); on mobile then "Drunk" (the
@@ -626,7 +646,7 @@ export default function LLNav() {
       <span className="font-baskervilleNeoText text-1 leading-6 normal-case tracking-normal">
         {t("terms")}
       </span>
-      {/* Mobile: "Drunk" last (desktop: fixed bottom left) */}
+      {/* Mobile: "Drunk" last (desktop: fixed bottom right) */}
       <DrunkToggle className="lg:hidden" />
     </div>
   );
@@ -695,13 +715,13 @@ export default function LLNav() {
               {/* Top left: the pages, one under the other, the hand on their
                   right pointing back at them. Fixed to the screen (40px in
                   from the top and left), staying while the page scrolls;
-                  scrolling itself when its submenu is taller than the
-                  screen */}
+                  the pages always in view, the submenu scrolling by itself
+                  (kept clear of the bottom menu) */}
               <nav
                 data-reveal-part="nav"
                 // Every button and link in it one 24px line tall (a wrapping
                 // title: 24px a line)
-                className="col-start-1 col-span-2 row-start-1 lg:fixed lg:top-10 lg:left-10 lg:max-h-[calc(100dvh-80px)] lg:overflow-y-auto scrollbar-none lg:pointer-events-auto [&_a]:leading-6 [&_button]:leading-6 [&_label]:leading-6"
+                className="col-start-1 col-span-2 row-start-1 lg:fixed lg:top-10 lg:left-10 lg:pointer-events-auto [&_a]:leading-6 [&_button]:leading-6 [&_label]:leading-6"
               >
                 <NavLinks
                   key="desktop-links"
@@ -717,9 +737,16 @@ export default function LLNav() {
                   listClassName="group/nav flex flex-col gap-0 items-start list-none"
                   submenu={submenu}
                 />
-                {/* Its own part, one empty row (24px) below: "Logga in",
-                    "Om LL", "Kassa", "Korg[n]" (opens the cart), the
-                    language and settings */}
+              </nav>
+
+              {/* Its own menu, fixed bottom left (40px in), grey: "Logga
+                  in", "Om LL", "Kassa", "sv / en", "Inställningar +",
+                  "Villkor"; opening the settings grows it upwards */}
+              <nav
+                ref={bottomNavRef}
+                aria-label={t("menu")}
+                className="hidden lg:block fixed bottom-10 left-10 pointer-events-auto text-neutral-400 [&_a]:text-neutral-400 [&_button]:text-neutral-400 [&_a]:leading-6 [&_button]:leading-6 [&_label]:leading-6"
+              >
                 <NavLinks
                   key="desktop-rest"
                   pathname={pathname}
@@ -731,15 +758,14 @@ export default function LLNav() {
                   // page's hides while another is hovered)
                   linkClassName={`${NAV_BTN} h-6 lg:h-6 relative w-[110px] justify-start after:absolute after:left-full after:ml-2 hover:after:ml-2 focus-visible:after:ml-2 aria-[current=page]:after:ml-2 group-has-[a:hover]/nav:not-hover:aria-[current=page]:after:opacity-0`}
                   exclude={REST_ONLY}
-                  listClassName="group/nav mt-6 flex flex-col gap-0 items-start list-none"
-                  onCart={() => setDrawerOpen(!drawerOpen)}
+                  listClassName="group/nav flex flex-col gap-0 items-start list-none"
                   footer={settings}
                 />
               </nav>
 
-              {/* "Drunk" (the drunk filter), a checkbox: fixed bottom left,
+              {/* "Drunk" (the drunk filter), a checkbox: fixed bottom right,
                   40px in */}
-              <div className="hidden lg:block fixed bottom-10 left-10 pointer-events-auto [&_label]:leading-6">
+              <div className="hidden lg:block fixed bottom-10 right-10 pointer-events-auto [&_label]:leading-6">
                 <DrunkToggle />
               </div>
 
@@ -875,19 +901,15 @@ export default function LLNav() {
               />
             )}
             {navOpen && (
-              // Then its own part, 24px below: "Logga in", "Om LL",
-              // "Kassa", "Korg[n]" (opens the cart), the settings
+              // Then its own menu, at the bottom (at least 24px below),
+              // grey: "Logga in", "Om LL", "Kassa", the settings
               <NavLinks
                 key="mobile-rest"
                 pathname={pathname}
                 close={() => setNavOpen(false)}
-                listClassName="mt-6 flex flex-col items-start list-none gap-y-0 w-full"
+                listClassName="mt-auto pt-6 pb-10 flex flex-col items-start list-none gap-y-0 w-full text-neutral-400 [&_a]:text-neutral-400 [&_button]:text-neutral-400"
                 linkClassName="h-6 text-1 normal-case tracking-normal"
                 exclude={REST_ONLY}
-                onCart={() => {
-                  setNavOpen(false);
-                  setDrawerOpen(true);
-                }}
                 footer={settings}
               />
             )}

@@ -20,27 +20,32 @@ import { FADED, FOLD, Heading, LINK } from "./ArticlesSubmenu";
 // The desktop nav's submenu, below the current page's link: on the home
 // page all the issues, on the articles page the series, the categories and
 // all the articles; each list collapsible ("+" / "−"). One column of the
-// grids below wide (their first column is left free for it)
+// grids below wide (their first column is left free for it). Not a scroll
+// container itself: its long lists are (SCROLL_LIST)
+// A long list (the names, the issues, the articles…): a scroll container
+// on desktop, at most 240px (10 rows) tall, 8px below it; the submenu and
+// "Filter" around it grow with it
+const SCROLL_LIST = "pb-2 lg:max-h-60 lg:overflow-y-auto scrollbar-none";
+
 const WRAP =
-  "flex flex-col pt-5 pb-10 pl-5 w-full lg:w-[calc((100vw-200px)/4)] whitespace-normal font-baskervilleNeoText text-1 normal-case tracking-normal";
+  "flex flex-col mb-2 pl-5 w-full lg:w-[calc((100vw-200px)/4)] whitespace-normal font-baskervilleNeoText text-1 normal-case tracking-normal";
 
 function Fold({
   open,
   children,
-  gap = "",
+  gap = "pb-2",
 }: {
   open: boolean;
   children: React.ReactNode;
-  // Extra classes for its list (no gap: each row 24px tall)
+  // Extra classes for its list (no gap: each row 24px tall); 8px below it
+  // (pb: inside the fold, so it folds away too) unless set
   gap?: string;
 }) {
   return (
     <AnimatePresence initial={false}>
       {open && (
         <motion.div key="fold" {...FOLD} className="overflow-hidden">
-          <ul className={`flex flex-col ${gap} pl-5 list-none`}>
-            {children}
-          </ul>
+          <ul className={`flex flex-col ${gap} pl-5 list-none`}>{children}</ul>
         </motion.div>
       )}
     </AnimatePresence>
@@ -196,11 +201,12 @@ export function ShopSubmenu() {
   );
   return (
     <div className={WRAP}>
-      {/* Filter: Medverkande, each name narrowing the grid to their
-          issues (several at once; chosen ones italic, the rest faded) */}
+      {/* Filter: Medverkande (each name narrowing the grid to their
+          issues, several at once; chosen ones italic, the rest faded),
+          Alla nummer and "Sök" */}
       <Section label={tf("filterButton")} defaultOpen gap="pb-5">
         <li>
-          <Section label={tf("contributors")}>
+          <Section label={tf("contributors")} gap={SCROLL_LIST}>
             {contributors.map((name) => {
               const on = chosen.includes(name);
               return (
@@ -218,25 +224,29 @@ export function ShopSubmenu() {
             })}
           </Section>
         </li>
+        {/* Alla nummer, newest first, each to its page */}
+        <li>
+          <Section label={t("allIssues")} gap={SCROLL_LIST}>
+            {sorted.map((issue) => (
+              <li key={issue._id}>
+                <Link
+                  href={`/shop/${issue.slug.current}`}
+                  className={`${LINK} ${FADED}`}
+                >
+                  {issueNumberLabel(issue)} {issueTitle(issue.title)}
+                </Link>
+              </li>
+            ))}
+          </Section>
+        </li>
+        {/* "Sök", last */}
+        <li>
+          <SearchButton
+            open={searchOpen}
+            onToggle={() => setSearchOpen(!searchOpen)}
+          />
+        </li>
       </Section>
-      <Section label={t("allIssues")}>
-        {sorted.map((issue) => (
-          <li key={issue._id}>
-            <Link
-              href={`/shop/${issue.slug.current}`}
-              className={`${LINK} ${FADED}`}
-            >
-              {issueNumberLabel(issue)} {issueTitle(issue.title)}
-            </Link>
-          </li>
-        ))}
-      </Section>
-      {/* 8px below "Alla nummer" (the submenu's gap) */}
-      {/* "Sök", last */}
-      <SearchButton
-        open={searchOpen}
-        onToggle={() => setSearchOpen(!searchOpen)}
-      />
     </div>
   );
 }
@@ -262,8 +272,9 @@ export function ArticlesNavSubmenu() {
     articleTitle(a.title).localeCompare(articleTitle(b.title), "sv");
   return (
     <div className={WRAP}>
-      {/* Filter: the series, the categories (Intervju, Dikt) and the
-          authors, under it, 20px in; open to begin with, "−" closing it */}
+      {/* Filter: the series, the categories (Intervju, Dikt), the
+          authors, all the articles A–Ö and "Sök", under it, 20px in; open
+          to begin with, "−" closing it */}
       <Section
         label={tf("filterButton")}
         defaultOpen
@@ -273,7 +284,7 @@ export function ArticlesNavSubmenu() {
         {/* Serier: each series, its parts under its own "+" */}
         {series.length > 0 && (
           <li>
-            <Section label={t("series")}>
+            <Section label={t("series")} gap={SCROLL_LIST}>
               {series.map((s) => {
                 const parts = articles
                   .filter((a) => a.series?.slug.current === s.slug.current)
@@ -301,7 +312,10 @@ export function ArticlesNavSubmenu() {
           if (!list.length) return null;
           return (
             <li key={category}>
-              <Section label={tf("categoryName", { category })}>
+              <Section
+                label={tf("categoryName", { category })}
+                gap={SCROLL_LIST}
+              >
                 {list.map((a) => (
                   <ArticleLink key={a.slug.current} article={a} />
                 ))}
@@ -311,7 +325,7 @@ export function ArticlesNavSubmenu() {
         })}
         {/* Författare, A–Ö: each to their page */}
         <li>
-          <Section label={tf("authors")}>
+          <Section label={tf("authors")} gap={SCROLL_LIST}>
             {authors.map((author) => (
               <li key={author.slug.current}>
                 <Link
@@ -324,22 +338,25 @@ export function ArticlesNavSubmenu() {
             ))}
           </Section>
         </li>
+        {/* Artiklar (A–Ö) (not the series' parts) */}
+        <li>
+          <Section label={t("articlesAz")} gap={SCROLL_LIST}>
+            {articles
+              .filter((a) => !a.series)
+              .sort(az)
+              .map((a) => (
+                <ArticleLink key={a.slug.current} article={a} />
+              ))}
+          </Section>
+        </li>
+        {/* "Sök", last */}
+        <li>
+          <SearchButton
+            open={searchOpen}
+            onToggle={() => setSearchOpen(!searchOpen)}
+          />
+        </li>
       </Section>
-      {/* Artiklar (A–Ö) (not the series' parts) */}
-      <Section label={t("articlesAz")}>
-        {articles
-          .filter((a) => !a.series)
-          .sort(az)
-          .map((a) => (
-            <ArticleLink key={a.slug.current} article={a} />
-          ))}
-      </Section>
-      {/* 8px below "Artiklar (A–Ö)" (the submenu's gap) */}
-      {/* "Sök", last */}
-      <SearchButton
-        open={searchOpen}
-        onToggle={() => setSearchOpen(!searchOpen)}
-      />
     </div>
   );
 }
