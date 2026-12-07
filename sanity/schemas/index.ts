@@ -9,6 +9,7 @@ import mediaItem from "./mediaItem";
 import heroTexts from "./heroTexts";
 import shippingRates from "./shippingRates";
 import subscriptionPlan from "./subscriptionPlan";
+import order from "./order";
 
 export const schemaTypes = [
   heroTexts,
@@ -22,4 +23,5 @@ export const schemaTypes = [
   subscribeMedia,
   articlesHeroMedia,
   mediaItem,
+  order,
 ];

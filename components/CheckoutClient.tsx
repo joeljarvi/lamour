@@ -174,7 +174,7 @@ function CheckoutForm({ dynamicShipping }: { dynamicShipping: boolean }) {
 
   return (
     <form
-      className="flex flex-col gap-y-5 font-baskervilleNeoText text-1 lg:grid lg:grid-cols-7 lg:gap-x-3 lg:items-start"
+      className="flex flex-col gap-y-5 font-baskervilleNeoText text-1 lg:grid lg:grid-cols-3 lg:gap-x-10 lg:items-start"
       onSubmit={async (e) => {
         e.preventDefault();
         setMessage(null);
@@ -185,8 +185,8 @@ function CheckoutForm({ dynamicShipping }: { dynamicShipping: boolean }) {
         setPaying(false);
       }}
     >
-      {/* Desktop, left (cols 3–6): email, address, shipping */}
-      <div className="flex flex-col gap-y-5 lg:col-span-4">
+      {/* Desktop, left (the page's cols 2–3): email, address, shipping */}
+      <div className="flex flex-col gap-y-5 lg:col-span-2">
         {/* 1. Email */}
         <section className="flex flex-col gap-y-2">
           <h2 className={heading}>{t("contactTitle")}</h2>
@@ -275,8 +275,8 @@ function CheckoutForm({ dynamicShipping }: { dynamicShipping: boolean }) {
         )}
       </div>
 
-      {/* Desktop, right (cols 7–9): payment, totals, "Betala" */}
-      <div className="flex flex-col gap-y-5 lg:col-start-5 lg:col-span-3">
+      {/* Desktop, right (the page's col 4): payment, totals, "Betala" */}
+      <div className="flex flex-col gap-y-5 lg:col-start-3 lg:col-span-1">
         {/* 4. Payment */}
         <section className="flex flex-col gap-y-2">
           <h2 className={heading}>{t("paymentTitle")}</h2>

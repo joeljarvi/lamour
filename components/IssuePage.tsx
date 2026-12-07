@@ -19,10 +19,14 @@ import SanityPortableText from "@/components/SanityPortableText";
 import { Button } from "./ui/button";
 import { useProductInfo } from "./IssueInfo";
 import { COVER_BOX, COVER_IN_BOX } from "./ShopCover";
+import { PDP_CLOSE } from "@/lib/pdpEvents";
 import { cn } from "@/lib/utils";
 
 // Mobile: how far (px) the page must be pulled up past its end to close
 const PULL_TO_CLOSE = 120;
+
+// The previews' places at the least (the empty ones grey squares)
+const PREVIEW_SLOTS = 4;
 
 // An issue as a full-screen page over the shop (opened as a modal from the
 // shop, or on its own at /shop/[slug]): on desktop a 12-column grid, the
@@ -40,6 +44,7 @@ export default function IssuePage({
   onExited?: () => void;
 }) {
   const t = useTranslations("Issue");
+  const tCart = useTranslations("Cart");
   const { addToCart } = useCart();
   const scrollRef = useRef<HTMLDivElement>(null);
   // Another issue picked from the titles list, shown in place of the one
@@ -117,6 +122,12 @@ export default function IssuePage({
     pull.set(0);
   }, [issueId, pull]);
 
+  // The nav's "Tillbaka" (desktop): closes the page
+  useEffect(() => {
+    window.addEventListener(PDP_CLOSE, onClose);
+    return () => window.removeEventListener(PDP_CLOSE, onClose);
+  }, [onClose]);
+
   function handleAddToCart() {
     if (!issue) return;
     addToCart({
@@ -129,7 +140,35 @@ export default function IssuePage({
 
   const soldOut = issue?.inStock === false;
   // "Produktdetaljer" open; closed again for another issue
+  // The image shown large in the cover's place, per issue (opening another
+  // issue starts at its cover): the cover first, then the preview images
+  const [shown, setShown] = useState<{ id: string; index: number } | null>(
+    null,
+  );
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // The description's scroll container scrolled down (its top fade shown)
+  const [infoScrolled, setInfoScrolled] = useState(false);
+  // Every image the product has (those with a file): the cover, the
+  // product image, the preview images, then the hero's image (a video
+  // hero: its poster). Each keyed for the previews below
+  type PdpImage = { _key: string; asset?: unknown; alt?: string };
+  const hero = issue?.heroMedia;
+  const heroImage = hero?.mediaType === "video" ? hero.poster : hero?.image;
+  const images: PdpImage[] = issue
+    ? [
+        ...(issue.cover?.asset ? [{ ...issue.cover, _key: "cover" }] : []),
+        ...(issue.productImage?.asset
+          ? [{ ...issue.productImage, _key: "product" }]
+          : []),
+        ...(issue.previewImages?.filter((img) => img.asset) ?? []),
+        ...(heroImage?.asset ? [{ ...heroImage, _key: "hero" }] : []),
+      ]
+    : [];
+  const shownIndex =
+    issue && shown?.id === issue._id
+      ? Math.min(shown.index, images.length - 1)
+      : 0;
+  const mainImage = images[shownIndex];
   // "Leveransinfo" open; closed again for another issue too
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   useEffect(() => {
@@ -201,25 +240,26 @@ export default function IssuePage({
                 and the cover in cols 7–9 down both rows
                 and the cover in cols 5–8 down both rows. Stacked on
                 mobile */}
-            <div className="relative pt-15 lg:pt-40 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5  px-5 lg:px-10 pb-40 font-baskervilleNeoText text-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-10 lg:h-dvh lg:items-start">
-              {/* "Tillbaka": closes the page. Desktop: top left, level with
-                  the cover's top (160px down); mobile: top right, level with the
+            <div className="relative pt-15 lg:pt-40 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5  px-5 lg:px-10 pb-40 lg:pb-10 font-baskervilleNeoText text-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-10 lg:h-dvh lg:items-start">
+              {/* "Tillbaka": closes the page. Desktop: in the nav, below
+                  its links (PDP_CLOSE); mobile: top right, level with the
                   cover (below the navbar's Korg) */}
               <button
                 type="button"
                 onClick={onClose}
-                className="absolute top-15 right-5 z-10 cursor-pointer underline-offset-4 hover:underline lg:top-40 lg:right-auto lg:left-10"
+                className="absolute top-15 right-5 z-10 cursor-pointer underline-offset-4 hover:underline lg:hidden"
               >
                 {t("back")}
               </button>
               {/* The number, title and price, and the information below
                   them: on mobile each in its own place (contents); on
-                  desktop together in cols 1–4, down both rows, at the
-                  bottom left */}
-              <div className="contents lg:col-start-1 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:flex lg:flex-col lg:gap-10 lg:justify-end lg:items-start lg:self-stretch lg:min-h-0">
+                  desktop together in cols 9–12, down both rows, at the
+                  bottom right, right-aligned (the cover in cols 5–8 beside
+                  them) */}
+              <div className="contents lg:col-start-9 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:flex lg:flex-col lg:gap-10 lg:justify-end lg:items-end lg:text-right lg:self-stretch lg:min-h-0">
                 {/* The number and title side by side, 8px apart, the price 8px
-                  below: below the cover on mobile; desktop: cols 1–4, row 1 */}
-                <div className="order-2 col-start-1 col-span-4 flex flex-col gap-5 lg:order-none lg:col-start-1 lg:col-span-4 lg:row-start-1">
+                  below: below the cover on mobile; desktop: cols 9–12, row 1 */}
+                <div className="order-2 col-start-1 col-span-4 flex flex-col gap-2 lg:w-full lg:items-start lg:text-left lg:order-none lg:col-start-9 lg:col-span-4 lg:row-start-1">
                   <div className="flex items-baseline gap-x-2">
                     <p>{issueNumberLabel(issue)}</p>
                     <h1>{issueTitle(issue.title)}</h1>
@@ -238,11 +278,21 @@ export default function IssuePage({
                   description and details scrolling themselves if taller),
                   "Lägg i korg" at its bottom. Mobile: in the flow, the
                   button fixed along the screen's bottom */}
-                <div className="order-3 col-start-1 col-span-4 mt-5 flex flex-col items-start gap-10 lg:mt-0 lg:order-none lg:pb-0 lg:col-start-1 lg:col-span-4 lg:row-start-2 lg:min-h-0 lg:self-stretch lg:overflow-hidden">
+                <div className="order-3 col-start-1 col-span-4 mt-5 flex flex-col items-start gap-10 lg:items-end lg:mt-0 lg:order-none lg:pb-0 lg:col-start-9 lg:col-span-4 lg:row-start-2 lg:min-h-0 lg:self-stretch lg:overflow-hidden">
                   {/* The description and product details scroll on their own
                     (desktop), between the price row and "Lägg i korg", which
                     stay put */}
-                  <div className="flex w-full flex-col items-start gap-6 lg:min-h-0 lg:shrink lg:overflow-y-auto scrollbar-none">
+                  {/* Its top and bottom edges fade (desktop): background to transparent, 24px,
+                    over the text; the top one only once scrolled. The text
+                    starts 40px down (the top fade's 24px + its -8px margin
+                    + the gap); the bottom fade's margin takes back its
+                    height and the gap */}
+                  <div
+                    onScroll={(e) =>
+                      setInfoScrolled(e.currentTarget.scrollTop > 0)
+                    }
+                    data-scrolled={infoScrolled || undefined}
+                    className="flex w-full flex-col items-start gap-6 lg:items-end lg:min-h-0 lg:shrink lg:overflow-y-auto scrollbar-none before:hidden lg:before:block before:sticky before:top-0 before:z-10 before:w-full before:h-6 before:-mb-2 before:opacity-0 before:transition-opacity data-[scrolled]:before:opacity-100 before:shrink-0 before:pointer-events-none before:bg-linear-to-b before:from-background before:to-transparent after:hidden lg:after:block after:sticky after:bottom-0 after:z-10 after:w-full after:h-6 after:-mt-12 after:shrink-0 after:pointer-events-none after:bg-linear-to-t after:from-background after:to-transparent">
                     {issue.description && (
                       <div className="text-1 font-baskervilleNeoText flex flex-col [&_p]:hyphens-auto [&_p]:text-1">
                         <SanityPortableText value={issue.description} />
@@ -359,17 +409,30 @@ export default function IssuePage({
                     </div>
                   </div>
 
-                  {/* "Lägg i korg": at the bottom of the column (desktop),
-                    along the screen's bottom (mobile) */}
-                  <Button
-                    variant="primary"
-                    size="pill"
-                    disabled={soldOut}
-                    onClick={handleAddToCart}
-                    className="fixed bottom-3 inset-x-3 z-10 h-10 w-auto bg-primary text-secondary lg:static lg:mt-14 lg:w-full"
-                  >
-                    {soldOut ? t("soldOut") : t("addToCart")}
-                  </Button>
+                  {/* "Lägg i korg": at the bottom right of the column, as wide
+                    as its text (desktop); along the screen's bottom
+                    (mobile) */}
+                  {/* Desktop: "Fortsätt handla" (closes the page, back to
+                    the shop) beside it, to its left */}
+                  <div className="contents lg:flex lg:self-end lg:gap-2">
+                    <Button
+                      variant="default"
+                      size="pill"
+                      onClick={onClose}
+                      className="hidden h-10 border border-primary text-primary lg:inline-flex lg:px-5"
+                    >
+                      {tCart("continueShopping")}
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="pill"
+                      disabled={soldOut}
+                      onClick={handleAddToCart}
+                      className="fixed bottom-3 inset-x-3 z-10 h-10 w-auto bg-primary text-secondary lg:static lg:w-auto lg:px-5"
+                    >
+                      {soldOut ? t("soldOut") : t("addToCart")}
+                    </Button>
+                  </div>
                 </div>
               </div>
 
@@ -381,24 +444,72 @@ export default function IssuePage({
               <div
                 className={cn(
                   COVER_BOX,
-                  "order-1 col-start-1 col-span-3 aspect-3/4 bg-background  lg:order-none lg:col-start-6 lg:col-span-5 lg:row-start-1 lg:row-span-2 lg:aspect-auto lg:h-full lg:self-stretch lg:items-start lg:pt-0",
+                  // Its shape the cover's own (no fixed ratio). Desktop: as
+                  // tall as the page area (both rows), the cover filling
+                  // that height, its width following
+                  "order-1 col-start-1 col-span-3 aspect-auto h-auto bg-background lg:order-none lg:col-start-5 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:h-full lg:self-stretch lg:items-start lg:overflow-visible lg:pt-0",
                 )}
               >
-                {issue.cover?.asset && (
+                {mainImage?.asset ? (
                   <Image
-                    src={urlFor(issue.cover).width(1600).url()}
-                    alt={issue.cover.alt ?? issueTitle(issue.title)}
+                    key={mainImage._key}
+                    src={urlFor(mainImage).width(1600).url()}
+                    alt={mainImage.alt ?? issueTitle(issue.title)}
                     width={1600}
                     height={2200}
                     sizes="(min-width: 1024px) 33vw, 100vw"
                     className={cn(
                       COVER_IN_BOX,
-                      "lg:w-full lg:h-auto lg:max-w-full lg:max-h-full lg:object-contain lg:object-top",
+                      // Mobile: the box's full width, its height following.
+                      // Desktop: the box's full height, its width following
+                      // (the image's own ratio, nothing cut)
+                      "w-full h-auto max-w-full object-contain lg:h-full lg:w-auto lg:max-w-full",
                     )}
                     priority
                   />
-                )}
+                ) : null}
               </div>
+
+              {/* More than one image: small square previews, bottom left
+                  (desktop: cols 1–4, at the bottom of the page area; mobile:
+                  below the cover). Clicking one shows it in the cover's place */}
+              <ul className="order-1 col-start-1 col-span-4 flex flex-wrap gap-5 list-none lg:order-none lg:col-start-1 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:self-end">
+                {images.map((img, i) => (
+                  <li key={img._key}>
+                    <button
+                      type="button"
+                      onClick={() => setShown({ id: issue._id, index: i })}
+                      aria-pressed={i === shownIndex}
+                      aria-label={img.alt ?? issueTitle(issue.title)}
+                      className="block size-14 aspect-square cursor-pointer overflow-hidden bg-neutral-300 transition-opacity hover:opacity-50 aria-pressed:outline aria-pressed:outline-1 aria-pressed:outline-foreground aria-pressed:outline-offset-2"
+                    >
+                      <Image
+                        src={urlFor(img)
+                          .width(160)
+                          .height(160)
+                          .fit("crop")
+                          .url()}
+                        alt=""
+                        width={160}
+                        height={160}
+                        sizes="56px"
+                        className="size-full object-cover"
+                      />
+                    </button>
+                  </li>
+                ))}
+                {/* Empty places up to four: grey squares */}
+                {Array.from(
+                  { length: Math.max(0, PREVIEW_SLOTS - images.length) },
+                  (_, i) => (
+                    <li
+                      key={`empty-${i}`}
+                      aria-hidden
+                      className="size-14 aspect-square bg-neutral-300"
+                    />
+                  ),
+                )}
+              </ul>
             </div>
           </motion.div>
         </motion.aside>

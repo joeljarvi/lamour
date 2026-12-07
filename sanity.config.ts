@@ -2,6 +2,7 @@ import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { visionTool } from "@sanity/vision";
 import { schemaTypes } from "./sanity/schemas";
+import { MarkShippedAction } from "./sanity/orderActions";
 
 // Documents there's exactly one of, each with its id = its type
 const SINGLETONS = [
@@ -25,6 +26,46 @@ export default defineConfig({
         S.list()
           .title("Content")
           .items([
+            // Orders, made by the Stripe webhook once paid: the ones to
+            // pack and post first ("Mark as shipped" once posted)
+            S.listItem()
+              .title("Orders")
+              .child(
+                S.list()
+                  .title("Orders")
+                  .items([
+                    S.listItem()
+                      .title("To ship")
+                      .child(
+                        S.documentTypeList("order")
+                          .title("To ship")
+                          .filter('_type == "order" && status == "new"')
+                          .defaultOrdering([
+                            { field: "createdAt", direction: "asc" },
+                          ]),
+                      ),
+                    S.listItem()
+                      .title("Shipped")
+                      .child(
+                        S.documentTypeList("order")
+                          .title("Shipped")
+                          .filter('_type == "order" && status == "shipped"')
+                          .defaultOrdering([
+                            { field: "shippedAt", direction: "desc" },
+                          ]),
+                      ),
+                    S.listItem()
+                      .title("All orders")
+                      .child(
+                        S.documentTypeList("order")
+                          .title("All orders")
+                          .defaultOrdering([
+                            { field: "createdAt", direction: "desc" },
+                          ]),
+                      ),
+                  ]),
+              ),
+            S.divider(),
             S.listItem()
               .title("Issues")
               .child(S.documentTypeList("issue").title("Issues")),
@@ -63,16 +104,27 @@ export default defineConfig({
   schema: {
     types: schemaTypes,
     // The singletons are one document each: no creating another
+    // Orders come only from Stripe: no making them by hand either
     templates: (templates) =>
-      templates.filter((template) => !SINGLETON_IDS.has(template.schemaType)),
+      templates.filter(
+        (template) =>
+          !SINGLETON_IDS.has(template.schemaType) &&
+          template.schemaType !== "order",
+      ),
   },
   document: {
-    // …and no deleting or duplicating it
+    // Singletons: no deleting or duplicating them.
+    // Orders: "Mark as shipped" first; no duplicating
     actions: (actions, { schemaType }) =>
-      SINGLETON_IDS.has(schemaType)
-        ? actions.filter(
-            ({ action }) => action !== "delete" && action !== "duplicate",
-          )
-        : actions,
+      schemaType === "order"
+        ? [
+            MarkShippedAction,
+            ...actions.filter(({ action }) => action !== "duplicate"),
+          ]
+        : SINGLETON_IDS.has(schemaType)
+          ? actions.filter(
+              ({ action }) => action !== "delete" && action !== "duplicate",
+            )
+          : actions,
   },
 });

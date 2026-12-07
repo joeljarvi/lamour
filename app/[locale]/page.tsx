@@ -13,7 +13,6 @@ import SubscribeSection from "@/components/SubscribeSection";
 import LLTextCard from "@/components/LLTextCard";
 import ColumnNumbers from "@/components/ColumnNumbers";
 import Latest from "@/components/Latest";
-import BottomNav from "@/components/BottomNav";
 
 export const revalidate = 3600;
 
@@ -53,7 +52,6 @@ export default async function Home({
       />
       <ShopClient />
 
-      <BottomNav />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { issueTitle } from "@/lib/issueTitle";
 import ShopCover, { type CoverView } from "./ShopCover";
 import { Button } from "@/components/ui/button";
 import DrunkToggle from "@/components/DrunkToggle";
+import ActiveFilters from "@/components/ActiveFilters";
 import { Input, SEARCH_LOOK } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { CrossIcon, NAV_SIZE } from "./filterBarStyles";
@@ -254,7 +255,7 @@ export default function ShopClient() {
                   navbar's pages) */}
               {/* Desktop: none (the search and the contributors are in the
                   nav's submenu; its "Sök" opens the search below) */}
-              <div className="flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:hidden">
+              <div className="hidden">
                 {/* Col 1: "Filter", a heading */}
                 <h2 className="font-baskervilleNeoText text-1 lg:col-span-2">
                   {tFilter("filterButton")}
@@ -413,8 +414,8 @@ export default function ShopClient() {
                   ("Sök"), from the grid's second column; a cross on its
                   right empties it */}
               {searchOpen && (
-                <div className="hidden lg:block -mx-3 px-10 pl-[calc(40px+(100%-16px)/4)] pb-5">
-                  <div className="relative w-[calc((100%-80px)/3)]">
+                <div className="-mx-3 px-5 lg:px-10 lg:pl-[calc(40px+(100%-16px)/4)] pb-5">
+                  <div className="relative w-full lg:w-[calc((100%-80px)/3)]">
                     <Input
                       type="search"
                       autoFocus
@@ -439,7 +440,7 @@ export default function ShopClient() {
                 </div>
               )}
               {contributorsOpen && (
-                <div className="-mx-3 px-5 lg:hidden">
+                <div className="hidden">
                   <div className="border-y border-foreground lg:grid lg:grid-cols-12 lg:gap-x-3">
                     <div
                       // The names one after another, wrapping onto as many lines as
@@ -510,6 +511,9 @@ export default function ShopClient() {
                   </div>
                 </div>
               )}
+              {/* Desktop, right above the grid: the filters in use and
+                  "Rensa filter" */}
+              <ActiveFilters filters={activeFilters} onClear={clearAll} />
               {/* Desktop: six issues a row (view 1) or three (views 2, 3);
                   20px in, as the navbar */}
               <ul

@@ -10,14 +10,19 @@ import {
   type PortableTextComponents,
 } from "@portabletext/react";
 import { Link } from "@/i18n/navigation";
-import { articleTitle } from "@/lib/articleTitle";
 import { FOOTNOTE_EVENT, type Footnote } from "@/lib/footnotes";
 import { bySeriesPart, useArticles } from "@/lib/contexts/ArticlesContext";
 
-// No underline or italic on hover: moved 8px right (ml-2); italic only
+// The items in a collapsible list (the issues, the names, the articles…):
+// no underline or italic on hover, moved 8px right (ml-2); italic only
 // when it's the current page
 export const LINK =
   "hover:ml-2 aria-[current=page]:italic transition-[margin,opacity]";
+// Everything else in the menus (headings, "Sök", sv / en, back, previous
+// and next…): faded (opacity-50) on hover; italic when it's the current
+// page
+export const PLAIN =
+  "transition-opacity hover:opacity-50 aria-[current=page]:italic";
 // Not the current one: faded, full strength on hover
 export const FADED = "opacity-50 hover:opacity-100";
 
@@ -80,13 +85,11 @@ function keyPreview(text: string) {
 
 function Sections({
   heading,
-  back,
   open,
   onToggle,
 }: {
   // The interview's title and author
   heading: React.ReactNode;
-  back: React.ReactNode;
   // The keys shown (folding away while the page scrolls down)
   open: boolean;
   onToggle: () => void;
@@ -158,13 +161,13 @@ function Sections({
       {heading}
       {/* "Innehåll" with "+" / "−", 40px below, showing and hiding the
           keys */}
-      <div className="mt-10">
+      <div>
         <Heading label={t("contents")} open={open} onToggle={onToggle} />
       </div>
       {/* One under the other, 4px apart, as I, II, III… with their text;
           40px under "Innehåll", folding away */}
       <Fold open={open}>
-        <ol className="flex flex-col gap-y-1 list-none">
+        <ol className="flex flex-col list-none">
           {ids.map(({ id, text }, i) => (
             <li key={id} className="min-w-0">
               <a
@@ -185,29 +188,6 @@ function Sections({
           ))}
         </ol>
       </Fold>
-      {/* The keys before and after the one being read, and "Tillbaka
-          till artiklar": always showing, 40px down */}
-      <div className="mt-10 flex flex-wrap items-baseline gap-x-5 gap-y-5">
-        {active > 0 && (
-          <button
-            type="button"
-            onClick={() => jump(active - 1)}
-            className={`${LINK} cursor-pointer`}
-          >
-            {t("prevInSeries")}
-          </button>
-        )}
-        {active < ids.length - 1 && (
-          <button
-            type="button"
-            onClick={() => jump(active + 1)}
-            className={`${LINK} cursor-pointer`}
-          >
-            {t("nextInSeries")}
-          </button>
-        )}
-        {back}
-      </div>
     </>
   );
 }
@@ -265,87 +245,20 @@ export default function ArticlesSubmenu({
         .sort(bySeriesPart)
     : [];
 
-  // The parts open (by default) or closed with "+" / "−"; folded away
-  // while the page scrolls down, back when it scrolls up (or at the top)
+  // The keys open (by default) or closed with "+" / "−"; staying as they
+  // are while the page scrolls (the nav's menu stays open)
   const [open, setOpen] = useState(true);
-  const [folded, setFolded] = useState(false);
-  useEffect(() => {
-    // Where each scrolling box (or the page) was last; scroll events
-    // don't bubble, so caught on the way down
-    const lastOf = new WeakMap<EventTarget, number>();
-    const onScroll = (e: Event) => {
-      const target = e.target ?? document;
-      const y =
-        target instanceof HTMLElement ? target.scrollTop : window.scrollY;
-      const last = lastOf.get(target) ?? (target === document ? 0 : y);
-      const dy = y - last;
-      // A jump to a key under way: left as it is
-      if (
-        Date.now() < Number(document.documentElement.dataset.jumpingUntil ?? 0)
-      ) {
-        lastOf.set(target, y);
-        return;
-      }
-      if (y <= 4) setFolded(false);
-      else if (dy > 4) setFolded(true);
-      else if (dy < -4) setFolded(false);
-      if (Math.abs(dy) > 4) lastOf.set(target, y);
-    };
-    document.addEventListener("scroll", onScroll, {
-      capture: true,
-      passive: true,
-    });
-    return () =>
-      document.removeEventListener("scroll", onScroll, { capture: true });
-  }, []);
-  const shown = open && !folded;
-
-  const back = (
-    <Link href="/articles" className={LINK}>
-      {t("backToArticles")}
-    </Link>
-  );
+  const shown = open;
 
   return (
     <motion.div {...FOLD} className="overflow-hidden">
       <div className="flex flex-col font-baskervilleNeoText text-1">
         {current && parts.length > 0 ? (
-          <>
-            {/* The series' title (to its page); "Innehåll" with "+" /
-                "−", 40px below, showing and hiding its parts */}
-            <Link
-              href={`/articles/series/${current.slug.current}`}
-              className={`${LINK} self-start`}
-            >
-              {current.title}
-            </Link>
-            <div className="mt-10">
-              <Heading
-                label={t("contents")}
-                open={shown}
-                onToggle={() => {
-                  setFolded(false);
-                  setOpen(!shown);
-                }}
-              />
-            </div>
-            <Fold open={shown}>
-              <ul className="flex flex-col gap-y-1 list-none">
-                {parts.map((a) => (
-                  <ArticleItem
-                    key={a._id}
-                    article={a}
-                    here={a.slug.current === articleSlug}
-                  />
-                ))}
-              </ul>
-            </Fold>
-            {/* Always showing */}
-            <div className="mt-10 flex flex-wrap items-baseline gap-x-5 gap-y-5">
-              <PartLine parts={parts} articleSlug={articleSlug} />
-              {back}
-            </div>
-          </>
+          // A series' part: its number ("2 /14") (its parts are listed in
+          // the nav above it)
+          <div className="flex flex-wrap items-baseline gap-x-5">
+            <PartLine parts={parts} articleSlug={articleSlug} />
+          </div>
         ) : interview ? (
           // An interview: its title, its keys (I, II…, each to its place
           // in the text; "+" / "−" and folding away on scroll, as a
@@ -354,35 +267,13 @@ export default function ArticlesSubmenu({
           // 40px apart
           <div className="flex flex-col">
             <Sections
-              heading={
-                // The title (and subtitle, after a dash), the author 20px
-                // below (to their page)
-                <div className="flex flex-col gap-5">
-                  <p className="italic">
-                    {interview.title}
-                    {interview.subtitle && <> — {interview.subtitle}</>}
-                  </p>
-                  {interview.author && (
-                    <Link
-                      href={`/authors/${interview.author.slug.current}`}
-                      className={`${LINK} self-start`}
-                    >
-                      {interview.author.name}
-                    </Link>
-                  )}
-                </div>
-              }
-              back={back}
+              // Its title and author: the nav's link above it
+              heading={null}
               open={shown}
-              onToggle={() => {
-                setFolded(false);
-                setOpen(!shown);
-              }}
+              onToggle={() => setOpen(!shown)}
             />
           </div>
-        ) : (
-          back
-        )}
+        ) : null}
 
         {footnotes && footnotes.length > 0 && (
           <FootnoteList footnotes={footnotes} />
@@ -392,7 +283,7 @@ export default function ArticlesSubmenu({
             the article's credits and notes */}
         {colophon && colophon.length > 0 && (
           <>
-            <div className="mt-10">
+            <div>
               <Heading
                 label={t("colophonTitle")}
                 open={colophonOpen}
@@ -441,7 +332,7 @@ function FootnoteList({ footnotes }: { footnotes: Footnote[] }) {
   }, []);
   return (
     <>
-      <div className="mt-10">
+      <div>
         <Heading
           label={t("footnotes")}
           open={open}
@@ -516,8 +407,6 @@ function PartLine({
   const t = useTranslations("Article");
   const i = parts.findIndex((a) => a.slug.current === articleSlug);
   if (i < 0) return null;
-  const prev = parts[i - 1];
-  const next = parts[i + 1];
   return (
     <div className="flex items-baseline gap-x-5">
       <span
@@ -526,18 +415,6 @@ function PartLine({
       >
         <span>{i + 1}</span>
         <span className="text-neutral-300">/{parts.length}</span>
-      </span>
-      <span className="flex items-baseline gap-x-3 whitespace-nowrap">
-        {prev && (
-          <Link href={`/articles/${prev.slug.current}`} className={LINK}>
-            {t("prevInSeries")}
-          </Link>
-        )}
-        {next && (
-          <Link href={`/articles/${next.slug.current}`} className={LINK}>
-            {t("nextInSeries")}
-          </Link>
-        )}
       </span>
     </div>
   );
@@ -625,31 +502,10 @@ function Fold({
     <AnimatePresence initial={false}>
       {open && (
         <motion.div key="fold" {...FOLD} className="overflow-hidden">
-          <div className="flex flex-col pt-10 pl-5">{children}</div>
+          <div className="flex flex-col pb-2 pl-5">{children}</div>
         </motion.div>
       )}
     </AnimatePresence>
-  );
-}
-
-// An article in a list: its title, to it (faded unless it's this page)
-function ArticleItem({
-  article,
-  here,
-}: {
-  article: { slug: { current: string }; title: string };
-  here: boolean;
-}) {
-  return (
-    <li>
-      <Link
-        href={`/articles/${article.slug.current}`}
-        aria-current={here ? "page" : undefined}
-        className={`${LINK} ${here ? "italic" : FADED}`}
-      >
-        {articleTitle(article.title)}
-      </Link>
-    </li>
   );
 }
 
@@ -675,16 +531,16 @@ export function Heading({
       {href ? (
         <Link
           href={href}
-          className={`${LINK} ${faded ? FADED : ""} ${open ? "italic" : ""}`}
+          className={`${faded ? `${FADED} transition-opacity` : PLAIN} ${open ? "italic" : ""}`}
         >
           {label}
         </Link>
       ) : (
-        // Italic on hover and while its list is open
+        // Faded on hover; italic while its list is open
         <button
           type="button"
           onClick={onToggle}
-          className={`cursor-pointer hover:italic ${open ? "italic" : ""}`}
+          className={`cursor-pointer ${PLAIN} ${open ? "italic" : ""}`}
         >
           {label}
         </button>
@@ -694,7 +550,7 @@ export function Heading({
         onClick={onToggle}
         aria-expanded={open}
         aria-label={label}
-        className="cursor-pointer"
+        className={`cursor-pointer ${PLAIN}`}
       >
         {open ? "−" : "+"}
       </button>

@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useState } from "react";
 import { useLanguageFilter } from "@/lib/languageFilter";
-import { useArticleSearch } from "@/lib/articleSearch";
+import { useArticleSearch, type ArticleFilters } from "@/lib/articleSearch";
 import { useTranslations } from "next-intl";
 import {
   bySeriesPart,
@@ -16,18 +16,14 @@ import type { CoverView } from "./ShopCover";
 import SeriesCover from "./SeriesCover";
 import { Button } from "./ui/button";
 import DrunkToggle from "@/components/DrunkToggle";
+import ActiveFilters from "@/components/ActiveFilters";
 import { Input, SEARCH_LOOK } from "./ui/input";
 import { cn } from "@/lib/utils";
 import { titleCase } from "@/lib/titleCase";
 import { CrossIcon, NAV_SIZE } from "./filterBarStyles";
 
 // The selected value in each filter group (none = no filtering by it)
-type Filters = {
-  series?: string;
-  author?: string;
-  category?: string;
-  year?: string;
-};
+type Filters = ArticleFilters;
 
 // The categories, in this order (an article without one is an Article)
 const CATEGORIES = ["article", "interview", "poem"] as const;
@@ -93,13 +89,16 @@ export default function ArticlesPageClient({
 
   // The chosen series and author (one each; none = all), the search text,
   // the sort, and which option list is open
-  const [filters, setFilters] = useState<Filters>({});
   // The search: shared with the nav's submenu ("Sök" opens it, desktop)
+  // The search and the chosen series, author and category (one each;
+  // none = all): shared with the nav's submenu ("Sök", "Författare")
   const {
     open: searchOpen,
     query,
     setQuery,
     setOpen: setSearchOpen,
+    filters,
+    setFilters,
   } = useArticleSearch();
   // The heading's sort: newest first (the default) or A–Ö, a click
   // switching
@@ -245,6 +244,33 @@ export default function ArticlesPageClient({
     setFilters({});
     setQuery("");
   };
+  // The filters in use, each with how to remove it: the search text, then
+  // the chosen series, category and author
+  const activeFilters = [
+    ...(query.trim()
+      ? [
+          {
+            key: "query",
+            label: `“${query.trim()}”`,
+            remove: () => setQuery(""),
+          },
+        ]
+      : []),
+    ...(["series", "category", "author"] as const).flatMap((key) => {
+      const value = filters[key];
+      if (!value) return [];
+      return [
+        {
+          key,
+          label:
+            key === "category"
+              ? tFilter("categoryName", { category: value })
+              : value,
+          remove: () => choose(key, undefined),
+        },
+      ];
+    }),
+  ];
 
   // A cover: an article, or a series (a click shows its articles)
   const cover = (item: Item) =>
@@ -296,9 +322,10 @@ export default function ArticlesPageClient({
         <div className="pt-3 flex flex-col gap-3">
           {/* One row, on the navbar's 12 columns (20px in, 12px apart) */}
           <div
-            // Desktop, the articles page: none (the filters are in the
-            // nav's submenu; its "Sök" opens the search below instead)
-            className={`flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:px-10 lg:pl-[calc(40px+(100%-16px)/4)] lg:grid lg:grid-cols-12 ${seriesSlug ? "lg:gap-x-10" : "lg:hidden"}`}
+            // A series' page: none. Desktop, the articles page: none (the
+            // filters are in the nav's submenu; its "Sök" opens the search
+            // below instead)
+            className={`flex flex-row flex-wrap items-baseline gap-x-12 gap-y-3 -mx-3 px-5 lg:px-10 lg:pl-[calc(40px+(100%-16px)/4)] lg:grid lg:grid-cols-12 hidden`}
           >
             {/* "Artiklar" with the number shown raised, then the sort
                 (italic; a click switches it) */}
@@ -439,8 +466,8 @@ export default function ArticlesPageClient({
               nav's submenu ("Sök"), from the grid's second column; a
               cross on its right empties it */}
           {!seriesSlug && searchOpen && (
-            <div className="hidden lg:block -mx-3 px-10 pl-[calc(40px+(100%-16px)/4)] pb-5">
-              <div className="relative w-[calc((100%-80px)/3)]">
+            <div className="-mx-3 px-5 lg:px-10 lg:pl-[calc(40px+(100%-16px)/4)] pb-5">
+              <div className="relative w-full lg:w-[calc((100%-80px)/3)]">
                 <Input
                   type="search"
                   autoFocus
@@ -466,7 +493,7 @@ export default function ArticlesPageClient({
           )}
           {open && (
             <div
-              className={`-mx-3 px-5 lg:px-10 lg:pl-[calc(40px+(100%-16px)/4)] ${seriesSlug ? "" : "lg:hidden"}`}
+              className={`-mx-3 px-5 lg:px-10 lg:pl-[calc(40px+(100%-16px)/4)] hidden`}
             >
               <div
                 className={`border-y border-foreground lg:grid lg:grid-cols-12 ${seriesSlug ? "lg:gap-x-10" : "lg:gap-x-3"}`}
@@ -492,6 +519,11 @@ export default function ArticlesPageClient({
             </div>
           )}
 
+          {/* Desktop, the articles page, right above the grid: the
+              filters in use and "Rensa filter" */}
+          {!seriesSlug && (
+            <ActiveFilters filters={activeFilters} onClear={clearAll} />
+          )}
           {/* The covers: six a row (view 1) or three (2, 3), 20px apart and
               20px in, as the shop's */}
           <ul

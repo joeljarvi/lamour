@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useIssues } from "@/lib/contexts/IssuesContext";
 import {
   bySeriesPart,
@@ -15,20 +15,38 @@ import { articleTitle } from "@/lib/articleTitle";
 import { useLanguageFilter } from "@/lib/languageFilter";
 import { useArticleSearch } from "@/lib/articleSearch";
 import { contributorsOf, useShopFilter } from "@/lib/shopFilter";
-import { FADED, FOLD, Heading, LINK } from "./ArticlesSubmenu";
+import { PDP_CLOSE } from "@/lib/pdpEvents";
+import {
+  FADED,
+  FOLD,
+  Heading,
+  LINK,
+  NavSubmenuSlot,
+  PLAIN,
+} from "./ArticlesSubmenu";
 
 // The desktop nav's submenu, below the current page's link: on the home
 // page all the issues, on the articles page the series, the categories and
 // all the articles; each list collapsible ("+" / "−"). One column of the
-// grids below wide (their first column is left free for it). Not a scroll
+// grids below wide (their first column is left free for it); in the
+// mobile menu larger (text-4). Indented 20px under its link (its lists
+// another 20px each). Not a scroll
 // container itself: its long lists are (SCROLL_LIST)
+// A scroll container's top and bottom edges: the background fading to
+// transparent (the dark menu's on mobile, the page's on desktop), staying put (sticky) while its
+// contents scroll under them; clicks pass through. Both over the rows
+// (no space of their own): 8px at the top, 16px at the bottom
+export const EDGE_FADE =
+  "before:sticky before:top-0 before:z-10 before:block before:-mb-2 before:h-2 before:shrink-0 before:pointer-events-none before:bg-linear-to-b before:from-foreground lg:before:from-background before:to-transparent after:sticky after:bottom-0 after:z-10 after:block after:-mt-4 after:h-4 after:shrink-0 after:pointer-events-none after:bg-linear-to-t after:from-foreground lg:after:from-background after:to-transparent";
+
 // A long list (the names, the issues, the articles…): a scroll container
-// on desktop, at most 240px (10 rows) tall, 8px below it; the submenu and
+// (desktop and the mobile menu), at most 240px tall, its edges fading, 8px below it
+// (mb: outside the scrolling, inside the fold); the submenu and
 // "Filter" around it grow with it
-const SCROLL_LIST = "pb-2 lg:max-h-60 lg:overflow-y-auto scrollbar-none";
+const SCROLL_LIST = `mb-2 lg:bg-background max-h-60 overflow-y-auto scrollbar-none ${EDGE_FADE}`;
 
 const WRAP =
-  "flex flex-col mb-2 pl-5 w-full lg:w-[calc((100vw-200px)/4)] whitespace-normal font-baskervilleNeoText text-1 normal-case tracking-normal";
+  "flex flex-col mb-2 pl-5 lg:bg-background w-full lg:w-[calc((100vw-200px)/4)] whitespace-normal font-baskervilleNeoText text-4 lg:text-1 normal-case tracking-normal";
 
 function Fold({
   open,
@@ -37,8 +55,9 @@ function Fold({
 }: {
   open: boolean;
   children: React.ReactNode;
-  // Extra classes for its list (no gap: each row 24px tall); 8px below it
-  // (pb: inside the fold, so it folds away too) unless set
+  // Extra classes for its list (no gap between rows: each 24px tall);
+  // 8px below it (padding: inside the fold, so it folds away too) unless
+  // set
   gap?: string;
 }) {
   return (
@@ -52,45 +71,103 @@ function Fold({
   );
 }
 
-// A heading with its list, closed to begin with (unless defaultOpen)
+// The lists right inside an accordion section ("Filter"): which one is
+// open (by its label; one at a time). null: not in one
+const Accordion = createContext<{
+  open: string | null;
+  setOpen: (label: string | null) => void;
+} | null>(null);
+
+// A heading with its list, closed to begin with (unless defaultOpen).
+// Right inside an accordion: open only while it's the one open there.
+// `accordion`: the lists right inside it open one at a time
+// Closes the issue page open over the grid (IssuePage listens)
+const closePdp = () => window.dispatchEvent(new Event(PDP_CLOSE));
+
 function Section({
   label,
   href,
   children,
   defaultOpen = false,
   gap,
+  accordion = false,
+  reveal,
+  onHeading,
 }: {
   label: string;
   href?: string;
   children: React.ReactNode;
   defaultOpen?: boolean;
   gap?: string;
+  accordion?: boolean;
+  // Opened whenever this changes to something (e.g. the page's path, on
+  // the page it leads to): the menu opening level by level as you go
+  // deeper
+  reveal?: string | false;
+  // Called on a click of its heading in place of opening/closing it
+  // (given that, to do as well, and whether it's open)
+  onHeading?: (toggle: () => void, open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const group = useContext(Accordion);
+  const [ownOpen, setOwnOpen] = useState(defaultOpen);
+  const open = group ? group.open === label : ownOpen;
+  useEffect(() => {
+    if (!reveal) return;
+    // After the page has changed on purpose (opening the path to it)
+    if (group) group.setOpen(label);
+    else setOwnOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reveal]);
+  const toggle = () =>
+    group ? group.setOpen(open ? null : label) : setOwnOpen((o) => !o);
+  // Its own lists' open one (when an accordion)
+  const [openChild, setOpenChild] = useState<string | null>(null);
   return (
     <div>
       <Heading
         label={label}
         href={href}
         open={open}
-        onToggle={() => setOpen((o) => !o)}
+        onToggle={onHeading ? () => onHeading(toggle, open) : toggle}
       />
-      <Fold open={open} gap={gap}>
-        {children}
-      </Fold>
+      {/* Lists deeper down are on their own again (null), unless this is
+          an accordion */}
+      <Accordion.Provider
+        value={accordion ? { open: openChild, setOpen: setOpenChild } : null}
+      >
+        <Fold open={open} gap={gap}>
+          {children}
+        </Fold>
+      </Accordion.Provider>
     </div>
   );
 }
 
-function ArticleLink({ article }: { article: Article }) {
+// An article in a list: its title, to it; faded, unless it's the page
+// we're on (italic). There, with `slot`: the article's own menu below it
+// (its keys, footnotes, colophon: ArticlesMenu, from the page, renders
+// into the slot), the deepest level
+function ArticleLink({
+  article,
+  here = false,
+  slot = false,
+}: {
+  article: Article;
+  here?: boolean;
+  slot?: boolean;
+}) {
   return (
     <li>
       <Link
         href={`/articles/${article.slug.current}`}
-        className={`${LINK} ${FADED}`}
+        aria-current={here ? "page" : undefined}
+        className={`${LINK} ${here ? "" : FADED}`}
       >
         {articleTitle(article.title)}
       </Link>
+      {here && slot && (
+        <NavSubmenuSlot className="pl-5 w-full whitespace-normal" />
+      )}
     </li>
   );
 }
@@ -140,7 +217,11 @@ export function LanguageSettings() {
             {l === locale ? (
               <span aria-current="true">{l}</span>
             ) : (
-              <Link href={pathname} locale={l} className={`${LINK} ${FADED}`}>
+              <Link
+                href={pathname}
+                locale={l}
+                className={`${FADED} transition-opacity`}
+              >
                 {l}
               </Link>
             )}
@@ -180,7 +261,7 @@ function SearchButton({
       type="button"
       onClick={onToggle}
       aria-expanded={open}
-      className={`${className} cursor-pointer text-left hover:italic ${open ? "italic" : ""}`}
+      className={`${className} cursor-pointer text-left ${PLAIN} ${open ? "italic" : ""}`}
     >
       {t("search")}
     </button>
@@ -190,7 +271,21 @@ function SearchButton({
 export function ShopSubmenu() {
   const t = useTranslations("Nav");
   const { matches } = useLanguageFilter();
-  const issues = useIssues().filter((i) => matches(i.language));
+  // An issue's page (deeper in): its path opens on arriving (Filter →
+  // Alla nummer, the issue italic); filtering or searching from there goes
+  // back to the shop
+  const pathname = usePathname();
+  const router = useRouter();
+  const issueSlug = pathname.match(/^\/shop\/([^/]+)/)?.[1];
+  const revealIf = (on: boolean) => (on ? pathname : false);
+  const toShop = () => {
+    if (pathname !== "/") router.push("/");
+  };
+  // Those in the site's language (unless all are), and always the one
+  // we're on
+  const issues = useIssues().filter(
+    (i) => matches(i.language) || i.slug.current === issueSlug,
+  );
   const sorted = [...issues].sort((a, b) => b.issueNumber - a.issueNumber);
   const tf = useTranslations("Filter");
   const { searchOpen, setSearchOpen, chosen, toggleContributor } =
@@ -201,12 +296,60 @@ export function ShopSubmenu() {
   );
   return (
     <div className={WRAP}>
-      {/* Filter: Medverkande (each name narrowing the grid to their
-          issues, several at once; chosen ones italic, the rest faded),
-          Alla nummer and "Sök" */}
-      <Section label={tf("filterButton")} defaultOpen gap="pb-5">
+      {/* Filter: Alla nummer, Medverkande (each name narrowing the grid
+          to their issues, several at once; chosen ones italic, the rest
+          faded) and "Sök" */}
+      <Section
+        label={tf("filterButton")}
+        defaultOpen
+        accordion
+        gap="pb-2"
+        reveal={revealIf(issueSlug != null)}
+      >
+        {/* Alla nummer, newest first, each to its page */}
         <li>
-          <Section label={tf("contributors")} gap={SCROLL_LIST}>
+          <Section
+            label={t("allIssues")}
+            gap={SCROLL_LIST}
+            reveal={revealIf(issueSlug != null)}
+            // On an issue's page: back to the grid (the page closes; the
+            // list stays open)
+            onHeading={
+              issueSlug != null
+                ? closePdp
+                : undefined
+            }
+          >
+            {sorted.map((issue) => {
+              const here = issue.slug.current === issueSlug;
+              return (
+                <li key={issue._id}>
+                  <Link
+                    href={`/shop/${issue.slug.current}`}
+                    aria-current={here ? "page" : undefined}
+                    className={`${LINK} ${here ? "" : FADED}`}
+                  >
+                    {issueNumberLabel(issue)} {issueTitle(issue.title)}
+                  </Link>
+                </li>
+              );
+            })}
+          </Section>
+        </li>
+        <li>
+          <Section
+            label={tf("contributors")}
+            gap={SCROLL_LIST}
+            // On an issue's page: back to the grid, the names opened
+            onHeading={
+              issueSlug != null
+                ? (toggle, open) => {
+                    closePdp();
+                    if (!open) toggle();
+                  }
+                : undefined
+            }
+          >
             {contributors.map((name) => {
               const on = chosen.includes(name);
               return (
@@ -214,8 +357,11 @@ export function ShopSubmenu() {
                   <button
                     type="button"
                     aria-pressed={on}
-                    onClick={() => toggleContributor(name)}
-                    className={`cursor-pointer text-left hover:italic ${on ? "italic" : FADED}`}
+                    onClick={() => {
+                      toggleContributor(name);
+                      toShop();
+                    }}
+                    className={`cursor-pointer text-left transition-[margin,opacity] hover:ml-2 ${on ? "italic" : FADED}`}
                   >
                     {name}
                   </button>
@@ -224,26 +370,17 @@ export function ShopSubmenu() {
             })}
           </Section>
         </li>
-        {/* Alla nummer, newest first, each to its page */}
-        <li>
-          <Section label={t("allIssues")} gap={SCROLL_LIST}>
-            {sorted.map((issue) => (
-              <li key={issue._id}>
-                <Link
-                  href={`/shop/${issue.slug.current}`}
-                  className={`${LINK} ${FADED}`}
-                >
-                  {issueNumberLabel(issue)} {issueTitle(issue.title)}
-                </Link>
-              </li>
-            ))}
-          </Section>
-        </li>
         {/* "Sök", last */}
         <li>
           <SearchButton
             open={searchOpen}
-            onToggle={() => setSearchOpen(!searchOpen)}
+            onToggle={() => {
+              // On an issue's page: to the shop, its search open
+              if (pathname !== "/") {
+                setSearchOpen(true);
+                toShop();
+              } else setSearchOpen(!searchOpen);
+            }}
           />
         </li>
       </Section>
@@ -257,9 +394,48 @@ export function ArticlesNavSubmenu() {
   const t = useTranslations("Nav");
   const tf = useTranslations("Filter");
   const { matches } = useLanguageFilter();
-  const { open: searchOpen, setOpen: setSearchOpen } = useArticleSearch();
+  const {
+    open: searchOpen,
+    setOpen: setSearchOpen,
+    filters,
+    setFilters,
+  } = useArticleSearch();
+  // Filtering the grid by an author (again: not): on the articles page
+  // (deeper in: taken there)
+  const toggleAuthor = (name: string) => {
+    setFilters((f) => ({
+      ...f,
+      author: f.author === name ? undefined : name,
+    }));
+    if (pathname !== "/articles") router.push("/articles");
+  };
   const { articles: all, series } = useArticles();
-  const articles = all.filter((a) => matches(a.language));
+  // The page we're on, deeper in: a series, or an article (in a series, a
+  // category, or neither: then in "Artiklar (A–Ö)"); its path in the menu
+  // opens on arriving (reveal: the path)
+  const pathname = usePathname();
+  const router = useRouter();
+  const seriesSlug = pathname.match(/^\/articles\/series\/([^/]+)/)?.[1];
+  const articleSlug = seriesSlug
+    ? undefined
+    : pathname.match(/^\/articles\/([^/]+)/)?.[1];
+  const current = articleSlug
+    ? all.find((a) => a.slug.current === articleSlug)
+    : undefined;
+  const currentSeries = seriesSlug ?? current?.series?.slug.current;
+  const home: string | null = currentSeries
+    ? "series"
+    : current
+      ? CATEGORIES.some((c) => c === current.category)
+        ? current.category!
+        : "az"
+      : null;
+  const revealIf = (on: boolean) => (on ? pathname : false);
+  // Shown: those in the site's language (unless all are), and always the
+  // one we're on
+  const articles = all.filter(
+    (a) => matches(a.language) || a.slug.current === articleSlug,
+  );
   // The authors of the articles shown, once each, A–Ö
   const authors = [
     ...new Map(
@@ -278,13 +454,21 @@ export function ArticlesNavSubmenu() {
       <Section
         label={tf("filterButton")}
         defaultOpen
-        // 20px below its list (pb: inside the fold, so it folds away too)
-        gap="pb-5"
+        // Serier, Intervju, Dikt…: one open at a time
+        accordion
+        gap="pb-2"
+        reveal={revealIf(home !== null)}
       >
         {/* Serier: each series, its parts under its own "+" */}
         {series.length > 0 && (
           <li>
-            <Section label={t("series")} gap={SCROLL_LIST}>
+            <Section
+              label={t("series")}
+              // Holding the page we're on: not a scroll box (its levels
+              // open in full)
+              gap={home === "series" ? undefined : SCROLL_LIST}
+              reveal={revealIf(home === "series")}
+            >
               {series.map((s) => {
                 const parts = articles
                   .filter((a) => a.series?.slug.current === s.slug.current)
@@ -295,9 +479,20 @@ export function ArticlesNavSubmenu() {
                     <Section
                       label={articleTitle(s.title)}
                       href={`/articles/series/${s.slug.current}`}
+                      reveal={revealIf(s.slug.current === currentSeries)}
+                      // On its page: its parts a scroll box (an article's
+                      // page: in full, its own menu below the article)
+                      gap={
+                        s.slug.current === seriesSlug ? SCROLL_LIST : undefined
+                      }
                     >
                       {parts.map((a) => (
-                        <ArticleLink key={a.slug.current} article={a} />
+                        <ArticleLink
+                          key={a.slug.current}
+                          article={a}
+                          here={a.slug.current === articleSlug}
+                          slot
+                        />
                       ))}
                     </Section>
                   </li>
@@ -314,38 +509,60 @@ export function ArticlesNavSubmenu() {
             <li key={category}>
               <Section
                 label={tf("categoryName", { category })}
-                gap={SCROLL_LIST}
+                gap={home === category ? undefined : SCROLL_LIST}
+                reveal={revealIf(home === category)}
               >
                 {list.map((a) => (
-                  <ArticleLink key={a.slug.current} article={a} />
+                  <ArticleLink
+                    key={a.slug.current}
+                    article={a}
+                    here={a.slug.current === articleSlug}
+                    slot={home === category}
+                  />
                 ))}
               </Section>
             </li>
           );
         })}
-        {/* Författare, A–Ö: each to their page */}
+        {/* Författare, A–Ö: each filtering the grid by them */}
         <li>
           <Section label={tf("authors")} gap={SCROLL_LIST}>
-            {authors.map((author) => (
-              <li key={author.slug.current}>
-                <Link
-                  href={`/authors/${author.slug.current}`}
-                  className={`${LINK} ${FADED}`}
-                >
-                  {author.name}
-                </Link>
-              </li>
-            ))}
+            {authors.map((author) => {
+              // Filtering the grid by them (several: no, one at a time);
+              // the chosen one italic, the rest faded
+              const on = filters.author === author.name;
+              return (
+                <li key={author.slug.current}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggleAuthor(author.name)}
+                    className={`cursor-pointer text-left transition-[margin,opacity] hover:ml-2 ${on ? "italic" : FADED}`}
+                  >
+                    {author.name}
+                  </button>
+                </li>
+              );
+            })}
           </Section>
         </li>
         {/* Artiklar (A–Ö) (not the series' parts) */}
         <li>
-          <Section label={t("articlesAz")} gap={SCROLL_LIST}>
+          <Section
+            label={t("articlesAz")}
+            gap={home === "az" ? undefined : SCROLL_LIST}
+            reveal={revealIf(home === "az")}
+          >
             {articles
               .filter((a) => !a.series)
               .sort(az)
               .map((a) => (
-                <ArticleLink key={a.slug.current} article={a} />
+                <ArticleLink
+                  key={a.slug.current}
+                  article={a}
+                  here={a.slug.current === articleSlug}
+                  slot={home === "az"}
+                />
               ))}
           </Section>
         </li>
@@ -353,7 +570,13 @@ export function ArticlesNavSubmenu() {
         <li>
           <SearchButton
             open={searchOpen}
-            onToggle={() => setSearchOpen(!searchOpen)}
+            onToggle={() => {
+              // Deeper in: to the articles page, its search open
+              if (pathname !== "/articles") {
+                setSearchOpen(true);
+                router.push("/articles");
+              } else setSearchOpen(!searchOpen);
+            }}
           />
         </li>
       </Section>

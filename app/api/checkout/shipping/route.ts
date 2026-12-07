@@ -153,6 +153,8 @@ export async function POST(request: NextRequest) {
                 (pickupAddress ? `: ${pickupAddress}` : "")
               ).slice(0, 100),
               fixed_amount: { amount: 0, currency: "sek" },
+              // Read by the webhook: the order is picked up, not posted
+              metadata: { pickup: "true" },
             },
           },
         ]

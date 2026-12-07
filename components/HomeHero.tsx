@@ -57,7 +57,7 @@ export default function HomeHero({
                   .getElementById(jump.target)
                   ?.scrollIntoView({ behavior: "smooth", block: "start" })
               }
-              className="pointer-events-auto relative col-start-2 w-[110px] cursor-pointer text-left font-baskervilleNeoText text-1 underline-offset-4 hover:underline lg:col-start-3 after:absolute after:left-full after:ml-2 after:content-['☟'] after:font-baskervilleNeoDisplay after:text-[1.45em] after:leading-none"
+              className="pointer-events-auto relative col-start-2 w-[110px] cursor-pointer text-left font-baskervilleNeoText text-1 underline-offset-4 hover:underline lg:col-start-3 after:absolute after:left-full after:ml-2 after:content-['☟'] after:font-baskervilleNeoDisplay after:text-[1em] after:leading-none"
             >
               {jump.label}
             </button>
