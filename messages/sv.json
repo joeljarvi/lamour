@@ -1,7 +1,8 @@
 {
   "Nav": {
     "submenuSettings": "Inställningar",
-    "articlesAz": "Artiklar (A–Ö)",
+    "articlesAz": "Alla artiklar (A–Ö)",
+    "categoryPlural": "{category, select, interview {Intervjuer} poem {Dikter} other {Artiklar}}",
     "newIssue": "Nytt nr",
     "soundOn": "Ljud på",
     "soundOff": "Ljud av",

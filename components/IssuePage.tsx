@@ -240,7 +240,7 @@ export default function IssuePage({
                 and the cover in cols 7–9 down both rows
                 and the cover in cols 5–8 down both rows. Stacked on
                 mobile */}
-            <div className="relative pt-15 lg:pt-40 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5  px-5 lg:px-10 pb-40 lg:pb-10 font-baskervilleNeoText text-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-10 lg:h-dvh lg:items-start">
+            <div className="relative pt-15 lg:pt-40 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5  px-5 lg:px-10 pb-40 lg:pb-10 font-baskervilleNeoText text-2 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-10 lg:h-dvh lg:items-start">
               {/* The number, title and price, and the information below
                   them: on mobile each in its own place (contents); on
                   desktop together in cols 9–12, down both rows, at the
@@ -249,7 +249,7 @@ export default function IssuePage({
               <div className="contents lg:col-start-9 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:flex lg:flex-col lg:gap-10 lg:justify-end lg:items-end lg:text-right lg:self-stretch lg:min-h-0">
                 {/* The number and title side by side, 8px apart, the price 8px
                   below: below the cover on mobile; desktop: cols 9–12, row 1 */}
-                <div className="order-2 col-start-1 col-span-4 flex flex-col gap-2 lg:w-full lg:items-start lg:text-left lg:order-none lg:col-start-9 lg:col-span-4 lg:row-start-1">
+                <div className="order-2 col-start-1 col-span-4 flex flex-col gap-2 [font-variant-caps:all-small-caps] lg:w-full lg:items-start lg:text-left lg:order-none lg:col-start-9 lg:col-span-4 lg:row-start-1">
                   <div className="flex items-baseline gap-x-2">
                     <p>{issueNumberLabel(issue)}</p>
                     <h1>{issueTitle(issue.title)}</h1>
@@ -284,7 +284,7 @@ export default function IssuePage({
                     data-scrolled={infoScrolled || undefined}
                     className="flex w-full flex-col items-start gap-6 lg:items-end lg:min-h-0 lg:shrink lg:overflow-y-auto scrollbar-none before:hidden lg:before:block before:sticky before:top-0 before:z-10 before:w-full before:h-6 before:-mb-2 before:opacity-0 before:transition-opacity data-[scrolled]:before:opacity-100 before:shrink-0 before:pointer-events-none before:bg-linear-to-b before:from-background before:to-transparent after:hidden lg:after:block after:sticky after:bottom-0 after:z-10 after:w-full after:h-6 after:-mt-12 after:shrink-0 after:pointer-events-none after:bg-linear-to-t after:from-background after:to-transparent">
                     {issue.description && (
-                      <div className="text-1 font-baskervilleNeoText flex flex-col [&_p]:hyphens-auto [&_p]:text-1">
+                      <div className="text-2 font-baskervilleNeoText flex flex-col [&_p]:hyphens-auto [&_p]:text-2">
                         <SanityPortableText value={issue.description} />
                       </div>
                     )}
@@ -403,14 +403,14 @@ export default function IssuePage({
                     as its text (desktop); along the screen's bottom
                     (mobile) */}
                   {/* Desktop: "Fortsätt handla" (closes the page, back to
-                    the shop) to its left, as wide as its text; "Lägg i
-                    korg" the rest of the column's width */}
-                  <div className="contents lg:flex lg:w-full lg:gap-2">
+                    the shop) above "Lägg i korg", 8px apart, both the
+                    column's full width */}
+                  <div className="contents lg:flex lg:flex-col lg:w-full lg:gap-2">
                     <Button
                       variant="default"
                       size="pill"
                       onClick={onClose}
-                      className="hidden h-10 border border-primary text-primary lg:inline-flex lg:px-5"
+                      className="hidden h-10 border border-primary text-primary lg:inline-flex lg:w-full lg:px-5"
                     >
                       {tCart("continueShopping")}
                     </Button>
@@ -419,7 +419,7 @@ export default function IssuePage({
                       size="pill"
                       disabled={soldOut}
                       onClick={handleAddToCart}
-                      className="fixed bottom-3 inset-x-3 z-10 h-10 w-auto bg-primary text-secondary lg:static lg:w-auto lg:flex-1 lg:px-5"
+                      className="fixed bottom-3 inset-x-3 z-10 h-10 w-auto bg-primary text-secondary lg:static lg:w-full lg:px-5"
                     >
                       {soldOut ? t("soldOut") : t("addToCart")}
                     </Button>

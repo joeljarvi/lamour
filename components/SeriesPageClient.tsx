@@ -43,11 +43,12 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
         // as tall as that
         className="lg:flex lg:flex-col"
         gridClassName="lg:flex-1 lg:gap-x-10! lg:grid-rows-[auto_1fr]! lg:pt-40!"
-        belowImageAt="lg:col-start-5 lg:col-span-4 lg:row-start-2 lg:self-start lg:text-left"
+        belowImageAt="lg:col-start-5 lg:col-span-6 lg:row-start-2 lg:self-start lg:text-left"
         belowImage={
-          <div className="flex flex-col gap-10">
-            <p>{current.title}</p>
-            {text && <p className="hyphens-auto">{text}</p>}
+          <div className="flex flex-col gap-5 lg:gap-10">
+            {/* text-1 on mobile, the title and its text, 20px apart */}
+            <p className="text-1 lg:text-6">{current.title}</p>
+            {text && <p className="hyphens-auto text-1 lg:text-4">{text}</p>}
           </div>
         }
         // Bottom left (cols 1–4, at the bottom of the cover's rows): its
@@ -67,10 +68,10 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
                 {/* Desktop: the title and its about text, 40px apart (on
                     mobile they're under the cover) */}
                 <div className="hidden lg:flex flex-col gap-10">
-                  <p>{current.title}</p>
+                  <p className="lg:text-6">{current.title}</p>
                   {text && <p className="hyphens-auto">{text}</p>}
                 </div>
-                <ul className="flex flex-col list-none">
+                <ul className="flex flex-col list-none text-1">
                   {inSeries.map((a) => (
                     <li key={a._id}>
                       <Link
@@ -83,7 +84,7 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
                   ))}
                 </ul>
               </div>
-              <div className="flex flex-wrap items-baseline gap-x-5">
+              <div className="flex flex-wrap items-baseline gap-x-5 text-1">
                 <span>{t("partsCount", { count: inSeries.length })}</span>
                 <Link
                   href={`/articles/${inSeries[0].slug.current}`}

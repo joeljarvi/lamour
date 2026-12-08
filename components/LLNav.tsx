@@ -155,6 +155,8 @@ function RevealWords({ on, text }: { on: boolean; text: string }) {
 // The desktop bar's buttons: text-1, normal case, no padding or fixed height
 const NAV_BTN =
   "h-auto lg:h-auto flex items-baseline px-0 font-baskervilleNeoText text-1 normal-case tracking-normal whitespace-nowrap";
+// The desktop menu's page links (and their submenus): text-2
+const NAV_LINK = NAV_BTN.replace("text-1", "text-2");
 
 const PAGES = [
   { key: "shop", href: "/" },
@@ -287,7 +289,8 @@ function NavLinks({
                   <span>{label}</span>
                 )}
               </Button>
-              {/* The hand, where the link's own would be (110px + 8px in):
+              {/* The hand, where the link's own would be (110px + 8px in),
+                the links' size (text-2) and line, so level with the text:
                 a click folds the submenu away (or back). Hidden while
                 another page's link is hovered (its hand shows there) */}
               {hand && (
@@ -296,7 +299,7 @@ function NavLinks({
                   onClick={onHand}
                   aria-expanded={handOpen}
                   aria-label={label}
-                  className="absolute top-0 left-[118px] flex h-6 cursor-pointer items-center font-baskervilleNeoDisplay text-[1em] leading-none transition-opacity group-has-[>li>a:not([aria-current=page]):hover]/nav:opacity-0"
+                  className="absolute top-0 left-[118px] flex cursor-pointer items-baseline font-baskervilleNeoDisplay text-2 transition-opacity group-has-[>li>a:not([aria-current=page]):hover]/nav:opacity-0"
                 >
                   <span aria-hidden>☜</span>
                 </button>
@@ -611,6 +614,8 @@ export default function LLNav() {
   }, [menuClosed]);
 
   const { totalItems, drawerOpen, setDrawerOpen } = useCart();
+  // An issue's page (the pdp) open: no "Drunk" toggle there
+  const onPdp = pathname.startsWith("/shop/");
   const t = useTranslations("Nav");
 
   const [scrolled, setScrolled] = useState(false);
@@ -714,7 +719,7 @@ export default function LLNav() {
     <div className="flex flex-col items-start">
       <LanguageSettings />
       {/* "Villkor": no page yet (shown as text until there is one) */}
-      <span className="font-baskervilleNeoText text-1 leading-6 normal-case tracking-normal">
+      <span className="font-baskervilleNeoText text-1 leading-6 lg:leading-normal normal-case tracking-normal">
         {t("terms")}
       </span>
     </div>
@@ -768,7 +773,7 @@ export default function LLNav() {
                   data-reveal-part="mark"
                   variant="Link"
                   size="xs"
-                  className={`${NAV_BTN} justify-center`}
+                  className={`${NAV_LINK} justify-center`}
                   asChild
                 >
                   <Link href="/" aria-label="L´Amour — La Mort">
@@ -788,7 +793,7 @@ export default function LLNav() {
                 data-reveal-part="nav"
                 // Every button and link in it one 24px line tall (a wrapping
                 // title: 24px a line)
-                className="col-start-1 col-span-2 row-start-1 lg:fixed lg:top-10 lg:left-10 lg:pointer-events-auto [&_a]:leading-6 [&_button]:leading-6 [&_label]:leading-6"
+                className="col-start-1 col-span-2 row-start-1 lg:fixed lg:top-10 lg:left-10 lg:pointer-events-auto"
               >
                 <NavLinks
                   key="desktop-links"
@@ -799,7 +804,7 @@ export default function LLNav() {
                   // same place on every link, whatever its text's length.
                   // Hovering another link moves the hand there (the current
                   // page's hides while another is hovered)
-                  linkClassName={`${NAV_BTN} h-6 lg:h-6 relative w-[110px] justify-start after:absolute after:left-full after:ml-2 hover:after:ml-2 focus-visible:after:ml-2 aria-[current=page]:after:ml-2 group-has-[a:hover]/nav:not-hover:aria-[current=page]:after:opacity-0`}
+                  linkClassName={`${NAV_LINK} h-auto lg:h-auto relative w-[110px] justify-start after:absolute after:left-full after:ml-2 hover:after:ml-2 focus-visible:after:ml-2 aria-[current=page]:after:ml-2 group-has-[a:hover]/nav:not-hover:aria-[current=page]:after:opacity-0`}
                   exclude={PAGES_ONLY}
                   listClassName="group/nav flex flex-col gap-0 items-start list-none"
                   submenu={submenu}
@@ -817,7 +822,7 @@ export default function LLNav() {
                 <nav
                   ref={bottomNavRef}
                   aria-label={t("menu")}
-                  className="hidden lg:block fixed bottom-10 left-10 pointer-events-auto text-neutral-400 [&_a]:text-neutral-400 [&_button]:text-neutral-400 [&_a]:leading-6 [&_button]:leading-6 [&_label]:leading-6"
+                  className="hidden lg:block fixed bottom-10 left-10 pointer-events-auto text-neutral-400 [&_a]:text-neutral-400 [&_button]:text-neutral-400"
                 >
                   <NavLinks
                     key="desktop-rest"
@@ -828,7 +833,7 @@ export default function LLNav() {
                     // same place on every link, whatever its text's length.
                     // Hovering another link moves the hand there (the current
                     // page's hides while another is hovered)
-                    linkClassName={`${NAV_BTN} h-6 lg:h-6 relative w-[110px] justify-start after:absolute after:left-full after:ml-2 hover:after:ml-2 focus-visible:after:ml-2 aria-[current=page]:after:ml-2 group-has-[a:hover]/nav:not-hover:aria-[current=page]:after:opacity-0`}
+                    linkClassName={`${NAV_BTN} h-auto lg:h-auto relative w-[110px] justify-start after:absolute after:left-full after:ml-2 hover:after:ml-2 focus-visible:after:ml-2 aria-[current=page]:after:ml-2 group-has-[a:hover]/nav:not-hover:aria-[current=page]:after:opacity-0`}
                     exclude={REST_ONLY}
                     listClassName="group/nav flex flex-col gap-0 items-start list-none"
                     footer={settings}
@@ -838,7 +843,7 @@ export default function LLNav() {
 
               {/* "Drunk" (the drunk filter), a checkbox: fixed bottom right,
                   40px in */}
-              <div className="hidden lg:block fixed bottom-10 right-10 pointer-events-auto [&_label]:leading-6">
+              <div className={`hidden ${onPdp ? "" : "lg:block"} fixed bottom-10 right-10 pointer-events-auto [&_label]:leading-6`}>
                 <DrunkToggle />
               </div>
 
@@ -847,7 +852,7 @@ export default function LLNav() {
                 <Button
                   variant="Link"
                   size="xs"
-                  className={`${NAV_BTN} gap-0`}
+                  className={`${NAV_LINK} gap-0`}
                   // Opens the cart; while it's open (on top of it), closes it
                   onClick={() => setDrawerOpen(!drawerOpen)}
                   aria-expanded={drawerOpen}
@@ -883,8 +888,8 @@ export default function LLNav() {
               data-reveal-part="mark"
               variant="link"
               size="xs"
-              // text-4 while the menu is open (as its top part's links)
-              className={`flex items-center justify-start px-0 border-none h-auto font-baskervilleNeoText ${navOpen ? "text-4" : "text-1"} normal-case tracking-normal w-auto after:content-none`}
+              // text-2 (as the menu's links)
+              className={`flex items-center justify-start px-0 border-none h-auto font-baskervilleNeoText text-2 normal-case tracking-normal w-auto after:content-none`}
               asChild
             >
               <Link href="/" aria-label="L´Amour — La Mort">
@@ -908,7 +913,7 @@ export default function LLNav() {
               <Button
                 variant="link"
                 size="xs"
-                className="w-auto h-[21px] px-3 font-baskervilleNeoText text-1 normal-case tracking-normal after:content-none"
+                className="w-auto h-auto px-3 font-baskervilleNeoText text-2 normal-case tracking-normal after:content-none"
                 onClick={() => setDrawerOpen(true)}
                 aria-label={t("openCart")}
               >
@@ -956,7 +961,7 @@ export default function LLNav() {
             the links in a column below "Meny", like the desktop menu ── */}
         <div
           // Below the header (which sits 24px down: top-6)
-          className={`flex flex-col flex-1 min-h-0 mt-40  px-5 overflow-y-auto overscroll-contain lg:hidden [&_a]:leading-6 [&_button]:leading-6 [&_label]:leading-6 ${navOpen ? "" : "hidden"}`}
+          className={`flex flex-col flex-1 min-h-0 mt-40  px-5 overflow-y-auto overscroll-contain lg:hidden ${navOpen ? "" : "hidden"}`}
         >
           <AnimatePresence>
             {navOpen && (
@@ -964,13 +969,13 @@ export default function LLNav() {
                 key="mobile-links"
                 pathname={pathname}
                 close={() => setNavOpen(false)}
-                // A column, larger than the desktop menu's (text-4), 32px
-                // rows; its submenu too
-                listClassName="flex flex-col items-stretch list-none gap-y-0 w-full text-4 [&_a]:leading-8! [&_button]:leading-8! [&_label]:leading-8!"
+                // A column, text-2, its links 32px rows (its submenus as tall
+                // as their text)
+                listClassName="flex flex-col items-stretch list-none gap-y-0 w-full text-2"
                 // Full width, the current page's pointing hand (☜) at its
                 // right end; light, on the dark menu
                 linkVariant="LLButtonLeft"
-                linkClassName="h-8 w-full justify-between text-4 normal-case tracking-normal text-white"
+                linkClassName="h-8 w-full justify-between text-2 normal-case tracking-normal text-white"
                 // As the desktop menu: the pages, the current page's
                 // submenu below its link
                 exclude={PAGES_ONLY}
@@ -994,7 +999,7 @@ export default function LLNav() {
         </div>
         {/* Mobile, while the menu is open: "Drunk" (the drunk filter),
             bottom right (40px up, 20px in) */}
-        {navOpen && (
+        {navOpen && !onPdp && (
           <div className="lg:hidden absolute bottom-10 right-5 pointer-events-auto">
             <DrunkToggle />
           </div>

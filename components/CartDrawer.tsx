@@ -44,7 +44,7 @@ export default function CartDrawer() {
     return () => window.removeEventListener("keydown", onKey);
   }, [drawerOpen, setDrawerOpen]);
 
-  // Small capitals, text-2: the items' and the footer's text
+  // Small capitals, text-2: all its text
   const SC = "text-2 tracking-normal [font-variant-caps:all-small-caps]";
   // A text button (no fill): "−", "+", "Ta bort", "Stäng"
   const TEXT_BTN =
@@ -71,7 +71,7 @@ export default function CartDrawer() {
           <motion.div
             role="dialog"
             aria-label={t("closeLabel")}
-            className="fixed top-0 right-0 bottom-0 z-100 w-[calc(100vw-2rem)] lg:w-1/4 bg-background flex flex-col shadow-md font-baskervilleNeoText text-1"
+            className={`fixed top-0 right-0 bottom-0 z-100 w-[calc(100vw-2rem)] lg:w-1/4 bg-background flex flex-col shadow-md font-baskervilleNeoText ${SC}`}
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}

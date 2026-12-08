@@ -37,7 +37,7 @@ export default function GridHero({
   // Stacked: above the title (an article's series or category); otherwise
   // cols 10–11, row 1
   tag?: React.ReactNode;
-  // The author, in text-4. Stacked: under the title; otherwise cols
+  // The author (an article's: text-2, desktop text-4). Stacked: under the title; otherwise cols
   // 3–5, row 2
   byline?: React.ReactNode;
   // Under the title, 20px down (the home hero's text)
@@ -57,10 +57,11 @@ export default function GridHero({
   belowImageAt?: string;
   // Leave out the title's own cell (when `belowImage` has the title)
   hideTitleCell?: boolean;
-  // Where the title's cell sits on desktop (default cols 1–4, row 1; 4
-  // columns wide, as on mobile)
+  // Where the title's cell sits on desktop (default cols 1–6, row 1; 6
+  // columns wide)
   titleCellAt?: string;
-  // Below the rest (a series' articles on mobile), placed by `rowThreeAt`
+  // Below the rest (a series' articles on mobile), the full width on
+  // mobile; placed by `rowThreeAt` on desktop
   rowThree?: React.ReactNode;
   rowThreeAt?: string;
   // Added to the hero's outer box
@@ -79,28 +80,32 @@ export default function GridHero({
       <div
         // The drunk filter moves its text too (DrunkFilter)
         data-drunk-display
-        className={`${stacked ? "" : "h-auto"} pt-5 [&_*]:[font-feature-settings:normal] grid content-start lg:content-normal grid-cols-4 gap-x-3 gap-y-10 px-5 lg:px-10 lg:py-10 pb-10 font-baskervilleNeoText text-6 text-foreground lg:grid-cols-12 lg:grid-rows-[minmax(--spacing(20),auto)_minmax(--spacing(20),auto)_auto_auto] lg:gap-y-10 ${gridClassName ?? ""}`}
+        className={`${stacked ? "" : "h-auto"} pt-5 [&_*]:[font-feature-settings:normal] grid content-start lg:content-normal grid-cols-4 gap-x-3 gap-y-10 px-5 lg:px-10 lg:py-10 pb-10 font-baskervilleNeoText text-4 text-foreground lg:grid-cols-12 lg:grid-rows-[minmax(--spacing(20),auto)_minmax(--spacing(20),auto)_auto_auto] lg:gap-y-10 ${gridClassName ?? ""}`}
       >
         {/* The title, `note` under it; stacked: `tag` above it
-            and `byline` under it. 4 columns wide */}
+            and `byline` under it. Mobile: 4 columns wide; desktop: 6 */}
         {!hideTitleCell && (
           <div
-            className={`col-start-1 col-span-4 flex flex-col gap-5 ${titleCellAt ?? "lg:col-start-1 lg:col-span-4 lg:row-start-1"}`}
+            className={`col-start-1 col-span-4 flex flex-col gap-5 ${titleCellAt ?? "lg:col-start-1 lg:col-span-6 lg:row-start-1"}`}
           >
-            <div className="flex flex-col">
-              {stacked && tag && <p>{tag}</p>}
-              <p>{title}</p>
+            {/* Stacked: the series above the title, 8px */}
+            <div className="flex flex-col gap-2">
+              {stacked && tag && <p className="text-2 lg:text-6">{tag}</p>}
+              {/* text-6 on desktop (an article's, as its series: text-2 on
+                  mobile) */}
+              <p className={stacked ? "text-2 lg:text-6" : "lg:text-6"}>{title}</p>
             </div>
             {note}
-            {stacked && byline && <div className="text-4">{byline}</div>}
+            {stacked && byline && <div className="text-2 lg:text-4">{byline}</div>}
           </div>
         )}
 
         {/* The image: first on mobile (cols 1–3; an article's cols 1–2,
-            with a border) */}
+            with a border, 20px above the series; a series', 20px above its
+            title (`belowImageAt`): the grid's 40px gap less 20px) */}
         {!!image?.asset && (
           <div
-            className={`-order-1 col-start-1 ${stacked ? "col-span-2 mb-5" : "col-span-3 mb-10"} lg:mb-0 lg:order-none ${imageAt} self-start lg:row-start-2 lg:row-span-3 lg:col-span-1`}
+            className={`-order-1 col-start-1 ${stacked ? "col-span-2 -mb-5" : belowImageAt ? "col-span-3 -mb-5" : "col-span-3 mb-10"} lg:mb-0 lg:order-none ${imageAt} self-start lg:row-start-2 lg:row-span-3 lg:col-span-1`}
           >
             <Image
               src={urlFor(image).width(1200).url()}
@@ -118,10 +123,10 @@ export default function GridHero({
         )}
 
         {/* `belowImage` as its own item (mobile: right after the image,
-            the full width) */}
+            the full width; `rowThree` the grid's 40px below it) */}
         {belowImage && belowImageAt && (
           <div
-            className={`-order-1 col-start-1 col-span-4 mb-10 lg:mb-0 lg:order-none ${belowImageAt}`}
+            className={`-order-1 col-start-1 col-span-4 lg:order-none ${belowImageAt}`}
           >
             {belowImage}
           </div>
@@ -129,7 +134,7 @@ export default function GridHero({
 
         {!stacked && byline && (
           <div
-            className={`${CONTENT} text-4 lg:col-start-3 lg:col-span-3 lg:row-start-2`}
+            className={`${CONTENT} text-1 lg:col-start-3 lg:col-span-3 lg:row-start-2`}
           >
             {byline}
           </div>
@@ -144,7 +149,7 @@ export default function GridHero({
         )}
 
         {rowThree && (
-          <div className={`${CONTENT} mt-20 ${rowThreeAt}`}>{rowThree}</div>
+          <div className={`col-start-1 col-span-4 ${rowThreeAt}`}>{rowThree}</div>
         )}
 
         {/* The title again, large (desktop text-9), in row 4; an article's

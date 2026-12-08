@@ -11,7 +11,7 @@ import SanityPortableText, {
   TEXT_COLUMNS,
 } from "@/components/SanityPortableText";
 import { Link } from "@/i18n/navigation";
-import { ArticlesMenu } from "@/components/ArticlesSubmenu";
+import { ArticlesMenu, ColophonText } from "@/components/ArticlesSubmenu";
 import { collectFootnotes } from "@/lib/footnotes";
 
 // The body text's colours while focus is on (ArticleNavbar's toggle:
@@ -229,6 +229,8 @@ export default function ArticleReader({
   ].filter((c) => c.body?.length);
   const shownColophon =
     colophons.find((c) => c.language === locale) ?? colophons[0];
+  // A poem ("Dikt"): its colophon after the text, not in the menu
+  const isPoem = category === "poem";
   const withVersions = versions.some((v) => v.body?.length);
   const tFilter = useTranslations("Filter");
   // Its place in its series, oldest first ("Del 1/3"): none outside one
@@ -304,7 +306,8 @@ export default function ArticleReader({
               under "Artiklar" */}
           <ArticlesMenu
             pathname={`/articles/${slug}`}
-            colophon={shownColophon?.body}
+            // A poem's colophon: at the end of the page instead
+            colophon={isPoem ? undefined : shownColophon?.body}
             colophonLang={langAttr(shownColophon?.language)}
             footnotes={collectFootnotes(body)}
             // An interview or a poem: its title, subtitle and author, and
@@ -331,15 +334,19 @@ export default function ArticleReader({
               className="lg:flex lg:flex-col lg:h-auto! lg:overflow-visible!"
               gridClassName="lg:flex-1 lg:gap-x-10! lg:grid-rows-[auto_1fr]! lg:pt-40!"
               imageAt="lg:col-[5/span_2]! lg:row-start-1! lg:row-span-1!"
-              titleCellAt="lg:col-start-5 lg:col-span-4 lg:row-start-2 lg:self-start lg:text-left"
+              titleCellAt="lg:col-start-5 lg:col-span-6 lg:row-start-2 lg:self-start lg:text-left"
               tag={
                 series ? (
-                  <Link
-                    href={`/articles/series/${series.slug.current}`}
-                    className="underline-offset-4 hover:underline"
-                  >
-                    {series.title}
-                  </Link>
+                  // The series, then ":" (not part of the link)
+                  <>
+                    <Link
+                      href={`/articles/series/${series.slug.current}`}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {series.title}
+                    </Link>
+                    :
+                  </>
                 ) : undefined
               }
               title={
@@ -419,6 +426,17 @@ export default function ArticleReader({
                     />
                   </section>
                 ))}
+              {/* A poem: "Kolofon" and its colophon, after the text, in
+                  the text's column, 80px down */}
+              {isPoem && shownColophon?.body?.length ? (
+                <section
+                  lang={langAttr(shownColophon.language)}
+                  className={`${TEXT_COLUMNS} pt-20 flex flex-col gap-y-3 font-baskervilleNeoText text-1`}
+                >
+                  <h2>{t("colophonTitle")}</h2>
+                  <ColophonText value={shownColophon.body} />
+                </section>
+              ) : null}
             </div>
           </article>
           {/* Mobile, after the text: its series (in the hero on desktop),

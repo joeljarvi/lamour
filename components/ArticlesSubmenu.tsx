@@ -252,14 +252,10 @@ export default function ArticlesSubmenu({
 
   return (
     <motion.div {...FOLD} className="overflow-hidden">
-      <div className="flex flex-col font-baskervilleNeoText text-1">
-        {current && parts.length > 0 ? (
-          // A series' part: its number ("2 /14") (its parts are listed in
-          // the nav above it)
-          <div className="flex flex-wrap items-baseline gap-x-5">
-            <PartLine parts={parts} articleSlug={articleSlug} />
-          </div>
-        ) : interview ? (
+      <div className="flex flex-col font-baskervilleNeoText text-1 [font-feature-settings:normal] [&_*]:[font-feature-settings:normal]">
+        {/* A series' part: nothing here (its parts are listed in the nav
+            above it) */}
+        {current && parts.length > 0 ? null : interview ? (
           // An interview: its title, its keys (I, II…, each to its place
           // in the text; "+" / "−" and folding away on scroll, as a
           // series' parts), then "Föregående" and "Nästa" (the keys before
@@ -369,6 +365,10 @@ function FootnoteList({ footnotes }: { footnotes: Footnote[] }) {
 
 // The colophon's text: plain paragraphs (empty ones left out), links
 // underlined (opening in a new tab, except e-mail addresses)
+export function ColophonText({ value }: { value: PortableTextBlock[] }) {
+  return <PortableText value={value} components={COLOPHON_COMPONENTS} />;
+}
+
 const COLOPHON_COMPONENTS: PortableTextComponents = {
   block: {
     normal: ({ children, value }) =>
@@ -394,31 +394,6 @@ const COLOPHON_COMPONENTS: PortableTextComponents = {
     },
   },
 };
-
-// On a series' part: its part ("2  /14", 8px apart, the total light grey),
-// "Föregående" and "Nästa" (each only when there is one)
-function PartLine({
-  parts,
-  articleSlug,
-}: {
-  parts: { slug: { current: string } }[];
-  articleSlug?: string;
-}) {
-  const t = useTranslations("Article");
-  const i = parts.findIndex((a) => a.slug.current === articleSlug);
-  if (i < 0) return null;
-  return (
-    <div className="flex items-baseline gap-x-5">
-      <span
-        aria-label={t("part", { n: i + 1, total: parts.length })}
-        className="inline-flex items-baseline gap-x-2"
-      >
-        <span>{i + 1}</span>
-        <span className="text-neutral-300">/{parts.length}</span>
-      </span>
-    </div>
-  );
-}
 
 // The menu as a column on an article's or a series' page (desktop): on
 // the left (cols 1–3, 40px in, 20px padding), 40px under the navbar's three
@@ -502,7 +477,7 @@ function Fold({
     <AnimatePresence initial={false}>
       {open && (
         <motion.div key="fold" {...FOLD} className="overflow-hidden">
-          <div className="flex flex-col pb-2 pl-5">{children}</div>
+          <div className="flex flex-col py-2.5 pl-5">{children}</div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -517,6 +492,7 @@ export function Heading({
   open,
   onToggle,
   faded = false,
+  className = "",
 }: {
   label: string;
   href?: string;
@@ -524,10 +500,12 @@ export function Heading({
   onToggle: () => void;
   // The label faded (full strength on hover), e.g. a series not current
   faded?: boolean;
+  // Added to its row (e.g. its size)
+  className?: string;
 }) {
   return (
     // "Serier+": the "+" right after the label
-    <div className="flex items-baseline">
+    <div className={`flex items-baseline ${className}`}>
       {href ? (
         <Link
           href={href}

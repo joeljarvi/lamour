@@ -23,19 +23,17 @@
    and a line height to go with it (are.na's for steps 1, 4 and 6; the
    rest in between, tighter as the type grows). A line height set after it
    (leading-…) still wins.
-     text-1  0.78125rem  12.5px
-     text-2  0.9rem      14.4px
-     text-3  1rem        16px
-     text-4  1.2rem      19.2px  (are.na's body text)
-     text-5  1.5rem      24px
-     text-6  1.75rem     28px
-     text-7  2rem        32px
-     text-8  2.5rem      40px
-     text-9  3rem        48px */
+     text-1  0.75 12px
+
+     text-4  1.25rem      20px  
+
+     text-6  2.25rem     36px
+   */
 @theme {
   --text-1: 0.75rem;
-  --text-1--line-height: 1.35;
-
+  --text-1--line-height: 1.25rem; /* 20px */
+  --text-2: 0.875rem;
+  --text-2--line-height: 1.43;
   --text-4: 1.25rem;
   --text-4--line-height: 1.45;
 

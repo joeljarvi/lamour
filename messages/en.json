@@ -1,7 +1,8 @@
 {
   "Nav": {
     "submenuSettings": "Settings",
-    "articlesAz": "Articles (A–Z)",
+    "articlesAz": "All articles (A–Z)",
+    "categoryPlural": "{category, select, interview {Interviews} poem {Poems} other {Articles}}",
     "newIssue": "New issue",
     "soundOn": "Sound on",
     "soundOff": "Sound off",
