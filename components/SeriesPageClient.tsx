@@ -46,7 +46,7 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
         belowImageAt="lg:col-start-5 lg:col-span-4 lg:row-start-2 lg:self-start lg:text-left"
         belowImage={
           <div className="flex flex-col gap-10">
-            <p className="italic lg:text-[20px]">{current.title}</p>
+            <p>{current.title}</p>
             {text && <p className="hyphens-auto">{text}</p>}
           </div>
         }
@@ -67,7 +67,7 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
                 {/* Desktop: the title and its about text, 40px apart (on
                     mobile they're under the cover) */}
                 <div className="hidden lg:flex flex-col gap-10">
-                  <p className="italic">{current.title}</p>
+                  <p>{current.title}</p>
                   {text && <p className="hyphens-auto">{text}</p>}
                 </div>
                 <ul className="flex flex-col list-none">

@@ -15,7 +15,6 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import DrunkToggle from "./DrunkToggle";
-import { PDP_CLOSE } from "@/lib/pdpEvents";
 import { useShopFilter } from "@/lib/shopFilter";
 import { useArticleSearch } from "@/lib/articleSearch";
 import {
@@ -613,7 +612,6 @@ export default function LLNav() {
 
   const { totalItems, drawerOpen, setDrawerOpen } = useCart();
   const t = useTranslations("Nav");
-  const tIssue = useTranslations("Issue");
 
   const [scrolled, setScrolled] = useState(false);
   // The page's scroll (motion's useScroll): whether scrolled at all
@@ -805,20 +803,6 @@ export default function LLNav() {
                   exclude={PAGES_ONLY}
                   listClassName="group/nav flex flex-col gap-0 items-start list-none"
                   submenu={submenu}
-                  // An issue's page: "Tillbaka" below the links (closes it)
-                  footer={
-                    pathname.startsWith("/shop/") ? (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          window.dispatchEvent(new Event(PDP_CLOSE))
-                        }
-                        className="mt-6 cursor-pointer font-baskervilleNeoText text-1 normal-case tracking-normal transition-opacity hover:opacity-50"
-                      >
-                        {tIssue("back")}
-                      </button>
-                    ) : undefined
-                  }
                   handOpen={!submenuShut}
                   onHand={() => setSubmenuShut((v) => !v)}
                 />

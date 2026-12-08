@@ -241,16 +241,6 @@ export default function IssuePage({
                 and the cover in cols 5–8 down both rows. Stacked on
                 mobile */}
             <div className="relative pt-15 lg:pt-40 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5  px-5 lg:px-10 pb-40 lg:pb-10 font-baskervilleNeoText text-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-10 lg:h-dvh lg:items-start">
-              {/* "Tillbaka": closes the page. Desktop: in the nav, below
-                  its links (PDP_CLOSE); mobile: top right, level with the
-                  cover (below the navbar's Korg) */}
-              <button
-                type="button"
-                onClick={onClose}
-                className="absolute top-15 right-5 z-10 cursor-pointer underline-offset-4 hover:underline lg:hidden"
-              >
-                {t("back")}
-              </button>
               {/* The number, title and price, and the information below
                   them: on mobile each in its own place (contents); on
                   desktop together in cols 9–12, down both rows, at the
@@ -413,8 +403,9 @@ export default function IssuePage({
                     as its text (desktop); along the screen's bottom
                     (mobile) */}
                   {/* Desktop: "Fortsätt handla" (closes the page, back to
-                    the shop) beside it, to its left */}
-                  <div className="contents lg:flex lg:self-end lg:gap-2">
+                    the shop) to its left, as wide as its text; "Lägg i
+                    korg" the rest of the column's width */}
+                  <div className="contents lg:flex lg:w-full lg:gap-2">
                     <Button
                       variant="default"
                       size="pill"
@@ -428,7 +419,7 @@ export default function IssuePage({
                       size="pill"
                       disabled={soldOut}
                       onClick={handleAddToCart}
-                      className="fixed bottom-3 inset-x-3 z-10 h-10 w-auto bg-primary text-secondary lg:static lg:w-auto lg:px-5"
+                      className="fixed bottom-3 inset-x-3 z-10 h-10 w-auto bg-primary text-secondary lg:static lg:w-auto lg:flex-1 lg:px-5"
                     >
                       {soldOut ? t("soldOut") : t("addToCart")}
                     </Button>

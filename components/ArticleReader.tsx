@@ -331,7 +331,7 @@ export default function ArticleReader({
               className="lg:flex lg:flex-col lg:h-auto! lg:overflow-visible!"
               gridClassName="lg:flex-1 lg:gap-x-10! lg:grid-rows-[auto_1fr]! lg:pt-40!"
               imageAt="lg:col-[5/span_2]! lg:row-start-1! lg:row-span-1!"
-              titleCellAt="lg:col-start-5 lg:col-span-4 lg:row-start-2 lg:self-start lg:text-[20px] lg:text-left"
+              titleCellAt="lg:col-start-5 lg:col-span-4 lg:row-start-2 lg:self-start lg:text-left"
               tag={
                 series ? (
                   <Link
@@ -340,9 +340,7 @@ export default function ArticleReader({
                   >
                     {series.title}
                   </Link>
-                ) : (
-                  tFilter("categoryName", { category: category ?? "article" })
-                )
+                ) : undefined
               }
               title={
                 <>

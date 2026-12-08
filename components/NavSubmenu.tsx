@@ -13,7 +13,6 @@ import {
 import { issueNumberLabel, issueTitle } from "@/lib/issueTitle";
 import { articleTitle } from "@/lib/articleTitle";
 import { useLanguageFilter } from "@/lib/languageFilter";
-import { useArticleSearch } from "@/lib/articleSearch";
 import { contributorsOf, useShopFilter } from "@/lib/shopFilter";
 import { PDP_CLOSE } from "@/lib/pdpEvents";
 import {
@@ -314,11 +313,7 @@ export function ShopSubmenu() {
             reveal={revealIf(issueSlug != null)}
             // On an issue's page: back to the grid (the page closes; the
             // list stays open)
-            onHeading={
-              issueSlug != null
-                ? closePdp
-                : undefined
-            }
+            onHeading={issueSlug != null ? closePdp : undefined}
           >
             {sorted.map((issue) => {
               const here = issue.slug.current === issueSlug;
@@ -394,27 +389,11 @@ export function ArticlesNavSubmenu() {
   const t = useTranslations("Nav");
   const tf = useTranslations("Filter");
   const { matches } = useLanguageFilter();
-  const {
-    open: searchOpen,
-    setOpen: setSearchOpen,
-    filters,
-    setFilters,
-  } = useArticleSearch();
-  // Filtering the grid by an author (again: not): on the articles page
-  // (deeper in: taken there)
-  const toggleAuthor = (name: string) => {
-    setFilters((f) => ({
-      ...f,
-      author: f.author === name ? undefined : name,
-    }));
-    if (pathname !== "/articles") router.push("/articles");
-  };
   const { articles: all, series } = useArticles();
   // The page we're on, deeper in: a series, or an article (in a series, a
   // category, or neither: then in "Artiklar (A–Ö)"); its path in the menu
   // opens on arriving (reveal: the path)
   const pathname = usePathname();
-  const router = useRouter();
   const seriesSlug = pathname.match(/^\/articles\/series\/([^/]+)/)?.[1];
   const articleSlug = seriesSlug
     ? undefined
@@ -431,155 +410,112 @@ export function ArticlesNavSubmenu() {
         : "az"
       : null;
   const revealIf = (on: boolean) => (on ? pathname : false);
+  // Serier, Intervju, Dikt, Artiklar: one open at a time
+  const [openList, setOpenList] = useState<string | null>(null);
   // Shown: those in the site's language (unless all are), and always the
   // one we're on
   const articles = all.filter(
     (a) => matches(a.language) || a.slug.current === articleSlug,
   );
-  // The authors of the articles shown, once each, A–Ö
-  const authors = [
-    ...new Map(
-      articles.flatMap((a) =>
-        a.author?.slug?.current ? [[a.author.slug.current, a.author]] : [],
-      ),
-    ).values(),
-  ].sort((a, b) => a.name.localeCompare(b.name, "sv"));
   const az = (a: Article, b: Article) =>
     articleTitle(a.title).localeCompare(articleTitle(b.title), "sv");
   return (
     <div className={WRAP}>
-      {/* Filter: the series, the categories (Intervju, Dikt), the
-          authors, all the articles A–Ö and "Sök", under it, 20px in; open
-          to begin with, "−" closing it */}
-      <Section
-        label={tf("filterButton")}
-        defaultOpen
-        // Serier, Intervju, Dikt…: one open at a time
-        accordion
-        gap="pb-2"
-        reveal={revealIf(home !== null)}
-      >
-        {/* Serier: each series, its parts under its own "+" */}
-        {series.length > 0 && (
+      {/* The series, the categories (Intervju, Dikt) and all the articles
+          A–Ö, each under its own "+", one open at a time */}
+      <Accordion.Provider value={{ open: openList, setOpen: setOpenList }}>
+        <ul className="flex flex-col pb-2 list-none">
+          {/* Serier: each series, its parts under its own "+" */}
+          {series.length > 0 && (
+            <li>
+              <Section
+                label={t("series")}
+                // Holding the page we're on: not a scroll box (its levels
+                // open in full)
+                gap={home === "series" ? undefined : SCROLL_LIST}
+                reveal={revealIf(home === "series")}
+              >
+                {series.map((s) => {
+                  const parts = articles
+                    .filter((a) => a.series?.slug.current === s.slug.current)
+                    .sort(bySeriesPart);
+                  if (!parts.length) return null;
+                  return (
+                    <li key={s._id}>
+                      <Section
+                        label={articleTitle(s.title)}
+                        href={`/articles/series/${s.slug.current}`}
+                        reveal={revealIf(s.slug.current === currentSeries)}
+                        // On its page: its parts a scroll box (an article's
+                        // page: in full, its own menu below the article)
+                        gap={
+                          s.slug.current === seriesSlug
+                            ? SCROLL_LIST
+                            : undefined
+                        }
+                      >
+                        {parts.map((a) => (
+                          <ArticleLink
+                            key={a.slug.current}
+                            article={a}
+                            here={a.slug.current === articleSlug}
+                            slot
+                          />
+                        ))}
+                      </Section>
+                    </li>
+                  );
+                })}
+              </Section>
+            </li>
+          )}
+          {/* The categories: Intervju, Dikt */}
+          {CATEGORIES.map((category) => {
+            const list = articles
+              .filter((a) => a.category === category)
+              .sort(az);
+            if (!list.length) return null;
+            return (
+              <li key={category}>
+                <Section
+                  label={tf("categoryName", { category })}
+                  gap={home === category ? undefined : SCROLL_LIST}
+                  reveal={revealIf(home === category)}
+                >
+                  {list.map((a) => (
+                    <ArticleLink
+                      key={a.slug.current}
+                      article={a}
+                      here={a.slug.current === articleSlug}
+                      slot={home === category}
+                    />
+                  ))}
+                </Section>
+              </li>
+            );
+          })}
+          {/* Artiklar (A–Ö) (not the series' parts) */}
           <li>
             <Section
-              label={t("series")}
-              // Holding the page we're on: not a scroll box (its levels
-              // open in full)
-              gap={home === "series" ? undefined : SCROLL_LIST}
-              reveal={revealIf(home === "series")}
+              label={t("articlesAz")}
+              gap={home === "az" ? undefined : SCROLL_LIST}
+              reveal={revealIf(home === "az")}
             >
-              {series.map((s) => {
-                const parts = articles
-                  .filter((a) => a.series?.slug.current === s.slug.current)
-                  .sort(bySeriesPart);
-                if (!parts.length) return null;
-                return (
-                  <li key={s._id}>
-                    <Section
-                      label={articleTitle(s.title)}
-                      href={`/articles/series/${s.slug.current}`}
-                      reveal={revealIf(s.slug.current === currentSeries)}
-                      // On its page: its parts a scroll box (an article's
-                      // page: in full, its own menu below the article)
-                      gap={
-                        s.slug.current === seriesSlug ? SCROLL_LIST : undefined
-                      }
-                    >
-                      {parts.map((a) => (
-                        <ArticleLink
-                          key={a.slug.current}
-                          article={a}
-                          here={a.slug.current === articleSlug}
-                          slot
-                        />
-                      ))}
-                    </Section>
-                  </li>
-                );
-              })}
-            </Section>
-          </li>
-        )}
-        {/* The categories: Intervju, Dikt */}
-        {CATEGORIES.map((category) => {
-          const list = articles.filter((a) => a.category === category).sort(az);
-          if (!list.length) return null;
-          return (
-            <li key={category}>
-              <Section
-                label={tf("categoryName", { category })}
-                gap={home === category ? undefined : SCROLL_LIST}
-                reveal={revealIf(home === category)}
-              >
-                {list.map((a) => (
+              {articles
+                .filter((a) => !a.series)
+                .sort(az)
+                .map((a) => (
                   <ArticleLink
                     key={a.slug.current}
                     article={a}
                     here={a.slug.current === articleSlug}
-                    slot={home === category}
+                    slot={home === "az"}
                   />
                 ))}
-              </Section>
-            </li>
-          );
-        })}
-        {/* Författare, A–Ö: each filtering the grid by them */}
-        <li>
-          <Section label={tf("authors")} gap={SCROLL_LIST}>
-            {authors.map((author) => {
-              // Filtering the grid by them (several: no, one at a time);
-              // the chosen one italic, the rest faded
-              const on = filters.author === author.name;
-              return (
-                <li key={author.slug.current}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => toggleAuthor(author.name)}
-                    className={`cursor-pointer text-left transition-[margin,opacity] hover:ml-2 ${on ? "italic" : FADED}`}
-                  >
-                    {author.name}
-                  </button>
-                </li>
-              );
-            })}
-          </Section>
-        </li>
-        {/* Artiklar (A–Ö) (not the series' parts) */}
-        <li>
-          <Section
-            label={t("articlesAz")}
-            gap={home === "az" ? undefined : SCROLL_LIST}
-            reveal={revealIf(home === "az")}
-          >
-            {articles
-              .filter((a) => !a.series)
-              .sort(az)
-              .map((a) => (
-                <ArticleLink
-                  key={a.slug.current}
-                  article={a}
-                  here={a.slug.current === articleSlug}
-                  slot={home === "az"}
-                />
-              ))}
-          </Section>
-        </li>
-        {/* "Sök", last */}
-        <li>
-          <SearchButton
-            open={searchOpen}
-            onToggle={() => {
-              // Deeper in: to the articles page, its search open
-              if (pathname !== "/articles") {
-                setSearchOpen(true);
-                router.push("/articles");
-              } else setSearchOpen(!searchOpen);
-            }}
-          />
-        </li>
-      </Section>
+            </Section>
+          </li>
+        </ul>
+      </Accordion.Provider>
     </div>
   );
 }

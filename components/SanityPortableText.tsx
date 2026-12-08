@@ -50,7 +50,7 @@ function BodyImage({
       />
       {value.alt && (
         <figcaption
-          className={`w-full pt-3 font-baskervilleNeoText text-xs lg:text-sm flex justify-between gap-6 ${wide ? "" : "text-left"}`}
+          className={`w-full pt-3 font-baskervilleNeoText text-1 flex justify-between gap-6 ${wide ? "" : "text-left"}`}
         >
           {/* The image's number in the body: fig 1., fig 2.… */}
           {value._fig != null && (
@@ -90,7 +90,7 @@ function buildComponents(
         const initial = (value as any)._initial ? "initial" : "";
         return (
           <p
-            className={`pStyle text-neutral-800 ${normalAlign} ${indent} ${dropcap} ${initial}  mx-auto `}
+            className={`text-4 font-baskervilleNeoText text-justify text-neutral-800 ${normalAlign} ${indent} ${dropcap} ${initial}  mx-auto `}
           >
             {children}
           </p>
@@ -109,7 +109,7 @@ function buildComponents(
         </blockquote>
       ),
       preamble: ({ children }) => (
-        <p className="font-baskervilleNeoText italic text- text-left mb-6">
+        <p className="font-baskervilleNeoText italic text- text-left mb-6 text-4">
           {children}
         </p>
       ),
@@ -118,7 +118,7 @@ function buildComponents(
         <p
           id={`section-${value._key}`}
           data-section="key"
-          className=" scroll-mt-10"
+          className="font-baskervilleNeoText  text-4  text-left scroll-mt-10"
         >
           {children}
         </p>
@@ -130,7 +130,7 @@ function buildComponents(
         <p
           id={`section-${value._key}`}
           data-section="name"
-          className="   font-baskervilleNeoText   w-full text-left scroll-mt-10"
+          className="   font-baskervilleNeoText  text-4  w-full text-left scroll-mt-10"
         >
           {children}
         </p>
@@ -177,7 +177,7 @@ function buildComponents(
           id={`section-${value?._key}`}
           data-section="key"
           data-key-name={value?.name ?? ""}
-          className="scroll-mt-10"
+          className="scroll-mt-10 font-baskervilleNeoText text-4 small-caps "
         >
           {children}
         </span>
