@@ -6,17 +6,16 @@ import type { Series } from "@/lib/contexts/ArticlesContext";
 import { cn } from "@/lib/utils";
 import { tileColor } from "./ArticleTile";
 import { CoverCaption, CoverImage } from "./ArticleCover";
-import { BOX_LOOK, COVER_BOX, type CoverView } from "./ShopCover";
+import { BOX_LOOK, COVER_BOX } from "./ShopCover";
 
 // A series in the articles grid, looking like an article's cover
-// (ArticleCover): its cover image in the view's box (a colour when it has
+// (ArticleCover): its cover image in a grey square (a colour when it has
 // none), then its title and "Serie · 3 artiklar". The cover links to the
 // series' page (/articles/series/[slug])
 export default function SeriesCover({
   series,
   count,
   index,
-  view = 1,
   className,
 }: {
   series: Series;
@@ -24,7 +23,6 @@ export default function SeriesCover({
   count: number;
   // Picks the colour when it has no cover image
   index: number;
-  view?: CoverView;
   className?: string;
 }) {
   const t = useTranslations("Article");
@@ -36,17 +34,16 @@ export default function SeriesCover({
         className={cn(
           COVER_BOX,
           "w-full cursor-pointer overflow-visible hover:opacity-90",
-          BOX_LOOK[view],
+          BOX_LOOK,
         )}
       >
         <CoverImage
           image={series.coverImage}
           alt={series.coverImage?.alt ?? series.title}
           color={tileColor(index)}
-          view={view}
         />
       </Link>
-      <CoverCaption view={view} title={series.title}>
+      <CoverCaption title={series.title}>
         {t("seriesCount", { count })}
       </CoverCaption>
     </div>

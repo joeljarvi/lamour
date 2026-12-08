@@ -12,7 +12,6 @@ import {
 } from "@/lib/contexts/ArticlesContext";
 import { articleTitle } from "@/lib/articleTitle";
 import ArticleCover from "./ArticleCover";
-import type { CoverView } from "./ShopCover";
 import SeriesCover from "./SeriesCover";
 import ActiveFilters from "@/components/ActiveFilters";
 import { Input, SEARCH_LOOK } from "./ui/input";
@@ -59,8 +58,8 @@ const itemKey = (
 // The articles page, laid out as the shop (ShopClient): one row on the
 // navbar's 12 columns, "Artiklar" with the count and the sort (cols 1–2),
 // the filters ("Författare", "Serier", "Kategorier", "Rensa filter", the
-// search) from col 3, "1 2 3" (how the covers show) in col 12; the open
-// list below; then the covers, six a row (view 1) or three (2, 3). A series
+// search) from col 3; the open list below; then the covers, three a row
+// (two on mobile). A series
 // is one cover; a click shows its articles instead
 // `seriesSlug`: on a series' page, only that series' articles (each its
 // own cover, no "Serier" filter)
@@ -90,8 +89,6 @@ export default function ArticlesPageClient({
   } = useArticleSearch();
   // The order: newest first (A–Ö not offered for now)
   const sort = "latest" as "latest" | "az";
-  // How the covers show, as the shop's
-  const gridView = 2 as CoverView;
   useEffect(() => {
     // ?category=interview (e.g. from an article's navigation): filtered
     // by it
@@ -206,27 +203,14 @@ export default function ArticlesPageClient({
       <ArticleCover
         article={item.article}
         index={allArticles.indexOf(item.article)}
-        view={gridView}
       />
     ) : (
       <SeriesCover
         series={item.series}
         count={item.articles.length}
         index={series.indexOf(item.series)}
-        view={gridView}
       />
     );
-
-  // The grid's columns: two on mobile; six (view 1) or four (2, 3)
-  const COLS = cn(
-    "grid-cols-2",
-    // View 1: items lined up at their tops
-    // Desktop: the first column left free (the nav's submenu is there),
-    // every row starting in the second
-    gridView === 1
-      ? "lg:grid-cols-7 items-start lg:[&>li:nth-child(6n+1)]:col-start-2"
-      : "lg:grid-cols-4 lg:[&>li:nth-child(3n+1)]:col-start-2",
-  );
 
   return (
     <div className="min-h-dvh px-3">
@@ -240,7 +224,7 @@ export default function ArticlesPageClient({
               nav's submenu ("Sök"), from the grid's second column; a
               cross on its right empties it */}
           {!seriesSlug && searchOpen && (
-            <div className="-mx-3 px-5 lg:px-10 lg:pl-[calc(40px+(100%-16px)/4)] pb-5">
+            <div className="-mx-3 px-5 lg:px-10 lg:pl-(--nav-room) pb-5">
               <div className="relative w-full lg:w-[calc((100%-80px)/3)]">
                 <Input
                   type="search"
@@ -270,14 +254,13 @@ export default function ArticlesPageClient({
           {!seriesSlug && (
             <ActiveFilters filters={activeFilters} onClear={clearAll} />
           )}
-          {/* The covers: six a row (view 1) or three (2, 3), 20px apart and
-              20px in, as the shop's */}
+          {/* The covers: two a row on mobile; on desktop three, starting
+              --nav-room to 160px from the right, as the shop's */}
           <ul
             id="archive"
             data-section="archive"
             className={cn(
-              "grid gap-x-5 gap-y-10 lg:gap-x-10 -mx-3 px-5 lg:px-10 list-none",
-              COLS,
+              "grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-3 lg:gap-x-10 -mx-3 px-5 lg:px-10 lg:pl-(--nav-room) lg:pr-40 list-none",
             )}
           >
             {items.map((item) => (

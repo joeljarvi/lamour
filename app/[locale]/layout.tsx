@@ -217,12 +217,9 @@ export function generateStaticParams() {
 
 export default async function RootLayout({
   children,
-  modal,
   params,
 }: Readonly<{
   children: React.ReactNode;
-  // @modal slot: the issue modal (intercepted /shop/[slug]), else nothing
-  modal: React.ReactNode;
   params: Promise<{ locale: string }>;
 }>) {
   const { locale } = await params;
@@ -268,7 +265,6 @@ export default async function RootLayout({
                     {children}
                     <Footer />
                   </div>
-                  {modal}
                 </QueueProvider>
               </ArticlesProvider>
               {/* Inside IssuesProvider: looks up each item's image and weight */}

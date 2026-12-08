@@ -45,15 +45,18 @@ const SCROLL_LIST = `my-2.5 lg:bg-background max-h-60 overflow-y-auto scrollbar-
 // The first submenu (under Tidskriften / Artiklar): 10px above and below
 // No swashes on its italics (the site's italics have them: globals.css)
 const WRAP =
-  "flex flex-col py-2.5 pl-5 lg:bg-background w-full lg:w-[calc((100vw-200px)/4)] whitespace-normal font-baskervilleNeoText text-2 normal-case tracking-normal [font-feature-settings:normal] [&_*]:[font-feature-settings:normal]";
+  "flex flex-col py-2.5 pl-5 lg:bg-background w-full lg:w-full whitespace-normal font-baskervilleNeoText text-2 normal-case tracking-normal [font-feature-settings:normal] [&_*]:[font-feature-settings:normal]";
 
 function Fold({
   open,
   children,
   gap = "py-2.5",
+  className = "",
 }: {
   open: boolean;
   children: React.ReactNode;
+  // Added to its list (e.g. a max width)
+  className?: string;
   // Extra classes for its list (no gap between rows); 10px above and
   // below it (padding: inside the fold, so it folds away too) unless set
   gap?: string;
@@ -62,7 +65,9 @@ function Fold({
     <AnimatePresence initial={false}>
       {open && (
         <motion.div key="fold" {...FOLD} className="overflow-hidden">
-          <ul className={`flex flex-col ${gap} pl-5 list-none`}>{children}</ul>
+          <ul className={`flex flex-col ${gap} pl-5 list-none ${className}`}>
+            {children}
+          </ul>
         </motion.div>
       )}
     </AnimatePresence>
@@ -75,6 +80,9 @@ const Accordion = createContext<{
   open: string | null;
   setOpen: (label: string | null) => void;
 } | null>(null);
+
+// How many Sections deep we are (0: none around)
+const Depth = createContext(0);
 
 // A heading with its list, closed to begin with (unless defaultOpen).
 // Right inside an accordion: open only while it's the one open there.
@@ -110,6 +118,7 @@ function Section({
   headingClassName?: string;
 }) {
   const group = useContext(Accordion);
+  const depth = useContext(Depth) + 1;
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = group ? group.open === label : ownOpen;
   useEffect(() => {
@@ -137,9 +146,14 @@ function Section({
       <Accordion.Provider
         value={accordion ? { open: openChild, setOpen: setOpenChild } : null}
       >
-        <Fold open={open} gap={gap}>
-          {children}
-        </Fold>
+        <Depth.Provider value={depth}>
+          {/* The third submenu down (a Section's list inside another's:
+              Alla nummer's, Medverkande's, Serier's…): at most 15rem
+              wide */}
+          <Fold open={open} gap={gap} className={depth >= 2 ? "max-w-60" : ""}>
+            {children}
+          </Fold>
+        </Depth.Provider>
       </Accordion.Provider>
     </div>
   );
@@ -210,7 +224,7 @@ export function LanguageSettings() {
   const pathname = usePathname();
   const { showAll, setShowAll } = useLanguageFilter();
   return (
-    <div className="flex flex-col w-full lg:w-[calc((100vw-200px)/4)] whitespace-normal font-baskervilleNeoText text-1 normal-case tracking-normal">
+    <div className="flex flex-col w-full lg:w-full whitespace-normal font-baskervilleNeoText text-1 normal-case tracking-normal">
       {/* "SV / EN" (capitals), above the settings */}
       <div className="flex items-baseline gap-x-1 uppercase">
         {(["sv", "en"] as const).map((l, i) => (

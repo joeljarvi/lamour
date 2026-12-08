@@ -6,7 +6,7 @@ import { useIssues, type Issue } from "@/lib/contexts/IssuesContext";
 import { useLanguageFilter } from "@/lib/languageFilter";
 import { contributorsOf, useShopFilter } from "@/lib/shopFilter";
 import { issueTitle } from "@/lib/issueTitle";
-import ShopCover, { type CoverView } from "./ShopCover";
+import ShopCover from "./ShopCover";
 import { Button } from "@/components/ui/button";
 import DrunkToggle from "@/components/DrunkToggle";
 import ActiveFilters from "@/components/ActiveFilters";
@@ -85,9 +85,6 @@ export default function ShopClient() {
   // "Alla nummer"'s own sort (its heading's last part; a click moves to
   // the next)
   const [allSort, setAllSort] = useState<ShopSort>("latest");
-  // How the issues are shown ("1 2 3" top right): 1 six a row, each cover
-  // its own height; 2 three a row in squares; 3 three a row in 3:4 boxes
-  const [gridView, setGridView] = useState<CoverView>(2);
   // The contributor list below the header, shown or not
   const [contributorsOpen, setContributorsOpen] = useState(false);
   // The sort list in the grid's first column (desktop), shown or not
@@ -242,7 +239,7 @@ export default function ShopClient() {
               filtered): the heading and the filter controls side by side
               above, the issues in all four columns below */}
           {/* id: the home hero's "Affär ☟" scrolls here */}
-          <section id="shop-grid" className="mt-48">
+          <section id="shop-grid" className="mt-30">
             {/* The line above the section, sticking right below the navbar
                 while the section is on screen (the heading 12px under it) */}
 
@@ -340,8 +337,6 @@ export default function ShopClient() {
                     </div>
                   </div>
                 </div>
-                {/* "1 2 3": how the issues are shown (column 12, on the
-                    right); the chosen one italic */}
                 {/* Col 7: the search (titles, contributors…), a cross
                     inside it on the right that empties it */}
                 {/* "Drunk" (the drunk filter): col 10 on desktop; on mobile in the
@@ -381,28 +376,10 @@ export default function ShopClient() {
                   </button>
                 </div>
                 {/* Cols 9–12, on the right: the sort (italic; a click moves
-                    to the next), 24px on "1 2 3" */}
+                    to the next) */}
                 {/* Hidden for now (desktop too) */}
                 <div className="hidden items-baseline justify-end gap-x-6 lg:col-start-9 lg:col-span-4">
                   {sortButton(allSort, setAllSort)}
-                  <div className="flex items-baseline gap-x-3">
-                    {([1, 2, 3] as const).map((view) => (
-                      <Button
-                        key={view}
-                        variant="Link"
-                        size="xs"
-                        aria-pressed={gridView === view}
-                        aria-label={`${tFilter("view")} ${view}`}
-                        onClick={() => setGridView(view)}
-                        className={cn(
-                          NAV_SIZE,
-                          "px-0 lg:px-0 normal-case lg:normal-case tracking-normal lg:tracking-normal not-italic hover:italic aria-pressed:italic",
-                        )}
-                      >
-                        {view}
-                      </Button>
-                    ))}
-                  </div>
                 </div>
               </div>
               {/* The open list (contributors or titles), below the filter
@@ -414,7 +391,7 @@ export default function ShopClient() {
                   ("Sök"), from the grid's second column; a cross on its
                   right empties it */}
               {searchOpen && (
-                <div className="-mx-3 px-5 lg:px-10 lg:pl-[calc(40px+(100%-16px)/4)] pb-5">
+                <div className="-mx-3 px-5 lg:px-10 lg:pl-(--nav-room) pb-5">
                   <div className="relative w-full lg:w-[calc((100%-80px)/3)]">
                     <Input
                       type="search"
@@ -514,22 +491,12 @@ export default function ShopClient() {
               {/* Desktop, right above the grid: the filters in use and
                   "Rensa filter" */}
               <ActiveFilters filters={activeFilters} onClear={clearAll} />
-              {/* Desktop: six issues a row (view 1) or three (views 2, 3);
-                  20px in, as the navbar */}
-              <ul
-                className={cn(
-                  "grid grid-cols-2 gap-x-5 gap-y-10 lg:gap-x-10 -mx-3 px-5 lg:px-10 mb-20 list-none",
-                  // View 1: items lined up at their tops
-                  // Desktop: the first column left free (the nav's submenu is there),
-                  // every row starting in the second
-                  gridView === 1
-                    ? "lg:grid-cols-7 items-start lg:[&>li:nth-child(6n+1)]:col-start-2"
-                    : "lg:grid-cols-4 lg:[&>li:nth-child(3n+1)]:col-start-2",
-                )}
-              >
+              {/* Two issues a row on mobile; on desktop three, from
+                  --nav-room to 160px from the right */}
+              <ul className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-3 lg:gap-x-10 -mx-3 px-5 lg:px-10 lg:pl-(--nav-room) lg:pr-40 mb-20 list-none">
                 {issuesAz.map((issue) => (
                   <li key={issue._id}>
-                    <ShopCover issue={issue} view={gridView} />
+                    <ShopCover issue={issue} />
                   </li>
                 ))}
               </ul>

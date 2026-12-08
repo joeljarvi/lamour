@@ -17,7 +17,7 @@ export default function ActiveFilters({
   const t = useTranslations("Filter");
   if (filters.length === 0) return null;
   return (
-    <div className="flex flex-wrap items-baseline gap-x-5 -mx-3 px-5 lg:px-10 lg:pl-[calc(40px+(100%-16px)/4)] pb-5 font-baskervilleNeoText text-1 leading-6">
+    <div className="flex flex-wrap items-baseline gap-x-5 -mx-3 px-5 lg:px-10 lg:pl-(--nav-room) pb-5 font-baskervilleNeoText text-1 leading-6">
       {filters.map((f) => (
         <button
           key={f.key}

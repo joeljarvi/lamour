@@ -28,9 +28,8 @@ const PULL_TO_CLOSE = 120;
 // The previews' places at the least (the empty ones grey squares)
 const PREVIEW_SLOTS = 4;
 
-// An issue as a full-screen page over the shop (opened as a modal from the
-// shop, or on its own at /shop/[slug]): on desktop a 12-column grid, the
-// number, title, cover and information side by side. Slides up from the
+// An issue as a full-screen page (/shop/[slug]): on desktop a 12-column
+// grid, the number, title, cover and information side by side. Slides up from the
 // bottom
 
 export default function IssuePage({
@@ -195,8 +194,6 @@ export default function IssuePage({
         <motion.aside
           key="issue-page"
           aria-label={issueTitle(issue.title)}
-          aria-modal="true"
-          role="dialog"
           // Below the navbar (z-90), which stays visible over it; the cart
           // (z-100) above both
           className="fixed inset-0 z-85 w-full bg-background flex flex-col"

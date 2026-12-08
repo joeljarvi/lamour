@@ -421,4 +421,7 @@ textarea,
 :root {
   --layout-ml: 20rem;
   --layout-mr: 20rem;
+  /* Desktop: where the shop's and the articles' grids start, 24rem in
+     from the page's left (as ml-sm) */
+  --nav-room: 24rem;
 }

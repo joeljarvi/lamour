@@ -23,8 +23,7 @@ export default async function SubscriptionPlans() {
     getTranslations("Checkout"),
   ]);
 
-  // The plans as the shop's covers in view 2 (four a row, a square box)
-  const view = 2;
+  // The plans as the shop's covers (a square box)
   const perPeriod = (plan: Plan) =>
     t(plan.interval === "month" ? "perMonth" : "perYear", {
       count: plan.intervalCount ?? 1,
@@ -53,7 +52,7 @@ export default async function SubscriptionPlans() {
               <li key={plan._id} className="flex flex-col">
                 {/* The box, as a shop cover's; a placeholder in the
                     image's place (3:4, as a cover) */}
-                <div className={cn(COVER_BOX, "w-full", BOX_LOOK[view])}>
+                <div className={cn(COVER_BOX, "w-full", BOX_LOOK)}>
                   <span
                     aria-hidden
                     className="block h-full aspect-3/4 bg-neutral-300 drop-shadow-[0_1px_3px_rgb(0_0_0/0.15)]"
@@ -66,7 +65,7 @@ export default async function SubscriptionPlans() {
                 <div
                   className={cn(
                     "flex flex-col items-start gap-0 text-foreground",
-                    CAPTION_LOOK(view),
+                    CAPTION_LOOK,
                   )}
                 >
                   <div className="flex w-full min-w-0 items-baseline gap-x-3">

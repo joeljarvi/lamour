@@ -10,8 +10,7 @@ import { urlFor } from "@/lib/sanity/image";
 import { issueNumberLabel, issueTitle } from "@/lib/issueTitle";
 import { useCart } from "@/lib/contexts/CartContext";
 
-// One issue in the shop: its cover (linking to the issue, which opens as a
-// modal), then its number + title, and below them the price with "Lägg i
+// One issue in the shop: its cover (linking to the issue's page), then its number + title, and below them the price with "Lägg i
 // korg" on the same baseline at the right (revealed on hover); sold out
 // issues say so instead
 
@@ -21,7 +20,6 @@ import {
   CAPTION_LOOK,
   COVER_BOX,
   IMAGE_LOOK,
-  type CoverView,
 } from "@/lib/coverStyles";
 export {
   BOX_LOOK,
@@ -29,16 +27,13 @@ export {
   COVER_BOX,
   COVER_IN_BOX,
   IMAGE_LOOK,
-  type CoverView,
 } from "@/lib/coverStyles";
 
 export default function ShopCover({
   issue,
-  view = 1,
   className,
 }: {
   issue: Issue;
-  view?: CoverView;
   className?: string;
 }) {
   const t = useTranslations("Issue");
@@ -58,10 +53,10 @@ export default function ShopCover({
         // The square box (COVER_BOX), the tile's full width
         className={cn(
           COVER_BOX,
-          // The tile's full width; its shape by the view (BOX_LOOK). Not
+          // The tile's full width, a grey square (BOX_LOOK). Not
           // clipped, so the covers' shadows show at the edges
           "w-full overflow-visible hover:opacity-90",
-          BOX_LOOK[view],
+          BOX_LOOK,
           // Sold out: a border in the theme's colour (the cover faded,
           // a cross over it, below)
           soldOut && "border border-primary bg-neutral-100",
@@ -74,12 +69,12 @@ export default function ShopCover({
             width={1200}
             height={1600}
             sizes="(min-width: 1024px) 25vw, 50vw"
-            // Sized by the view (IMAGE_LOOK), its proportions kept; a drop
+            // As large as fits (IMAGE_LOOK), its proportions kept; a drop
             // shadow (following the cover itself, not the room a contained
             // image leaves around it)
             className={cn(
               "block drop-shadow-[0_1px_3px_rgb(0_0_0/0.15)]",
-              IMAGE_LOOK[view],
+              IMAGE_LOOK,
               // Sold out: faded and a little blurred
               soldOut && "opacity-30 blur-[2px]",
             )}
@@ -110,7 +105,7 @@ export default function ShopCover({
       <div
         className={cn(
           "flex flex-col justify-start items-start gap-0 text-foreground",
-          CAPTION_LOOK(view),
+          CAPTION_LOOK,
         )}
       >
         {/* One row: the number; the title (one line, scrolling as a
@@ -120,9 +115,7 @@ export default function ShopCover({
             {issueNumberLabel(issue)}
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
-            {/* View 1: the number only (the title kept for screen
-                readers; its space still pushes the price right) */}
-            <h3 className={cn("min-w-0 text-left", view === 1 && "sr-only")}>
+            <h3 className="min-w-0 text-left">
               <Ticker
                 text={issueTitle(issue.title)}
                 align="left"

@@ -13,25 +13,21 @@ import {
   CAPTION_LOOK,
   COVER_BOX,
   IMAGE_LOOK,
-  type CoverView,
 } from "./ShopCover";
 
 // One article in the articles grid, as a shop cover (ShopCover): its cover
-// image in the box the view gives it (1 the tile's width at its own
-// height; 2 a square; 3 a 3:4 box), the article's colour in its place when
+// image in a grey square, the article's colour in its place when
 // it has no image; linking to the article. Below it, as the shop's
 // caption: the title (a ticker if too long) and "Läs nu"
 export default function ArticleCover({
   article,
   index,
-  view = 1,
   className,
 }: {
   article: Article;
   // Position in the articles list, picking the colour of an article
   // without a cover image
   index: number;
-  view?: CoverView;
   className?: string;
 }) {
   const t = useTranslations("Article");
@@ -45,18 +41,17 @@ export default function ArticleCover({
         className={cn(
           COVER_BOX,
           "w-full overflow-visible hover:opacity-90",
-          BOX_LOOK[view],
+          BOX_LOOK,
         )}
       >
         <CoverImage
           image={article.coverImage}
           alt={article.coverImage?.alt ?? title}
           color={tileColor(index, article.color)}
-          view={view}
         />
       </Link>
       {/* "Läs nu": desktop only */}
-      <CoverCaption view={view} title={title} rightClassName="hidden lg:block">
+      <CoverCaption title={title} rightClassName="hidden lg:block">
         <Link
           href={href}
           className="normal-case tracking-wide underline-offset-4 hover:underline"
@@ -68,29 +63,22 @@ export default function ArticleCover({
   );
 }
 
-// A cover's image, sized by the view (IMAGE_LOOK) with a drop shadow; a
-// block of colour in its place without one (3:4 in view 1, filling the
-// box otherwise)
+// A cover's image, as large as fits (IMAGE_LOOK) with a drop shadow; a
+// block of colour filling the box in its place without one
 export function CoverImage({
   image,
   alt,
   color,
-  view,
 }: {
   image?: { asset?: unknown; alt?: string } | null;
   alt: string;
   color: string;
-  view: CoverView;
 }) {
   if (!image?.asset)
     return (
       <span
         aria-hidden
-        className={cn(
-          "block w-full",
-          view === 1 ? "aspect-3/4" : "h-full",
-          color,
-        )}
+        className={cn("block w-full h-full", color)}
       />
     );
   return (
@@ -102,7 +90,7 @@ export function CoverImage({
       sizes="(min-width: 1024px) 25vw, 50vw"
       className={cn(
         "block drop-shadow-[0_1px_3px_rgb(0_0_0/0.15)]",
-        IMAGE_LOOK[view],
+        IMAGE_LOOK,
       )}
     />
   );
@@ -112,12 +100,10 @@ export function CoverImage({
 // wrapping onto more lines if long), then on the right, in the theme's colour
 // (small capitals, swashes), `children` ("Läs nu", "Serie · 3 artiklar")
 export function CoverCaption({
-  view,
   title,
   children,
   rightClassName,
 }: {
-  view: CoverView;
   title: string;
   children: React.ReactNode;
   // Added to the right side (e.g. hidden on mobile)
@@ -127,7 +113,7 @@ export function CoverCaption({
     <div
       className={cn(
         "flex flex-col justify-start items-start gap-0 text-foreground",
-        CAPTION_LOOK(view),
+        CAPTION_LOOK,
       )}
     >
       {/* The title, then below it the right-hand part ("Läs nu", "Serie
