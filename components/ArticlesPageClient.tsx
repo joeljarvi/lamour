@@ -255,12 +255,12 @@ export default function ArticlesPageClient({
             <ActiveFilters filters={activeFilters} onClear={clearAll} />
           )}
           {/* The covers: two a row on mobile; on desktop three, starting
-              --nav-room to 160px from the right, as the shop's */}
+              --nav-room to 80px from the right, as the shop's */}
           <ul
             id="archive"
             data-section="archive"
             className={cn(
-              "grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-3 lg:gap-x-10 -mx-3 px-5 lg:px-10 lg:pl-(--nav-room) lg:pr-40 list-none",
+              "grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-3 lg:gap-x-10 -mx-3 px-5 lg:px-10 lg:pl-(--nav-room) lg:pr-20 list-none",
             )}
           >
             {items.map((item) => (

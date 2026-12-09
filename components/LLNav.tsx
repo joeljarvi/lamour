@@ -142,11 +142,8 @@ const PAGES = [
 // The vertical menu's two parts, by what each leaves out: the pages
 // (Tidskriften, Artiklar, Prenumerera), and the rest ("" is "Logga in")
 const PAGES_ONLY = ["", "/about", "/checkout"];
-// The rest, the fixed footer's: "Logga in", "Om LL", "Kassa"
+// The rest, below the pages: "Logga in", "Om LL", "Kassa"
 const REST_ONLY = ["/", "/articles", "/subscribe"];
-
-// The pages with the fixed footer (desktop, fixed bottom left)
-const BOTTOM_MENU_PAGES = ["/", "/articles", "/about", "/subscribe"];
 
 function NavLinks({
   pathname,
@@ -238,7 +235,8 @@ function NavLinks({
                   <span>{label}</span>
                 )}
               </Button>
-              {/* The hand, where the link's own would be (110px + 8px in),
+              {/* The hand, where the link's own would be (the far right,
+                20px in),
                 the links' size (text-2) and line, so level with the text:
                 a click folds the submenu away (or back). Hidden while
                 another page's link is hovered (its hand shows there) */}
@@ -248,7 +246,7 @@ function NavLinks({
                   onClick={onHand}
                   aria-expanded={handOpen}
                   aria-label={label}
-                  className="absolute top-0 left-[118px] flex cursor-pointer items-baseline font-baskervilleNeoDisplay text-2 transition-opacity group-has-[>li>a:not([aria-current=page]):hover]/nav:opacity-0"
+                  className="absolute top-0 right-5 flex items-baseline cursor-pointer font-baskervilleNeoDisplay text-2 transition-opacity group-has-[>li>a:not([aria-current=page]):hover]/nav:opacity-0"
                 >
                   <span aria-hidden>☜</span>
                 </button>
@@ -329,31 +327,6 @@ export default function LLNav() {
   // The navbar's height, as --nav-h on the page (desktop), so sticky
   // parts below it (the latest issue's cover and title, the issue page's
   // cover…) move down while the menu's links make it taller
-  // The fixed footer's height, as --bottom-nav-h on the page
-  // (desktop): the submenus above it grow (pushing the pages below them
-  // down) until they reach it, then scroll
-  const bottomNavRef = useRef<HTMLElement>(null);
-  const bottomMenu = BOTTOM_MENU_PAGES.includes(pathname);
-  useEffect(() => {
-    const nav = bottomNavRef.current;
-    const root = document.documentElement;
-    // None on this page: nothing to keep clear of
-    if (!nav) {
-      root.style.setProperty("--bottom-nav-h", "0px");
-      return;
-    }
-    const observer = new ResizeObserver(() =>
-      root.style.setProperty(
-        "--bottom-nav-h",
-        `${nav.getBoundingClientRect().height}px`,
-      ),
-    );
-    observer.observe(nav);
-    return () => {
-      observer.disconnect();
-      root.style.removeProperty("--bottom-nav-h");
-    };
-  }, [bottomMenu]);
   const barRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const bar = barRef.current;
@@ -402,11 +375,12 @@ export default function LLNav() {
     ) : undefined;
   // Right below the pages: "sv / en" and "Inställningar +" (which
   // languages' issues and articles show)
+  // Desktop: each line its own row, one text-2 line tall
   const settings = (
-    <div className="flex flex-col items-start">
+    <div className="flex flex-col items-start lg:items-stretch">
       <LanguageSettings />
       {/* "Villkor": no page yet (shown as text until there is one) */}
-      <span className="font-baskervilleNeoText text-1 leading-6 lg:leading-normal normal-case tracking-normal">
+      <span className="font-baskervilleNeoText text-1 leading-6 lg:leading-(--text-1--line-height) normal-case tracking-normal">
         {t("terms")}
       </span>
     </div>
@@ -434,8 +408,6 @@ export default function LLNav() {
         // Desktop: clicks pass through the bar's empty space to the page
         // under it (the filter buttons at the top…); only its links and
         // buttons take them.
-        // Desktop: 168px tall, 7 rows of 24px, its bottom border (inside)
-        // on the same pixels as LineNumbers' line under row 7
         className={`${articlePage ? "max-lg:hidden" : ""} fixed lg:absolute lg:in-data-pdp:fixed lg:in-data-pdp:-translate-y-(--pdp-scroll) lg:in-data-pdp:duration-0 top-0 left-0 right-0 lg:px-10 z-90 flex flex-col transition-[color,background-color,opacity,translate] duration-500 lg:h-auto lg:pointer-events-none lg:[&_a]:pointer-events-auto lg:[&_button]:pointer-events-auto 
         ${navText(navOpen)} ${navOpen ? "h-dvh bg-foreground lg:bg-transparent" : "bg-transparent h-[63px]"} ${navOpen ? "" : "max-lg:pointer-events-none"}`}
       >
@@ -449,14 +421,14 @@ export default function LLNav() {
             data-top-bar
             // On the page's background; transparent while an issue page is
             // open (data-pdp on <html>, set by IssuePage)
-            className="relative px-0 pt-10 pb-2 bg-transparent in-data-pdp:bg-transparent"
+            className="relative px-0 pt-5 pb-2 bg-transparent in-data-pdp:bg-transparent"
           >
             {/* 12 columns, 12px apart, 40px in: the pages (cols 1–2, top
                 left); the logo (centred); Korg (col 12) */}
             <div className="grid grid-cols-12 gap-x-3 items-baseline ">
-              {/* The logo, in the middle of the screen, fixed (40px down,
-                  as the pages), staying while the page scrolls */}
-              <div className="col-start-5 col-span-4 row-start-1 flex justify-center lg:fixed lg:top-10 lg:left-1/2 lg:-translate-x-1/2 lg:pointer-events-auto">
+              {/* The logo, in the middle (20px down), at the top of the
+                  page, scrolling away with it */}
+              <div className="col-start-5 col-span-4 row-start-1 flex justify-center lg:absolute lg:top-5 lg:left-1/2 lg:-translate-x-1/2 lg:pointer-events-auto">
                 <Button
                   data-reveal-part="mark"
                   variant="Link"
@@ -473,75 +445,66 @@ export default function LLNav() {
               </div>
 
               {/* Top left: the pages, one under the other, the hand on their
-                  right pointing back at them. Fixed to the screen (40px in
-                  from the top and left), staying while the page scrolls;
-                  the pages always in view, the submenu scrolling by itself
-                  (kept clear of the fixed footer) */}
+                  right pointing back at them. Fixed to the screen (from
+                  the top, 20px in), staying while the page scrolls;
+                  then "Logga in", "Om LL", "Kassa" and the settings. The
+                  whole of it scrolls (no taller than the screen) */}
               <nav
                 data-reveal-part="nav"
                 // Every button and link in it one 24px line tall (a wrapping
                 // title: 24px a line)
-                className="col-start-1 col-span-2 row-start-1 lg:fixed lg:top-10 lg:left-0 lg:w-sm lg:pl-10 lg:pointer-events-auto"
+                className="col-start-1 col-span-2 row-start-1 lg:fixed lg:top-0 lg:left-0 lg:w-full lg:max-w-[350px] lg:pl-5 lg:pt-5 lg:pb-5 lg:h-dvh lg:flex lg:flex-col lg:overflow-y-auto lg:scrollbar-none lg:pointer-events-auto"
               >
                 <NavLinks
                   key="desktop-links"
                   pathname={pathname}
                   close={() => setNavOpen(false)}
                   linkVariant="LLButtonLeft"
-                  // Each 110px wide, the hand (☜) just past that, 8px on: the
-                  // same place on every link, whatever its text's length.
-                  // Hovering another link moves the hand there (the current
-                  // page's hides while another is hovered)
-                  linkClassName={`${NAV_LINK} h-auto lg:h-auto relative w-[110px] justify-start after:absolute after:left-full after:ml-2 hover:after:ml-2 focus-visible:after:ml-2 aria-[current=page]:after:ml-2 group-has-[a:hover]/nav:not-hover:aria-[current=page]:after:opacity-0`}
+                  // The row's full width, the hand (☜) at its far right
+                  // (20px in): the same place on every link. Hovering
+                  // another link moves the hand there (the current page's
+                  // hides while another is hovered). As tall as their text
+                  linkClassName={`${NAV_LINK} h-auto lg:h-auto items-center lg:items-center relative w-full pr-5 justify-between group-has-[a:hover]/nav:not-hover:aria-[current=page]:after:opacity-0`}
                   exclude={PAGES_ONLY}
-                  // The links' rows the nav's full width (w-sm, its 40px
+                  // The links' rows the nav's full width (350px, its
                   // padding included), so the submenus fill it
                   listClassName="group/nav flex flex-col gap-0 items-stretch list-none"
                   submenu={submenu}
                   handOpen={!submenuShut}
                   onHand={() => setSubmenuShut((v) => !v)}
                 />
-              </nav>
-
-              {/* The fixed footer: its own menu, fixed bottom left (40px
-                  in), grey: "Logga in", "Om LL", "Kassa", "sv / en",
-                  "Inställningar +", "Villkor"; opening the settings grows
-                  it upwards. Only on the home, articles, about and
-                  subscribe pages */}
-              {bottomMenu && (
-                <nav
-                  ref={bottomNavRef}
-                  aria-label={t("menu")}
-                  className="hidden lg:block fixed bottom-10 left-10 pointer-events-auto text-neutral-400 [&_a]:text-neutral-400 [&_button]:text-neutral-400"
-                >
+                {/* At the bottom of the screen (20px up; below Prenumerera
+                    when the submenus fill the nav, scrolling with it):
+                    "Logga in", "Om LL", "Kassa", then "sv / en" and
+                    "Villkor"; grey, text-1 */}
+                <div className="mt-auto pt-5 text-neutral-400 [&_a]:text-neutral-400 [&_button]:text-neutral-400">
                   <NavLinks
                     key="desktop-rest"
                     pathname={pathname}
                     close={() => setNavOpen(false)}
                     linkVariant="LLButtonLeft"
-                    // Each 110px wide, the hand (☜) just past that, 8px on: the
-                    // same place on every link, whatever its text's length.
-                    // Hovering another link moves the hand there (the current
-                    // page's hides while another is hovered)
-                    linkClassName={`${NAV_BTN} h-auto lg:h-auto relative w-[110px] justify-start after:absolute after:left-full after:ml-2 hover:after:ml-2 focus-visible:after:ml-2 aria-[current=page]:after:ml-2 group-has-[a:hover]/nav:not-hover:aria-[current=page]:after:opacity-0`}
+                    // text-1; as the pages, the row's full width, the hand
+                    // (☜) at its far right
+                    linkClassName={`${NAV_BTN} h-auto lg:h-auto relative w-full pr-5 justify-between group-has-[a:hover]/nav:not-hover:aria-[current=page]:after:opacity-0`}
                     exclude={REST_ONLY}
-                    listClassName="group/nav flex flex-col gap-0 items-start list-none"
+                    // Each row one text-2 line tall (as the submenus')
+                    listClassName="group/nav flex flex-col gap-0 items-stretch list-none"
                     footer={settings}
                   />
-                </nav>
-              )}
+                </div>
+              </nav>
 
               {/* "Drunk" (the drunk filter), a checkbox: fixed bottom right,
                   40px in */}
               <div
-                className={`hidden ${onPdp ? "" : "lg:block"} fixed bottom-10 right-10 pointer-events-auto [&_label]:leading-6`}
+                className={`hidden ${onPdp ? "" : "lg:block"} fixed bottom-10 right-20 pointer-events-auto [&_label]:leading-6`}
               >
                 <DrunkToggle />
               </div>
 
-              {/* "Korg[n]" (opens the cart), top right, fixed (40px in),
+              {/* "Korg[n]" (opens the cart), top right, fixed (20px down, 80px in, as the grids),
                   staying while the page scrolls */}
-              <div className="col-start-12 row-start-1 flex justify-end lg:fixed lg:top-10 lg:right-10 lg:pointer-events-auto">
+              <div className="col-start-12 row-start-1 flex justify-end lg:fixed lg:top-5 lg:right-20 lg:pointer-events-auto">
                 <Button
                   variant="Link"
                   size="xs"
@@ -574,14 +537,14 @@ export default function LLNav() {
           {/* Logo, top left. No pointing hand (the link variant's ::after) */}
           <span
             // Open: dark, as the menu behind it (its text light: navText)
-            className={`flex justify-between w-full items-center h-auto pt-0 pl-5 lg:h-12 transition-colors duration-300 ${navOpen ? "bg-foreground border-background" : "bg-transparent border-foreground"}`}
+            className={`flex justify-between w-full items-center h-auto pt-0 pl-5 lg:h-12 transition-colors duration-300 ${navOpen ? "bg-foreground" : "bg-transparent"}`}
           >
             <Button
               data-reveal-part="mark"
               variant="link"
               size="xs"
               // text-2 (as the menu's links)
-              className={`flex items-center justify-start px-0 border-none h-auto font-baskervilleNeoText text-2 normal-case tracking-normal w-auto after:content-none`}
+              className={`flex items-center justify-start px-0 h-auto font-baskervilleNeoText text-2 normal-case tracking-normal w-auto after:content-none`}
               asChild
             >
               <Link href="/" aria-label="L´Amour — La Mort">

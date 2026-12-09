@@ -14,15 +14,13 @@ import { FOOTNOTE_EVENT, type Footnote } from "@/lib/footnotes";
 import { bySeriesPart, useArticles } from "@/lib/contexts/ArticlesContext";
 
 // The items in a collapsible list (the issues, the names, the articles…):
-// no underline or italic on hover, moved 8px right (ml-2); italic only
-// when it's the current page
+// no underline or italic on hover, moved 8px right (ml-2)
 export const LINK =
-  "hover:ml-2 aria-[current=page]:italic transition-[margin,opacity]";
+  "hover:ml-2 transition-[margin,opacity]";
 // Everything else in the menus (headings, "Sök", sv / en, back, previous
-// and next…): faded (opacity-50) on hover; italic when it's the current
-// page
+// and next…): faded (opacity-50) on hover
 export const PLAIN =
-  "transition-opacity hover:opacity-50 aria-[current=page]:italic";
+  "transition-opacity hover:opacity-50";
 // Not the current one: faded, full strength on hover
 export const FADED = "opacity-50 hover:opacity-100";
 
@@ -179,7 +177,7 @@ function Sections({
                 aria-current={i === active ? "location" : undefined}
                 // The numeral, then the key's text on one line, cut short
                 // with "…"
-                className={`${LINK} flex min-w-0 items-baseline gap-x-3 ${i === active ? "italic" : FADED}`}
+                className={`${LINK} flex min-w-0 items-baseline gap-x-3 ${i === active ? "" : FADED}`}
               >
                 <span className="shrink-0">{roman(i + 1)}</span>
                 <span className="min-w-0 truncate">{text}</span>
@@ -252,7 +250,7 @@ export default function ArticlesSubmenu({
 
   return (
     <motion.div {...FOLD} className="overflow-hidden">
-      <div className="flex flex-col font-baskervilleNeoText text-1 [font-feature-settings:normal] [&_*]:[font-feature-settings:normal]">
+      <div className="flex flex-col font-baskervilleNeoText text-2 [font-feature-settings:normal] [&_*]:[font-feature-settings:normal]">
         {/* A series' part: nothing here (its parts are listed in the nav
             above it) */}
         {current && parts.length > 0 ? null : interview ? (
@@ -304,16 +302,14 @@ export default function ArticlesSubmenu({
 // "Fotnoter" with "+" / "−" (closed from the start), 40px down: each
 // footnote, its number and its note (the number back to its place in the
 // text). A footnote's number in the text (FootnoteRef) opens the list and
-// shows that note, in italics
+// brings that note into view
 function FootnoteList({ footnotes }: { footnotes: Footnote[] }) {
   const t = useTranslations("Article");
   const [open, setOpen] = useState(false);
-  const [shown, setShown] = useState<string | null>(null);
   useEffect(() => {
     const onNote = (e: Event) => {
       const key = (e as CustomEvent<string>).detail;
       setOpen(true);
-      setShown(key);
       // Once the list has opened: the note brought into view in the menu
       window.setTimeout(
         () =>
@@ -341,13 +337,12 @@ function FootnoteList({ footnotes }: { footnotes: Footnote[] }) {
             <li
               key={f.key}
               id={`fn-${f.key}`}
-              className={`flex items-baseline gap-x-3 ${shown === f.key ? "italic" : ""}`}
+              className="flex items-baseline gap-x-3"
             >
               <a
                 href={`#fnref-${f.key}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  setShown(f.key);
                   scrollToKey(`fnref-${f.key}`, window.innerHeight / 3);
                 }}
                 className={`${LINK} shrink-0`}
@@ -504,21 +499,22 @@ export function Heading({
   className?: string;
 }) {
   return (
-    // "Serier+": the "+" right after the label
-    <div className={`flex items-baseline ${className}`}>
+    // "Serier … +": the row's full width, the "+" at its far right (20px
+    // in, as the nav's hands)
+    <div className={`flex w-full items-baseline justify-between gap-x-3 pr-5 ${className}`}>
       {href ? (
         <Link
           href={href}
-          className={`${faded ? `${FADED} transition-opacity` : PLAIN} ${open ? "italic" : ""}`}
+          className={faded ? `${FADED} transition-opacity` : PLAIN}
         >
           {label}
         </Link>
       ) : (
-        // Faded on hover; italic while its list is open
+        // Faded on hover
         <button
           type="button"
           onClick={onToggle}
-          className={`cursor-pointer ${PLAIN} ${open ? "italic" : ""}`}
+          className={`cursor-pointer ${PLAIN}`}
         >
           {label}
         </button>

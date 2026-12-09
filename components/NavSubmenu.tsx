@@ -12,7 +12,7 @@ import {
 } from "@/lib/contexts/ArticlesContext";
 import { issueNumberLabel, issueTitle } from "@/lib/issueTitle";
 import { articleTitle } from "@/lib/articleTitle";
-import { useLanguageFilter } from "@/lib/languageFilter";
+import { LANGUAGES, useLanguageFilter } from "@/lib/languageFilter";
 import { contributorsOf, useShopFilter } from "@/lib/shopFilter";
 import { useArticleSearch } from "@/lib/articleSearch";
 import { PDP_CLOSE } from "@/lib/pdpEvents";
@@ -28,9 +28,8 @@ import {
 // The desktop nav's submenu, below the current page's link: on the home
 // page all the issues, on the articles page the series, the categories and
 // all the articles; each list collapsible ("+" / "−"). One column of the
-// grids below wide (their first column is left free for it); text-2 (its
-// first and second levels: Filter, Alla nummer…), the third (the lists'
-// items, the series' names) text-1. Indented 20px under its link (its lists
+// grids below wide (their first column is left free for it); text-2 at
+// every level. Indented 20px under its link (its lists
 // another 20px each). Not a scroll
 // container itself: its long lists are (SCROLL_LIST)
 // A scroll container's top and bottom edges: the background fading to
@@ -42,10 +41,10 @@ export const EDGE_FADE =
 
 const SCROLL_LIST = `my-2.5 lg:bg-background max-h-60 overflow-y-auto scrollbar-none ${EDGE_FADE}`;
 
-// The first submenu (under Tidskriften / Artiklar): 10px above and below
-// No swashes on its italics (the site's italics have them: globals.css)
+// The first submenu (under Tidskriften / Artiklar): 10px above, 20px below,
+// 20px in (each level deeper another 20px). No swashes on its italics (the site's italics have them: globals.css)
 const WRAP =
-  "flex flex-col py-2.5 pl-5 lg:bg-background w-full lg:w-full whitespace-normal font-baskervilleNeoText text-2 normal-case tracking-normal [font-feature-settings:normal] [&_*]:[font-feature-settings:normal]";
+  "flex flex-col pt-2.5 pb-5 pl-5 lg:bg-background w-full lg:w-full whitespace-normal font-baskervilleNeoText text-2 normal-case tracking-normal [font-feature-settings:normal] [&_*]:[font-feature-settings:normal]";
 
 function Fold({
   open,
@@ -81,8 +80,16 @@ const Accordion = createContext<{
   setOpen: (label: string | null) => void;
 } | null>(null);
 
-// How many Sections deep we are (0: none around)
-const Depth = createContext(0);
+// The first submenu's lists (Alla nummer, Medverkande…; Serier,
+// Dikter…), one under another: one open at a time
+function OneOpen({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState<string | null>(null);
+  return (
+    <Accordion.Provider value={{ open, setOpen }}>
+      <ul className="flex flex-col list-none">{children}</ul>
+    </Accordion.Provider>
+  );
+}
 
 // A heading with its list, closed to begin with (unless defaultOpen).
 // Right inside an accordion: open only while it's the one open there.
@@ -118,7 +125,6 @@ function Section({
   headingClassName?: string;
 }) {
   const group = useContext(Accordion);
-  const depth = useContext(Depth) + 1;
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = group ? group.open === label : ownOpen;
   useEffect(() => {
@@ -146,14 +152,11 @@ function Section({
       <Accordion.Provider
         value={accordion ? { open: openChild, setOpen: setOpenChild } : null}
       >
-        <Depth.Provider value={depth}>
-          {/* The third submenu down (a Section's list inside another's:
-              Alla nummer's, Medverkande's, Serier's…): at most 15rem
-              wide */}
-          <Fold open={open} gap={gap} className={depth >= 2 ? "max-w-60" : ""}>
-            {children}
-          </Fold>
-        </Depth.Provider>
+        {/* Its list (Alla nummer's, Medverkande's, Serier's…): at most
+            15rem wide */}
+        <Fold open={open} gap={gap} className="max-w-60">
+          {children}
+        </Fold>
       </Accordion.Provider>
     </div>
   );
@@ -177,7 +180,7 @@ function ArticleLink({
       <Link
         href={`/articles/${article.slug.current}`}
         aria-current={here ? "page" : undefined}
-        className={`${LINK} text-1  ${here ? "" : FADED}`}
+        className={`${LINK} text-2 ${here ? "" : FADED}`}
       >
         {articleTitle(article.title)}
       </Link>
@@ -188,44 +191,44 @@ function ArticleLink({
   );
 }
 
-// One of the language choices: a bordered box, filled (bg-primary) when
-// chosen; its text faded when not
-function LanguageOption({
-  on,
-  onChoose,
-  children,
-}: {
-  on: boolean;
-  onChoose: () => void;
-  children: React.ReactNode;
-}) {
+// "Språk", in a page's submenu (Tidskriften's, Artiklar's), above "Sök": the
+// languages whose issues and articles show, Svenska and Engelska, each
+// turned on and off by a click (several at once; chosen ones full
+// strength, the rest faded; the last one chosen stays on)
+function LanguageFilter() {
+  const tf = useTranslations("Filter");
+  const { languages, toggleLanguage } = useLanguageFilter();
   return (
-    <label className="flex cursor-pointer items-baseline gap-x-2">
-      <input
-        type="radio"
-        name="language-filter"
-        checked={on}
-        onChange={onChoose}
-        className="size-3 shrink-0 translate-y-px cursor-pointer appearance-none border border-current bg-transparent checked:bg-primary"
-      />
-      <span className={on ? undefined : FADED}>{children}</span>
-    </label>
+    <li>
+      <Section label={tf("language")}>
+        {LANGUAGES.map((language) => {
+          const on = languages.includes(language);
+          return (
+            <li key={language}>
+              <button
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggleLanguage(language)}
+                className={`cursor-pointer text-left transition-[margin,opacity] hover:ml-2 text-2 ${on ? "" : FADED}`}
+              >
+                {tf("languageName", { language })}
+              </button>
+            </li>
+          );
+        })}
+      </Section>
+    </li>
   );
 }
 
 // The vertical menu, below the pages: the site's language ("sv / en": the
-// current one at full strength, the other faded, the same page in it),
-// then "Språkinställningar +": which issues and articles show, in every
-// language or only the site's
+// current one at full strength, the other faded, the same page in it)
 export function LanguageSettings() {
-  const t = useTranslations("Nav");
-  const tf = useTranslations("Filter");
   const locale = useLocale();
   const pathname = usePathname();
-  const { showAll, setShowAll } = useLanguageFilter();
   return (
     <div className="flex flex-col w-full lg:w-full whitespace-normal font-baskervilleNeoText text-1 normal-case tracking-normal">
-      {/* "SV / EN" (capitals), above the settings */}
+      {/* "SV / EN" (capitals) */}
       <div className="flex items-baseline gap-x-1 uppercase">
         {(["sv", "en"] as const).map((l, i) => (
           <span key={l} className="flex items-baseline gap-x-1">
@@ -244,24 +247,12 @@ export function LanguageSettings() {
           </span>
         ))}
       </div>
-      <Section label={t("submenuSettings")}>
-        <li>
-          <LanguageOption on={showAll} onChoose={() => setShowAll(true)}>
-            {tf("allLanguagesOption")}
-          </LanguageOption>
-        </li>
-        <li>
-          <LanguageOption on={!showAll} onChoose={() => setShowAll(false)}>
-            {tf("myLanguageOption")}
-          </LanguageOption>
-        </li>
-      </Section>
     </div>
   );
 }
 
 // "Sök": opens the search above the grid (and closes it, emptied);
-// italic on hover and while open
+// faded on hover
 function SearchButton({
   open,
   onToggle,
@@ -277,7 +268,7 @@ function SearchButton({
       type="button"
       onClick={onToggle}
       aria-expanded={open}
-      className={`${className} cursor-pointer text-left ${PLAIN} ${open ? "italic" : ""}`}
+      className={`${className} cursor-pointer text-left ${PLAIN}`}
     >
       {t("search")}
     </button>
@@ -312,17 +303,10 @@ export function ShopSubmenu() {
   );
   return (
     <div className={WRAP}>
-      {/* Filter: Alla nummer, Medverkande (each name narrowing the grid
-          to their issues, several at once; chosen ones italic, the rest
-          faded) and "Sök" */}
-      <Section
-        label={tf("filterButton")}
-        defaultOpen
-        accordion
-        // No padding above or below its lists
-        gap="py-0"
-        reveal={revealIf(issueSlug != null)}
-      >
+      {/* Alla nummer, Medverkande (each name narrowing the grid to their
+          issues, several at once; chosen ones full strength, the rest
+          faded) and "Sök"; one list open at a time */}
+      <OneOpen>
         {/* Alla nummer, newest first, each to its page */}
         <li>
           <Section
@@ -340,9 +324,9 @@ export function ShopSubmenu() {
                   <Link
                     href={`/shop/${issue.slug.current}`}
                     aria-current={here ? "page" : undefined}
-                    // Small capitals (number and title), so text-2 (small
-                    // capitals read smaller), 20px lines as the other lists
-                    className={`${LINK} ${here ? "" : FADED} text-2/5 [font-variant-caps:all-small-caps]`}
+                    // Small capitals (number and title), text-2 as the
+                    // other lists
+                    className={`${LINK} ${here ? "" : FADED} text-2 [font-variant-caps:all-small-caps]`}
                   >
                     {issueNumberLabel(issue)} {issueTitle(issue.title)}
                   </Link>
@@ -376,7 +360,7 @@ export function ShopSubmenu() {
                       toggleContributor(name);
                       toShop();
                     }}
-                    className={`cursor-pointer text-left transition-[margin,opacity] hover:ml-2 text-1/5 ${on ? "italic" : FADED}`}
+                    className={`cursor-pointer text-left transition-[margin,opacity] hover:ml-2 text-2 ${on ? "" : FADED}`}
                   >
                     {name}
                   </button>
@@ -385,6 +369,8 @@ export function ShopSubmenu() {
             })}
           </Section>
         </li>
+        {/* Which languages' issues and articles show, above "Sök" */}
+        <LanguageFilter />
         {/* "Sök", last */}
         <li>
           <SearchButton
@@ -398,7 +384,7 @@ export function ShopSubmenu() {
             }}
           />
         </li>
-      </Section>
+      </OneOpen>
     </div>
   );
 }
@@ -463,18 +449,10 @@ export function ArticlesNavSubmenu() {
     articleTitle(a.title).localeCompare(articleTitle(b.title), "sv");
   return (
     <div className={WRAP}>
-      {/* Filter: the series, the categories (Intervju, Dikt), all the
-          articles A–Ö, the authors (each filtering the grid) and "Sök",
-          under it, 20px in; open to begin with, "−" closing it; one list
+      {/* The series, the categories (Intervju, Dikt), all the articles
+          A–Ö, the authors (each filtering the grid) and "Sök"; one list
           open at a time */}
-      <Section
-        label={tf("filterButton")}
-        defaultOpen
-        accordion
-        // No padding above or below its lists
-        gap="py-0"
-        reveal={revealIf(home !== null)}
-      >
+      <OneOpen>
         {/* Serier: each series, its parts under its own "+" */}
         {series.length > 0 && (
           <li>
@@ -495,14 +473,10 @@ export function ArticlesNavSubmenu() {
                     <Section
                       label={articleTitle(s.title)}
                       href={`/articles/series/${s.slug.current}`}
-                      // The third level: text-1, as the lists' items
-                      headingClassName="text-1/5"
                       reveal={revealIf(s.slug.current === currentSeries)}
-                      // On its page: its parts a scroll box (an article's
-                      // page: in full, its own menu below the article)
-                      gap={
-                        s.slug.current === seriesSlug ? SCROLL_LIST : undefined
-                      }
+                      // Its parts a scroll box (max-h-60), an article's
+                      // own menu below it in there too
+                      gap={SCROLL_LIST}
                     >
                       {parts.map((a) => (
                         <ArticleLink
@@ -572,7 +546,7 @@ export function ArticlesNavSubmenu() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => toggleAuthor(author.name)}
-                    className={`cursor-pointer text-left transition-[margin,opacity] hover:ml-2 text-1/5 ${on ? "italic" : FADED}`}
+                    className={`cursor-pointer text-left transition-[margin,opacity] hover:ml-2 text-2 ${on ? "" : FADED}`}
                   >
                     {author.name}
                   </button>
@@ -581,6 +555,9 @@ export function ArticlesNavSubmenu() {
             })}
           </Section>
         </li>
+        {/* Which languages' issues and articles show, above "Sök" */}
+        <LanguageFilter />
+        {/* "Sök", last */}
         <li>
           <SearchButton
             open={searchOpen}
@@ -593,7 +570,7 @@ export function ArticlesNavSubmenu() {
             }}
           />
         </li>
-      </Section>
+      </OneOpen>
     </div>
   );
 }

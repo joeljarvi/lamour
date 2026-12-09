@@ -160,7 +160,7 @@
   },
   "Filter": {
     "myLanguageOption": "Show me only issues and articles in my preferred language",
-    "allLanguagesOption": "Show me issues and articles in all languages",
+    "allLanguagesOption": "All languages",
     "showAllLanguages": "Show all languages",
     "sortHighLow": "Price high to low",
     "sortLowHigh": "Price low to high",
