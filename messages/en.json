@@ -1,5 +1,7 @@
 {
   "Nav": {
+    "back": "Back",
+    "backToArticles": "Back to articles",
     "submenuSettings": "Settings",
     "articlesAz": "All articles (A–Z)",
     "categoryPlural": "{category, select, interview {Interviews} poem {Poems} other {Articles}}",
@@ -214,6 +216,7 @@
     "sortLabel": "Sort"
   },
   "Home": {
+    "discount": "add code: DRUNK for 10% off on your next purchase xoxo LL",
     "scroll": "Scroll down"
   },
   "Cookies": {

@@ -15,14 +15,13 @@ import { bySeriesPart, useArticles } from "@/lib/contexts/ArticlesContext";
 
 // The items in a collapsible list (the issues, the names, the articles…):
 // no underline or italic on hover, moved 8px right (ml-2)
-export const LINK =
-  "hover:ml-2 transition-[margin,opacity]";
+export const LINK = "hover:ml-2 transition-[margin,opacity]";
 // Everything else in the menus (headings, "Sök", sv / en, back, previous
 // and next…): faded (opacity-50) on hover
-export const PLAIN =
-  "transition-opacity hover:opacity-50";
-// Not the current one: faded, full strength on hover
-export const FADED = "opacity-50 hover:opacity-100";
+export const PLAIN = "transition-opacity hover:opacity-50";
+// Not the current one: as the rest now (full strength; was faded,
+// opacity-50)
+export const FADED = "";
 
 // Opening and closing a submenu: its height and opacity
 export const FOLD = {
@@ -61,13 +60,10 @@ function roman(n: number) {
   return out;
 }
 
-// Scrolls a key to the top of the screen (40px down: its scroll margin);
-// the menu's lists don't fold away meanwhile (that would stop it): until
-// when, on <html>, read by the folding
+// Scrolls a key to the top of the screen (40px down: its scroll margin)
 function scrollToKey(id: string, offset = 40) {
   const el = document.getElementById(id);
   if (!el) return;
-  document.documentElement.dataset.jumpingUntil = String(Date.now() + 1500);
   window.scrollTo({
     top: window.scrollY + el.getBoundingClientRect().top - offset,
     behavior: "smooth",
@@ -401,7 +397,7 @@ const COLOPHON_COMPONENTS: PortableTextComponents = {
 // article and series pages, in the desktop menu and the mobile one);
 // ArticlesMenu renders into the one shown. A slot coming or going says so
 // (SLOT_EVENT), so the submenu moves to the one now shown
-const SLOT_EVENT = "nav-submenu-slot";
+export const SLOT_EVENT = "nav-submenu-slot";
 
 export function NavSubmenuSlot({ className }: { className?: string }) {
   useEffect(() => {
@@ -501,7 +497,9 @@ export function Heading({
   return (
     // "Serier … +": the row's full width, the "+" at its far right (20px
     // in, as the nav's hands)
-    <div className={`flex w-full items-baseline justify-between gap-x-3 pr-5 ${className}`}>
+    <div
+      className={`flex w-full items-baseline justify-between gap-x-3 pr-5 ${className}`}
+    >
       {href ? (
         <Link
           href={href}

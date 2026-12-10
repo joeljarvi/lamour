@@ -421,7 +421,28 @@ textarea,
 :root {
   --layout-ml: 20rem;
   --layout-mr: 20rem;
-  /* Desktop: where the shop's and the articles' grids start, 24rem in
-     from the page's left (as ml-sm) */
-  --nav-room: 24rem;
+  /* Desktop: where the shop's and the articles' grids start: the start
+     of column 4 of the navbar's 12 (40px in on the left, 20px on the
+     right, 12px apart: LLNav), right after the vertical menu (cols 1–3)
+     and on its first "|". A column: (the page's width - 60px - 11 ×
+     12px) / 12. The page's width: --page-w, the window's less its
+     scrollbar (set by LLNav; 100vw until then) */
+  --page-w: 100vw;
+  --nav-room: calc(40px + (var(--page-w) - 192px) / 4 + 36px);
+}
+
+/* A slow pulse, fading down and back every 4s (the heroes' "Affären ☟":
+   PageHero); still for those who prefer reduced motion */
+@keyframes slow-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+.animate-slow-pulse {
+  animation: slow-pulse 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-slow-pulse {
+    animation: none;
+  }
 }

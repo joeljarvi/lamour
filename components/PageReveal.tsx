@@ -14,6 +14,8 @@ const FADE = 600;
 // 1–3: up to that part), and the rule below hides the parts not yet
 // reached, each fading in when its turn comes. On a full load it starts as
 // the loader has gone (LOADER_TOTAL); on moving to another page, at once.
+// A page with its own reveal (data-own-reveal: PageHero) has its content
+// there from the start.
 // Before this runs (the server's page) nothing is hidden. Its rule is
 // added from here rather than globals.css so it's always served with it
 const RULE = `[data-reveal-part] {
@@ -24,6 +26,10 @@ html[data-reveal="1"] [data-reveal-part="content"],
 html[data-reveal="1"] [data-reveal-part="nav"],
 html[data-reveal="2"] [data-reveal-part="nav"] {
   opacity: 0;
+}
+html[data-reveal] [data-reveal-part="content"]:has([data-own-reveal]) {
+  opacity: 1;
+  transition: none;
 }`;
 
 export default function PageReveal() {

@@ -1,5 +1,7 @@
 {
   "Nav": {
+    "back": "Tillbaka",
+    "backToArticles": "Tillbaka till artiklar",
     "submenuSettings": "Inställningar",
     "articlesAz": "Alla artiklar (A–Ö)",
     "categoryPlural": "{category, select, interview {Intervjuer} poem {Dikter} other {Artiklar}}",
@@ -19,7 +21,7 @@
     "announcement": "Välkommen in. Lägg till kod: DRUNK vid checkout för 10% på årsprenumeration.",
     "openCart": "Öppna korg",
     "switchLanguage": "English",
-    "shop": "Tidskriften",
+    "shop": "Affären",
     "home": "Hem",
     "issues": "Nummer",
     "articles": "Artiklar",
@@ -214,6 +216,7 @@
     "sortLabel": "Sortera"
   },
   "Home": {
+    "discount": "add code: DRUNK for 10% off on your next purchase xoxo LL",
     "scroll": "Skrolla ner"
   },
   "Cookies": {

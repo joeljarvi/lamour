@@ -1,16 +1,16 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { useIssues } from "@/lib/contexts/IssuesContext";
+import { Link, TO_GRID, usePathname, useRouter } from "@/i18n/navigation";
+import { useIssues, type Issue } from "@/lib/contexts/IssuesContext";
 import {
   bySeriesPart,
   useArticles,
   type Article,
 } from "@/lib/contexts/ArticlesContext";
-import { issueNumberLabel, issueTitle } from "@/lib/issueTitle";
+import { issueNumberLabel, issueTitleCase } from "@/lib/issueTitle";
 import { articleTitle } from "@/lib/articleTitle";
 import { LANGUAGES, useLanguageFilter } from "@/lib/languageFilter";
 import { contributorsOf, useShopFilter } from "@/lib/shopFilter";
@@ -32,19 +32,18 @@ import {
 // every level. Indented 20px under its link (its lists
 // another 20px each). Not a scroll
 // container itself: its long lists are (SCROLL_LIST)
-// A scroll container's top and bottom edges: the background fading to
-// transparent (the dark menu's on mobile, the page's on desktop), staying put (sticky) while its
-// contents scroll under them; clicks pass through. Both over the rows
-// (no space of their own): 8px at the top, 16px at the bottom
-export const EDGE_FADE =
-  "before:sticky before:top-0 before:z-10 before:block before:-mb-2 before:h-2 before:shrink-0 before:pointer-events-none before:bg-linear-to-b before:from-foreground lg:before:from-background before:to-transparent after:sticky after:bottom-0 after:z-10 after:block after:-mt-4 after:h-4 after:shrink-0 after:pointer-events-none after:bg-linear-to-t after:from-foreground lg:after:from-background after:to-transparent";
+// A long list: a scroll box at most 240px tall, its rows fading out at its
+// top (8px) and bottom (16px) edges (a mask, so on any background)
+const SCROLL_LIST =
+  "my-2.5 max-h-60 overflow-y-auto scrollbar-none mask-[linear-gradient(to_bottom,transparent,black_8px,black_calc(100%-16px),transparent)]";
 
-const SCROLL_LIST = `my-2.5 lg:bg-background max-h-60 overflow-y-auto scrollbar-none ${EDGE_FADE}`;
-
-// The first submenu (under Tidskriften / Artiklar): 10px above, 20px below,
-// 20px in (each level deeper another 20px). No swashes on its italics (the site's italics have them: globals.css)
-const WRAP =
-  "flex flex-col pt-2.5 pb-5 pl-5 lg:bg-background w-full lg:w-full whitespace-normal font-baskervilleNeoText text-2 normal-case tracking-normal [font-feature-settings:normal] [&_*]:[font-feature-settings:normal]";
+// The current page's submenu, below the main menu's three links: 20px
+// in, above and below (each level in it another 20px in). No swashes on its italics (the site's italics have them: globals.css)
+// Desktop: all its text neutral-800 (its links and buttons too, over the
+// navbar's own colour for them: !)
+const WRAP_TEXT =
+  "flex flex-col lg:text-neutral-800 lg:[&_a]:text-neutral-800! lg:[&_button]:text-neutral-800! w-full lg:w-full whitespace-normal font-baskervilleNeoText text-2 normal-case tracking-normal [font-feature-settings:normal] [&_*]:[font-feature-settings:normal]";
+const WRAP = `py-5 pl-5 ${WRAP_TEXT}`;
 
 function Fold({
   open,
@@ -162,8 +161,55 @@ function Section({
   );
 }
 
-// An article in a list: its title, to it; faded, unless it's the page
-// we're on (italic). There, with `slot`: the article's own menu below it
+// The page we're on, in a list: moved 8px right, as the others on hover
+const ACTIVE = "ml-2";
+
+// The row of the page we're on: its list (a scroll box) scrolled to it, a
+// row above it showing, unless it's in view already; once the menu is there
+// (it opens on arriving)
+function useScrolledTo(here: boolean) {
+  const ref = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (!here) return;
+    const frame = requestAnimationFrame(() => {
+      const row = ref.current;
+      const list = row?.parentElement;
+      if (!row || !list) return;
+      const top =
+        row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      // In view: clear of the list's faded edges
+      if (top >= 0 && top + 40 <= list.clientHeight) return;
+      list.scrollTop += top - 30;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [here]);
+  return ref;
+}
+
+// An issue in "Alla nummer": its number and title, to its page
+function IssueLink({ issue, here }: { issue: Issue; here: boolean }) {
+  const ref = useScrolledTo(here);
+  return (
+    <li ref={ref}>
+      <Link
+        href={`/shop/${issue.slug.current}`}
+        aria-current={here ? "page" : undefined}
+        // text-2, as the other lists: the number in a column of its own
+        // (wide enough for "22/23."), the titles lined up after it
+        className={`${LINK} ${here ? ACTIVE : FADED} flex items-baseline gap-2 text-2`}
+      >
+        <span className="w-12 shrink-0 tabular-nums">
+          {issueNumberLabel(issue, { hash: false })}.
+        </span>
+        {/* On one line, cut short with "…" if too long */}
+        <span className="min-w-0 truncate">{issueTitleCase(issue.title)}</span>
+      </Link>
+    </li>
+  );
+}
+
+// An article in a list: its title, to it; the page we're on moved
+// right (ACTIVE). There, with `slot`: the article's own menu below it
 // (its keys, footnotes, colophon: ArticlesMenu, from the page, renders
 // into the slot), the deepest level
 function ArticleLink({
@@ -175,12 +221,14 @@ function ArticleLink({
   here?: boolean;
   slot?: boolean;
 }) {
+  const ref = useScrolledTo(here);
   return (
-    <li>
+    <li ref={ref}>
       <Link
         href={`/articles/${article.slug.current}`}
         aria-current={here ? "page" : undefined}
-        className={`${LINK} text-2 ${here ? "" : FADED}`}
+        // A block: moved right as a whole when it wraps
+        className={`${LINK} block text-2 ${here ? ACTIVE : FADED}`}
       >
         {articleTitle(article.title)}
       </Link>
@@ -229,7 +277,7 @@ export function LanguageSettings() {
   return (
     <div className="flex flex-col w-full lg:w-full whitespace-normal font-baskervilleNeoText text-1 normal-case tracking-normal">
       {/* "SV / EN" (capitals) */}
-      <div className="flex items-baseline gap-x-1 uppercase">
+      <div data-menu-row className="flex items-baseline gap-x-1 uppercase">
         {(["sv", "en"] as const).map((l, i) => (
           <span key={l} className="flex items-baseline gap-x-1">
             {i > 0 && <span aria-hidden>/</span>}
@@ -275,18 +323,28 @@ function SearchButton({
   );
 }
 
+// The hand pointing left before "Tillbaka" and "Tillbaka till artiklar"
+// (the main menu's, 20px before the text)
+function BackHand() {
+  return (
+    <span aria-hidden className="font-baskervilleNeoDisplay leading-none">
+      ☜
+    </span>
+  );
+}
+
 export function ShopSubmenu() {
   const t = useTranslations("Nav");
   const { matches } = useLanguageFilter();
   // An issue's page (deeper in): its path opens on arriving (Filter →
-  // Alla nummer, the issue italic); filtering or searching from there goes
+  // Alla nummer, the issue moved right); filtering or searching from there goes
   // back to the shop
   const pathname = usePathname();
   const router = useRouter();
   const issueSlug = pathname.match(/^\/shop\/([^/]+)/)?.[1];
   const revealIf = (on: boolean) => (on ? pathname : false);
   const toShop = () => {
-    if (pathname !== "/") router.push("/");
+    if (pathname !== "/") router.push(...TO_GRID);
   };
   // Those in the site's language (unless all are), and always the one
   // we're on
@@ -317,22 +375,13 @@ export function ShopSubmenu() {
             // list stays open)
             onHeading={issueSlug != null ? closePdp : undefined}
           >
-            {sorted.map((issue) => {
-              const here = issue.slug.current === issueSlug;
-              return (
-                <li key={issue._id}>
-                  <Link
-                    href={`/shop/${issue.slug.current}`}
-                    aria-current={here ? "page" : undefined}
-                    // Small capitals (number and title), text-2 as the
-                    // other lists
-                    className={`${LINK} ${here ? "" : FADED} text-2 [font-variant-caps:all-small-caps]`}
-                  >
-                    {issueNumberLabel(issue)} {issueTitle(issue.title)}
-                  </Link>
-                </li>
-              );
-            })}
+            {sorted.map((issue) => (
+              <IssueLink
+                key={issue._id}
+                issue={issue}
+                here={issue.slug.current === issueSlug}
+              />
+            ))}
           </Section>
         </li>
         <li>
@@ -385,17 +434,141 @@ export function ShopSubmenu() {
           />
         </li>
       </OneOpen>
+      {/* On an issue's page, 20px below: "Tillbaka", closing the page
+          (back to the grid) */}
+      {issueSlug != null && (
+        <button
+          type="button"
+          data-menu-row
+          onClick={closePdp}
+          className={`mt-5 flex cursor-pointer items-baseline gap-x-5 self-start text-left ${PLAIN}`}
+        >
+          <BackHand />
+          {t("back")}
+        </button>
+      )}
     </div>
   );
 }
 
 const CATEGORIES = ["interview", "poem"] as const;
 
+// Where the page we're on (a series' or an article's) is among the articles:
+// its slug, its series', and the list it's in (`home`: its series, a
+// category, or all of them A–Ö); with the articles and series shown
+function useArticlePlace() {
+  const { matches } = useLanguageFilter();
+  const { articles: all, series } = useArticles();
+  const pathname = usePathname();
+  const seriesSlug = pathname.match(/^\/articles\/series\/([^/]+)/)?.[1];
+  const articleSlug = seriesSlug
+    ? undefined
+    : pathname.match(/^\/articles\/([^/]+)/)?.[1];
+  const current = articleSlug
+    ? all.find((a) => a.slug.current === articleSlug)
+    : undefined;
+  const currentSeries = seriesSlug ?? current?.series?.slug.current;
+  const home: string | null = currentSeries
+    ? "series"
+    : current
+      ? CATEGORIES.some((c) => c === current.category)
+        ? current.category!
+        : "az"
+      : null;
+  // Shown: those in the site's language (unless all are), and always the
+  // one we're on
+  const articles = all.filter(
+    (a) => matches(a.language) || a.slug.current === articleSlug,
+  );
+  return { articles, series, articleSlug, currentSeries, home };
+}
+
+// By title, A–Ö
+const az = (a: Article, b: Article) =>
+  articleTitle(a.title).localeCompare(articleTitle(b.title), "sv");
+
+// An article's page: the submenu is just the list it's in (its series' parts,
+// the interviews, the poems, or all articles A–Ö), open, its own menu under
+// it there; below a series' parts "Föregående" and "Nästa" (the parts before
+// and after this one); and, 20px below, "Tillbaka till artiklar"
+export function ArticleNavSubmenu() {
+  const t = useTranslations("Nav");
+  const ta = useTranslations("Article");
+  const { articles, series, articleSlug, currentSeries, home } =
+    useArticlePlace();
+  const inSeries = series.find((s) => s.slug.current === currentSeries);
+  const list = inSeries
+    ? articles
+        .filter((a) => a.series?.slug.current === currentSeries)
+        .sort(bySeriesPart)
+    : home === "az"
+      ? articles.filter((a) => !a.series).sort(az)
+      : articles.filter((a) => a.category === home).sort(az);
+  // The series' parts before and after this one
+  const index = inSeries
+    ? list.findIndex((a) => a.slug.current === articleSlug)
+    : -1;
+  const prevPart = index > 0 ? list[index - 1] : undefined;
+  const nextPart = index >= 0 ? list[index + 1] : undefined;
+  const label = inSeries
+    ? articleTitle(inSeries.title)
+    : home === "az"
+      ? t("articlesAz")
+      : t("categoryPlural", { category: home ?? "other" });
+  return (
+    <div className={`${WRAP} gap-y-5`}>
+      {list.length > 0 && (
+        <Section
+          // Another list: its own state
+          key={label}
+          label={label}
+          href={
+            inSeries ? `/articles/series/${inSeries.slug.current}` : undefined
+          }
+          // A series' parts a scroll box (max-h-60)
+          gap={inSeries ? SCROLL_LIST : undefined}
+          defaultOpen
+        >
+          {list.map((a) => (
+            <ArticleLink
+              key={a.slug.current}
+              article={a}
+              here={a.slug.current === articleSlug}
+              slot
+            />
+          ))}
+        </Section>
+      )}
+      {(prevPart || nextPart) && (
+        <div data-menu-row className="flex items-baseline gap-x-5">
+          {prevPart && (
+            <Link href={`/articles/${prevPart.slug.current}`} className={PLAIN}>
+              {ta("prevInSeries")}
+            </Link>
+          )}
+          {nextPart && (
+            <Link href={`/articles/${nextPart.slug.current}`} className={PLAIN}>
+              {ta("nextInSeries")}
+            </Link>
+          )}
+        </div>
+      )}
+      <Link
+        href="/articles"
+        className={`flex items-baseline gap-x-5 self-start ${PLAIN}`}
+      >
+        <BackHand />
+        {t("backToArticles")}
+      </Link>
+    </div>
+  );
+}
+
 export function ArticlesNavSubmenu() {
   const t = useTranslations("Nav");
   const tf = useTranslations("Filter");
-  const { matches } = useLanguageFilter();
-  const { articles: all, series } = useArticles();
+  const { articles, series, articleSlug, currentSeries, home } =
+    useArticlePlace();
   // The page we're on, deeper in: a series, or an article (in a series, a
   // category, or neither: then in "Artiklar (A–Ö)"); its path in the menu
   // opens on arriving (reveal: the path)
@@ -416,27 +589,7 @@ export function ArticlesNavSubmenu() {
     }));
     if (pathname !== "/articles") router.push("/articles");
   };
-  const seriesSlug = pathname.match(/^\/articles\/series\/([^/]+)/)?.[1];
-  const articleSlug = seriesSlug
-    ? undefined
-    : pathname.match(/^\/articles\/([^/]+)/)?.[1];
-  const current = articleSlug
-    ? all.find((a) => a.slug.current === articleSlug)
-    : undefined;
-  const currentSeries = seriesSlug ?? current?.series?.slug.current;
-  const home: string | null = currentSeries
-    ? "series"
-    : current
-      ? CATEGORIES.some((c) => c === current.category)
-        ? current.category!
-        : "az"
-      : null;
   const revealIf = (on: boolean) => (on ? pathname : false);
-  // Shown: those in the site's language (unless all are), and always the
-  // one we're on
-  const articles = all.filter(
-    (a) => matches(a.language) || a.slug.current === articleSlug,
-  );
   // The authors of the articles shown, once each, A–Ö
   const authors = [
     ...new Map(
@@ -445,8 +598,6 @@ export function ArticlesNavSubmenu() {
       ),
     ).values(),
   ].sort((a, b) => a.name.localeCompare(b.name, "sv"));
-  const az = (a: Article, b: Article) =>
-    articleTitle(a.title).localeCompare(articleTitle(b.title), "sv");
   return (
     <div className={WRAP}>
       {/* The series, the categories (Intervju, Dikt), all the articles
@@ -571,6 +722,45 @@ export function ArticlesNavSubmenu() {
           />
         </li>
       </OneOpen>
+    </div>
+  );
+}
+
+// A subscription plan, as listed in the menu
+export type NavPlan = { _id: string; title: string };
+
+// The subscribe page's: "Prenumerationer", its plans, each scrolled to
+export function SubscribeSubmenu({
+  plans,
+  onJump,
+}: {
+  plans: NavPlan[];
+  // Called on a click (the mobile menu closes)
+  onJump?: () => void;
+}) {
+  const t = useTranslations("Checkout");
+  const jump = (id: string) => {
+    onJump?.();
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  if (!plans.length) return null;
+  return (
+    <div className={WRAP}>
+      <Section label={t("plansTitle")} defaultOpen>
+        {plans.map((plan) => (
+          <li key={plan._id}>
+            <button
+              type="button"
+              onClick={() => jump(`plan-${plan._id}`)}
+              className={`${LINK} cursor-pointer text-left text-2`}
+            >
+              {plan.title}
+            </button>
+          </li>
+        ))}
+      </Section>
     </div>
   );
 }

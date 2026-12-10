@@ -8,15 +8,15 @@ import { urlFor } from "@/lib/sanity/image";
 import { articleTitle } from "@/lib/articleTitle";
 import { cn } from "@/lib/utils";
 import { tileColor } from "./ArticleTile";
-import {
-  BOX_LOOK,
-  CAPTION_LOOK,
-  COVER_BOX,
-  IMAGE_LOOK,
-} from "./ShopCover";
+import Ticker from "./Ticker";
+import { IMAGE_LOOK, ISSUE_BOX } from "./ShopCover";
+
+// An article's or a series' image box: the shop covers' (ISSUE_BOX), every
+// image equally far in: 80px (mobile 40px)
+export const ARTICLE_BOX = cn(ISSUE_BOX, "p-10 lg:p-20");
 
 // One article in the articles grid, as a shop cover (ShopCover): its cover
-// image in a grey square, the article's colour in its place when
+// image in a grey box, the article's colour in its place when
 // it has no image; linking to the article. Below it, as the shop's
 // caption: the title (a ticker if too long) and "Läs nu"
 export default function ArticleCover({
@@ -34,16 +34,8 @@ export default function ArticleCover({
   const title = articleTitle(article.title);
   const href = `/articles/${article.slug.current}`;
   return (
-    <div className={cn("group flex flex-col gap-5 lg:gap-0 w-auto", className)}>
-      <Link
-        href={href}
-        aria-label={title}
-        className={cn(
-          COVER_BOX,
-          "w-full overflow-visible hover:opacity-90",
-          BOX_LOOK,
-        )}
-      >
+    <div className={cn("group flex flex-col gap-5 w-auto", className)}>
+      <Link href={href} aria-label={title} className={ARTICLE_BOX}>
         <CoverImage
           image={article.coverImage}
           alt={article.coverImage?.alt ?? title}
@@ -54,7 +46,7 @@ export default function ArticleCover({
       <CoverCaption title={title} rightClassName="hidden lg:block">
         <Link
           href={href}
-          className="normal-case tracking-wide underline-offset-4 hover:underline"
+          className="normal-case underline-offset-4 hover:underline"
         >
           {t("readNow")}
         </Link>
@@ -75,12 +67,7 @@ export function CoverImage({
   color: string;
 }) {
   if (!image?.asset)
-    return (
-      <span
-        aria-hidden
-        className={cn("block w-full h-full", color)}
-      />
-    );
+    return <span aria-hidden className={cn("block w-full h-full", color)} />;
   return (
     <Image
       src={urlFor(image).width(1200).url()}
@@ -96,9 +83,9 @@ export function CoverImage({
   );
 }
 
-// A cover's caption, as the shop's: the title (text-2 small capitals,
-// wrapping onto more lines if long), then on the right, in the theme's colour
-// (small capitals, swashes), `children` ("Läs nu", "Serie · 3 artiklar")
+// A cover's caption, as the shop's (ShopCover): the title on one line (a
+// ticker if too long), then at the row's right end, on mobile below the
+// title, in the theme's colour `children` ("Läs nu", "Serie · 3 artiklar")
 export function CoverCaption({
   title,
   children,
@@ -110,27 +97,17 @@ export function CoverCaption({
   rightClassName?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col justify-start items-start gap-0 text-foreground",
-        CAPTION_LOOK,
-      )}
-    >
-      {/* The title, then below it the right-hand part ("Läs nu", "Serie
-          · 3 artiklar"), lined up with it */}
-      <div className="flex w-full min-w-0 flex-col items-start gap-y-1">
-        {/* The title, wrapping onto more lines as needed */}
-        <h3 className="min-w-0 pl-5 text-left font-baskervilleNeoText text-2 tracking-normal [font-variant-caps:all-small-caps] break-words">
-          {title}
-        </h3>
-        <div
-          className={cn(
-            "pl-5 font-baskervilleNeoText text-2 tracking-wide text-primary [font-variant-caps:all-small-caps] [font-feature-settings:'swsh'_1]",
-            rightClassName,
-          )}
-        >
-          {children}
-        </div>
+    // 20px in on both sides, 20px below the cover (the tile's gap)
+    <div className="flex w-full min-w-0 flex-col px-5 font-baskervilleNeoText text-2 text-foreground lg:flex-row lg:items-baseline lg:gap-x-9">
+      <h3 className="min-w-0 text-left lg:flex-1">
+        <Ticker
+          text={title}
+          align="left"
+          className="font-baskervilleNeoText text-2"
+        />
+      </h3>
+      <div className={cn("shrink-0 text-primary", rightClassName)}>
+        {children}
       </div>
     </div>
   );

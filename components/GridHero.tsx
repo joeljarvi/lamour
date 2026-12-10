@@ -27,6 +27,9 @@ export default function GridHero({
   belowImageAt,
   hideTitleCell = false,
   titleCellAt,
+  titleClassName,
+  tagClassName,
+  bylineClassName,
   rowThree,
   rowThreeAt = "lg:mt-10 lg:col-start-3 lg:col-span-3 lg:row-start-2",
   className,
@@ -42,8 +45,8 @@ export default function GridHero({
   byline?: React.ReactNode;
   // Under the title, 20px down (the home hero's text)
   note?: React.ReactNode;
-  // An article's: `tag`, the title and `byline` in one cell, the image
-  // with a border, the hero a screen tall
+  // An article's: `tag`, the title and `byline` in one cell, the hero
+  // a screen tall
   stacked?: boolean;
   // The large title (default on)
   bigTitle?: boolean;
@@ -60,6 +63,11 @@ export default function GridHero({
   // Where the title's cell sits on desktop (default cols 1–6, row 1; 6
   // columns wide)
   titleCellAt?: string;
+  // The title's size (in place of the default)
+  titleClassName?: string;
+  // Stacked: the size of `tag` and of `byline` (in place of the defaults)
+  tagClassName?: string;
+  bylineClassName?: string;
   // Below the rest (a series' articles on mobile), the full width on
   // mobile; placed by `rowThreeAt` on desktop
   rowThree?: React.ReactNode;
@@ -88,20 +96,26 @@ export default function GridHero({
           <div
             className={`col-start-1 col-span-4 flex flex-col gap-5 ${titleCellAt ?? "lg:col-start-1 lg:col-span-6 lg:row-start-1"}`}
           >
-            {/* Stacked: the series above the title, 8px */}
-            <div className="flex flex-col gap-2">
-              {stacked && tag && <p className="text-2 lg:text-6">{tag}</p>}
+            {/* Stacked: the series right above the title (no gap); the author 20px below */}
+            <div className="flex flex-col gap-0">
+              {stacked && tag && (
+                <p className={tagClassName ?? "text-2 lg:text-6"}>{tag}</p>
+              )}
               {/* text-6 on desktop (an article's, as its series: text-2 on
-                  mobile) */}
-              <p className={stacked ? "text-2 lg:text-6" : "lg:text-6"}>{title}</p>
+                  mobile), unless `titleClassName` */}
+              <p className={titleClassName ?? (stacked ? "text-2 lg:text-6" : "lg:text-6")}>
+                {title}
+              </p>
             </div>
             {note}
-            {stacked && byline && <div className="text-2 lg:text-4">{byline}</div>}
+            {stacked && byline && (
+              <div className={bylineClassName ?? "text-2 lg:text-4"}>{byline}</div>
+            )}
           </div>
         )}
 
         {/* The image: first on mobile (cols 1–3; an article's cols 1–2,
-            with a border, 20px above the series; a series', 20px above its
+            20px above the series; a series', 20px above its
             title (`belowImageAt`): the grid's 40px gap less 20px) */}
         {!!image?.asset && (
           <div
@@ -113,7 +127,7 @@ export default function GridHero({
               width={1200}
               height={1600}
               sizes="(min-width: 1024px) 17vw, 75vw"
-              className={`block w-full h-auto ${stacked ? "border border-foreground" : ""}`}
+              className="block w-full h-auto"
               priority
             />
             {belowImage && !belowImageAt && (

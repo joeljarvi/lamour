@@ -2,8 +2,10 @@ import ColorTheme from "@/components/ColorTheme";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import ShopClient from "@/components/ShopClient";
-import HomeHero from "@/components/HomeHero";
-import { randomMediaImage } from "@/lib/randomMediaImage";
+import { ShopBarBackground } from "@/components/DiscountBanner";
+import GridAddress from "@/components/GridAddress";
+import PageHero from "@/components/PageHero";
+import { getHeroPage } from "@/lib/heroPages";
 import IntroCard from "@/components/IntroCard";
 import JustifyLetters from "@/components/JustifyLetters";
 import HeroGrid from "@/components/HeroGrid";
@@ -24,12 +26,11 @@ export default async function Home({
 }) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
+  // Hero Pages in Sanity (Shop / Home page)
+  const { show, ...hero } = await getHeroPage("shop", locale);
   // The hero's background, Hero Media in Sanity, is off for now; to bring
   // it back: client.fetch<BackgroundMediaData>(backgroundMediaQuery,
   // { id: "heroMedia" }) and render BackgroundMedia in the hero
-
-  // A random image from the Media Library for the hero
-  const heroImage = await randomMediaImage();
 
   return (
     <div className="theme-redwine relative flex flex-col mt-0  px-0 ">
@@ -40,16 +41,12 @@ export default async function Home({
         aria-hidden
         className="pointer-events-none absolute inset-x-0 hidden top-0 h-[50vh] bg-linear-to-b from-secondary to-transparent"
       />
-      <HomeHero
-        // Hidden for now
-        hidden
-        image={heroImage}
-        // "Affär ☟": down to the shop's grid
-        jump={{
-          label: locale === "sv" ? "Affär" : "Shop",
-          target: "shop-grid",
-        }}
-      />
+      {/* The discount banner is hidden for now; to bring it back: render
+          <DiscountBanner /> here, and put its height (2rem) back where
+          "banner hidden" is noted (LLNav, PageHero, DiscountBanner) */}
+      {show && <PageHero page="shop" {...hero} />}
+      <GridAddress />
+      <ShopBarBackground />
       <ShopClient />
     </div>
   );

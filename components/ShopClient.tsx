@@ -239,11 +239,11 @@ export default function ShopClient() {
               filtered): the heading and the filter controls side by side
               above, the issues in all four columns below */}
           {/* id: the home hero's "Affär ☟" scrolls here */}
-          <section id="shop-grid" className="mt-30">
+          <section id="shop-grid" className="mt-30 lg:mt-0">
             {/* The line above the section, sticking right below the navbar
                 while the section is on screen (the heading 12px under it) */}
 
-            <div className=" pt-3 flex flex-col gap-3">
+            <div className="pt-3 lg:pt-0 flex flex-col gap-3">
               {/* One row: the heading, then the search, "Medverkande ❦
                 Titlar" and "Rensa filter" (the list they open below
                 them) */}
@@ -492,8 +492,9 @@ export default function ShopClient() {
                   "Rensa filter" */}
               <ActiveFilters filters={activeFilters} onClear={clearAll} />
               {/* Two issues a row on mobile; on desktop three, from
-                  --nav-room to 80px from the right */}
-              <ul className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-3 lg:gap-x-10 -mx-3 px-5 lg:px-10 lg:pl-(--nav-room) lg:pr-20 mb-20 list-none">
+                  --nav-room (right of the menu), 40px in on the right; 20px around and between them (desktop: from the
+                  page's top) */}
+              <ul className="grid grid-cols-2 gap-5 lg:grid-cols-3 -mx-3 p-5 lg:pr-10 lg:pl-(--nav-room) list-none">
                 {issuesAz.map((issue) => (
                   <li key={issue._id}>
                     <ShopCover issue={issue} />

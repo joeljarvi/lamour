@@ -7,10 +7,17 @@ import {
 import localFont from "next/font/local";
 import "../globals.css";
 import LLNav from "@/components/LLNav";
+import type { NavPlan } from "@/components/NavSubmenu";
 import CartDrawer from "@/components/CartDrawer";
 import Footer from "@/components/Footer";
 import { client } from "@/lib/sanity/client";
-import { issuesQuery, articlesQuery, seriesQuery } from "@/lib/sanity/queries";
+import { getHeroesShown } from "@/lib/heroPages";
+import {
+  issuesQuery,
+  articlesQuery,
+  seriesQuery,
+  subscriptionPlansQuery,
+} from "@/lib/sanity/queries";
 import { IssuesProvider } from "@/lib/contexts/IssuesContext";
 import { QueueProvider } from "@/lib/contexts/QueueContext";
 import { ArticlesProvider } from "@/lib/contexts/ArticlesContext";
@@ -24,7 +31,6 @@ import { routing } from "@/i18n/routing";
 import BackgroundStripes from "@/components/BackgroundStripes";
 import DrunkFilter from "@/components/DrunkFilter";
 import PageReveal from "@/components/PageReveal";
-import CookieAccept from "@/components/CookieAccept";
 
 export const revalidate = 3600;
 
@@ -229,12 +235,17 @@ export default async function RootLayout({
   let issues: Issue[] = [];
   let articles: Article[] = [];
   let series: Series[] = [];
+  let plans: NavPlan[] = [];
+
+  // Which pages have their hero (Hero Pages in Sanity)
+  const heroes = await getHeroesShown(locale);
 
   try {
-    [issues, articles, series] = await Promise.all([
+    [issues, articles, series, plans] = await Promise.all([
       client.fetch(issuesQuery),
       client.fetch(articlesQuery),
       client.fetch(seriesQuery),
+      client.fetch(subscriptionPlansQuery),
     ]);
   } catch {
     // Sanity not yet configured
@@ -258,7 +269,7 @@ export default async function RootLayout({
             <IssuesProvider issues={issues}>
               <ArticlesProvider articles={articles} series={series}>
                 <QueueProvider>
-                  <LLNav />
+                  <LLNav plans={plans} heroes={heroes} />
                   {/* The page's content: revealed after the wordmark,
                       before the navigation (PageReveal) */}
                   <div data-reveal-part="content">
@@ -273,7 +284,7 @@ export default async function RootLayout({
           </CartProvider>
           {/* "Drunk filter" toggle, bottom right, on every page */}
           <DrunkFilter />
-          <CookieAccept />
+          {/* The cookie bar is off for now: <CookieAccept /> */}
         </NextIntlClientProvider>
       </body>
     </html>

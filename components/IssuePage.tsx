@@ -13,12 +13,12 @@ import { useTranslations } from "next-intl";
 import { urlFor } from "@/lib/sanity/image";
 import { useCart } from "@/lib/contexts/CartContext";
 import { type Issue } from "@/lib/contexts/IssuesContext";
-import { issueNumberLabel, issueTitle } from "@/lib/issueTitle";
+import { issueNumberLabel, issueTitle, issueTitleCase } from "@/lib/issueTitle";
 import { splitNames } from "@/lib/splitNames";
 import SanityPortableText from "@/components/SanityPortableText";
 import { Button } from "./ui/button";
 import { useProductInfo } from "./IssueInfo";
-import { COVER_BOX, COVER_IN_BOX } from "./ShopCover";
+import { ISSUE_BOX, ISSUE_IMAGE, issueCoverStyle } from "./ShopCover";
 import { PDP_CLOSE } from "@/lib/pdpEvents";
 import { cn } from "@/lib/utils";
 
@@ -43,7 +43,6 @@ export default function IssuePage({
   onExited?: () => void;
 }) {
   const t = useTranslations("Issue");
-  const tCart = useTranslations("Cart");
   const { addToCart } = useCart();
   const scrollRef = useRef<HTMLDivElement>(null);
   // Another issue picked from the titles list, shown in place of the one
@@ -222,7 +221,9 @@ export default function IssuePage({
             onTouchCancel={onTouchEnd}
             className="relative flex-1 min-h-0 overflow-y-auto"
           >
-            {/* Mobile: four columns: the cover (cols 1–3), the number and
+            {/* 20px in on every side (mobile: the navbar's room above, and
+                below that of the fixed "Lägg i korg").
+                Mobile: four columns: the cover (cols 1–4), the number and
                 title (8px apart) below it, the price right below them, 40px
                 on the description and product details (cols 1–4), "Lägg i
                 korg" fixed along the screen's bottom; then the other
@@ -234,29 +235,35 @@ export default function IssuePage({
                          3–5), "Andra titlar" (col 11)
                   row 2: the price and the information (cols 3–5), the
                          other titles (cols 11–12)
-                and the cover in cols 7–9 down both rows
                 and the cover in cols 5–8 down both rows. Stacked on
                 mobile */}
-            <div className="relative pt-15 lg:pt-40 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5  px-5 lg:px-10 pb-40 lg:pb-10 font-baskervilleNeoText text-2 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-10 lg:h-dvh lg:items-start">
+            <div className="relative pt-15 lg:p-5 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5  px-5 pb-40 font-baskervilleNeoText text-2 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-10 lg:h-dvh lg:items-start">
               {/* The number, title and price, and the information below
                   them: on mobile each in its own place (contents); on
-                  desktop together in cols 9–12, down both rows, at the
-                  bottom right, right-aligned (the cover in cols 5–8 beside
-                  them) */}
-              <div className="contents lg:col-start-9 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:flex lg:flex-col lg:gap-10 lg:justify-end lg:items-end lg:text-right lg:self-stretch lg:min-h-0">
-                {/* The number and title side by side, 8px apart, the price 8px
-                  below: below the cover on mobile; desktop: cols 9–12, row 1 */}
-                <div className="order-2 col-start-1 col-span-4 flex flex-col gap-2 [font-variant-caps:all-small-caps] lg:w-full lg:items-start lg:text-left lg:order-none lg:col-start-9 lg:col-span-4 lg:row-start-1">
-                  <div className="flex items-baseline gap-x-2">
-                    <p>{issueNumberLabel(issue)}</p>
-                    <h1>{issueTitle(issue.title)}</h1>
+                  desktop together in cols 9–12, in a column of the cover
+                  box's own shape and place (as wide, 3:4, at the bottom),
+                  so the number and title are level with its top and "Lägg i
+                  korg" with its bottom */}
+              <div className="contents lg:col-start-9 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:flex lg:flex-col lg:gap-10 lg:justify-start lg:items-end lg:text-right lg:aspect-3/4 lg:max-h-full lg:self-end lg:min-h-0">
+                {/* The number, 20px, then the title; the price right below
+                  the number: below the cover on mobile; desktop: cols 9–12,
+                  at the top */}
+                {/* Styled as the shop's captions and the menu's list
+                    ("17. Babo Disco"). Desktop: pulled up by the room above
+                    the capitals in a text-2 line (0.3em), so their tops are
+                    level with the cover box's top */}
+                <div className="order-2 col-start-1 col-span-4 lg:-mt-[calc(0.3*var(--text-2))] lg:w-full lg:text-left lg:order-none lg:col-start-9 lg:col-span-4 lg:row-start-1">
+                  <div className="flex items-baseline gap-x-5">
+                    <p className="shrink-0">
+                      {issueNumberLabel(issue, { hash: false })}.
+                    </p>
+                    <h1 className="min-w-0">{issueTitleCase(issue.title)}</h1>
                   </div>
-                  {/* The price, 8px below */}
-                  <p>
+                  <p className="text-neutral-950">
                     {soldOut
                       ? t("soldOut")
                       : issue.price != null
-                        ? `${issue.price} SEK`
+                        ? `${issue.price} kr`
                         : null}
                   </p>
                 </div>
@@ -265,7 +272,7 @@ export default function IssuePage({
                   description and details scrolling themselves if taller),
                   "Lägg i korg" at its bottom. Mobile: in the flow, the
                   button fixed along the screen's bottom */}
-                <div className="order-3 col-start-1 col-span-4 mt-5 flex flex-col items-start gap-10 lg:items-end lg:mt-0 lg:order-none lg:pb-0 lg:col-start-9 lg:col-span-4 lg:row-start-2 lg:min-h-0 lg:self-stretch lg:overflow-hidden">
+                <div className="order-3 col-start-1 col-span-4 mt-5 flex flex-col items-start gap-10 lg:items-end lg:mt-0 lg:order-none lg:pb-0 lg:col-start-9 lg:col-span-4 lg:row-start-2 lg:min-h-0 lg:flex-1 lg:justify-between lg:self-stretch lg:overflow-hidden">
                   {/* The description and product details scroll on their own
                     (desktop), between the price row and "Lägg i korg", which
                     stay put */}
@@ -279,7 +286,8 @@ export default function IssuePage({
                       setInfoScrolled(e.currentTarget.scrollTop > 0)
                     }
                     data-scrolled={infoScrolled || undefined}
-                    className="flex w-full flex-col items-start gap-6 lg:items-end lg:min-h-0 lg:shrink lg:overflow-y-auto scrollbar-none before:hidden lg:before:block before:sticky before:top-0 before:z-10 before:w-full before:h-6 before:-mb-2 before:opacity-0 before:transition-opacity data-[scrolled]:before:opacity-100 before:shrink-0 before:pointer-events-none before:bg-linear-to-b before:from-background before:to-transparent after:hidden lg:after:block after:sticky after:bottom-0 after:z-10 after:w-full after:h-6 after:-mt-12 after:shrink-0 after:pointer-events-none after:bg-linear-to-t after:from-background after:to-transparent">
+                    className="flex w-full flex-col items-start gap-6 lg:items-end lg:min-h-0 lg:shrink lg:overflow-y-auto scrollbar-none before:hidden lg:before:block before:sticky before:top-0 before:z-10 before:w-full before:h-6 before:-mb-2 before:opacity-0 before:transition-opacity data-[scrolled]:before:opacity-100 before:shrink-0 before:pointer-events-none before:bg-linear-to-b before:from-background before:to-transparent after:hidden lg:after:block after:sticky after:bottom-0 after:z-10 after:w-full after:h-6 after:-mt-12 after:shrink-0 after:pointer-events-none after:bg-linear-to-t after:from-background after:to-transparent"
+                  >
                     {issue.description && (
                       <div className="text-2 font-baskervilleNeoText flex flex-col [&_p]:hyphens-auto [&_p]:text-2">
                         <SanityPortableText value={issue.description} />
@@ -334,7 +342,7 @@ export default function IssuePage({
                                   key={row.label}
                                   className="grid grid-cols-4 gap-x-3"
                                 >
-                                  <dt className="col-span-1 text-neutral-600">
+                                  <dt className="col-span-1 text-left text-neutral-600">
                                     {row.label}
                                   </dt>
                                   <dd className="col-span-3">
@@ -396,46 +404,28 @@ export default function IssuePage({
                     </div>
                   </div>
 
-                  {/* "Lägg i korg": at the bottom right of the column, as wide
-                    as its text (desktop); along the screen's bottom
-                    (mobile) */}
-                  {/* Desktop: "Fortsätt handla" (closes the page, back to
-                    the shop) above "Lägg i korg", 8px apart, both the
-                    column's full width */}
-                  <div className="contents lg:flex lg:flex-col lg:w-full lg:gap-2">
-                    <Button
-                      variant="default"
-                      size="pill"
-                      onClick={onClose}
-                      className="hidden h-10 border border-primary text-primary lg:inline-flex lg:w-full lg:px-5"
-                    >
-                      {tCart("continueShopping")}
-                    </Button>
-                    <Button
-                      variant="primary"
-                      size="pill"
-                      disabled={soldOut}
-                      onClick={handleAddToCart}
-                      className="fixed bottom-3 inset-x-3 z-10 h-10 w-auto bg-primary text-secondary lg:static lg:w-full lg:px-5"
-                    >
-                      {soldOut ? t("soldOut") : t("addToCart")}
-                    </Button>
-                  </div>
+                  {/* "Lägg i korg": at the bottom of the column, its full
+                    width (desktop); along the screen's bottom (mobile) */}
+                  <Button
+                    variant="primary"
+                    size="pill"
+                    disabled={soldOut}
+                    onClick={handleAddToCart}
+                    className="fixed bottom-5 inset-x-5 z-10 h-10 w-auto bg-primary text-secondary lg:static lg:w-full lg:px-5"
+                  >
+                    {soldOut ? t("soldOut") : t("addToCart")}
+                  </Button>
                 </div>
               </div>
 
-              {/* The cover in a box as in the shop (ShopCover's), 3:4 on
-                mobile; on desktop cols 6–10 down both rows, the cover its
-                full width, its height its own (shrunk to fit if taller),
-                at the top of the box 20px down, so one cover doesn't
-                scroll */}
+              {/* The cover in the same box as in the shop (ISSUE_BOX): all
+                four columns on mobile; on desktop cols 5–8, at the bottom,
+                lower than 3:4 only if the screen is too short for it */}
               <div
                 className={cn(
-                  COVER_BOX,
-                  // Its shape the cover's own (no fixed ratio). Desktop: as
-                  // tall as the page area (both rows), the cover filling
-                  // that height, its width following
-                  "order-1 col-start-1 col-span-3 aspect-auto h-auto bg-background lg:order-none lg:col-start-5 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:h-full lg:self-stretch lg:items-start lg:overflow-visible lg:pt-0",
+                  ISSUE_BOX,
+                  // Not a link: no border on hover
+                  "order-1 col-start-1 col-span-4 hover:border-transparent lg:order-none lg:col-start-5 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:max-h-full lg:self-end",
                 )}
               >
                 {mainImage?.asset ? (
@@ -446,21 +436,24 @@ export default function IssuePage({
                     width={1600}
                     height={2200}
                     sizes="(min-width: 1024px) 33vw, 100vw"
-                    className={cn(
-                      COVER_IN_BOX,
-                      // Mobile: the box's full width, its height following.
-                      // Desktop: the box's full height, its width following
-                      // (the image's own ratio, nothing cut)
-                      "w-full h-auto max-w-full object-contain lg:h-full lg:w-auto lg:max-w-full",
-                    )}
+                    className={ISSUE_IMAGE}
+                    // The cover to scale, as in the shop; the other images
+                    // as large as fits
+                    style={
+                      mainImage._key === "cover"
+                        ? issueCoverStyle(issue)
+                        : ({ "--cover-h": "100%" } as React.CSSProperties)
+                    }
                     priority
                   />
                 ) : null}
               </div>
 
-              {/* More than one image: small square previews, bottom left
+              {/* More than one image: small square previews (40px, as tall as
+                  "Lägg i korg"), bottom left
                   (desktop: cols 1–4, at the bottom of the page area; mobile:
-                  below the cover). Clicking one shows it in the cover's place */}
+                  below the cover). Clicking one shows it in the cover's place;
+                  the others are blurred (sharp on hover) */}
               <ul className="order-1 col-start-1 col-span-4 flex flex-wrap gap-5 list-none lg:order-none lg:col-start-1 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:self-end">
                 {images.map((img, i) => (
                   <li key={img._key}>
@@ -469,7 +462,7 @@ export default function IssuePage({
                       onClick={() => setShown({ id: issue._id, index: i })}
                       aria-pressed={i === shownIndex}
                       aria-label={img.alt ?? issueTitle(issue.title)}
-                      className="block size-14 aspect-square cursor-pointer overflow-hidden bg-neutral-300 transition-opacity hover:opacity-50 aria-pressed:outline aria-pressed:outline-1 aria-pressed:outline-foreground aria-pressed:outline-offset-2"
+                      className="group/preview block size-10 aspect-square cursor-pointer overflow-hidden bg-neutral-300"
                     >
                       <Image
                         src={urlFor(img)
@@ -480,8 +473,8 @@ export default function IssuePage({
                         alt=""
                         width={160}
                         height={160}
-                        sizes="56px"
-                        className="size-full object-cover"
+                        sizes="40px"
+                        className="size-full object-cover blur-[2px] transition-[filter] duration-300 group-hover/preview:blur-none group-aria-pressed/preview:blur-none"
                       />
                     </button>
                   </li>
@@ -493,7 +486,7 @@ export default function IssuePage({
                     <li
                       key={`empty-${i}`}
                       aria-hidden
-                      className="size-14 aspect-square bg-neutral-300"
+                      className="size-10 aspect-square bg-neutral-300"
                     />
                   ),
                 )}

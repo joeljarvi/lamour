@@ -10,7 +10,7 @@ import { articleTitle } from "@/lib/articleTitle";
 import { Link, useRouter } from "@/i18n/navigation";
 
 // A series' page: a hero as an article's (GridHero, on the 12 columns):
-// "Serie", the series' image, its title, its about text below the title.
+// "Serie", its title, its about text below the title (no cover).
 // Then the articles page's filters and grid, with only
 // this series' articles
 export default function SeriesPageClient({ slug }: { slug: string }) {
@@ -32,23 +32,23 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
           "Artiklar" */}
       <ArticlesMenu pathname={`/articles/series/${slug}`} />
       {/* The hero, as an article's (GridHero): "Serier" (to the articles
-          page), the title and its about text below it, the image */}
+          page), the title and its about text below it */}
       <GridHero
         title={current.title}
-        // The title and its about text under the cover (cols 7–9), not in
+        // The title and its about text as an item of their own, not in
         // a column of their own
         hideTitleCell
-        // Desktop, as an article's: the cover in cols 5–6, the title and
-        // its about text under it (cols 5–8, left-aligned, 40px down); the hero
+        // Desktop: on the top bar's 12 columns; no cover; the title and its
+        // about text (text-2, left-aligned, cols 4–9, 20px apart); the hero
         // as tall as that
         className="lg:flex lg:flex-col"
-        gridClassName="lg:flex-1 lg:gap-x-10! lg:grid-rows-[auto_1fr]! lg:pt-40!"
-        belowImageAt="lg:col-start-5 lg:col-span-6 lg:row-start-2 lg:self-start lg:text-left"
+        gridClassName="lg:flex-1 lg:gap-x-3! lg:gap-y-5! lg:pr-5! lg:grid-rows-[auto_1fr]! lg:pt-40!"
+        belowImageAt="lg:col-start-4 lg:col-span-6 lg:row-start-1 lg:self-start lg:text-left"
         belowImage={
-          <div className="flex flex-col gap-5 lg:gap-10">
-            {/* text-1 on mobile, the title and its text, 20px apart */}
-            <p className="text-1 lg:text-6">{current.title}</p>
-            {text && <p className="hyphens-auto text-1 lg:text-4">{text}</p>}
+          <div className="flex flex-col gap-5">
+            {/* text-2, the title and its text, 20px apart */}
+            <p className="text-2">{current.title}</p>
+            {text && <p className="hyphens-auto text-2">{text}</p>}
           </div>
         }
         // Bottom left (cols 1–4, at the bottom of the cover's rows): its
@@ -71,7 +71,7 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
                   <p className="lg:text-6">{current.title}</p>
                   {text && <p className="hyphens-auto">{text}</p>}
                 </div>
-                <ul className="flex flex-col list-none text-1">
+                <ul className="flex flex-col list-none text-2">
                   {inSeries.map((a) => (
                     <li key={a._id}>
                       <Link
@@ -84,7 +84,7 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
                   ))}
                 </ul>
               </div>
-              <div className="flex flex-wrap items-baseline gap-x-5 text-1">
+              <div className="flex flex-wrap items-baseline gap-x-5 text-2">
                 <span>{t("partsCount", { count: inSeries.length })}</span>
                 <Link
                   href={`/articles/${inSeries[0].slug.current}`}
@@ -108,9 +108,6 @@ export default function SeriesPageClient({ slug }: { slug: string }) {
           )
         }
         bigTitle={false}
-        // The image in cols 5–6, at the top
-        imageAt="lg:col-[5/span_2]! lg:row-start-1! lg:row-span-1!"
-        image={current.coverImage}
         alt={current.title}
       />
       {/* The filters and the grid of its articles: desktop only (on

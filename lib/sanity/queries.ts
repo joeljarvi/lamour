@@ -153,6 +153,13 @@ export const subscriptionPlanQuery = groq`*[_type == "subscriptionPlan" && _id =
   zone
 }`;
 
+// Each page's hero, on or off, and its texts (lib/heroPages)
+export const heroPagesQuery = groq`*[_id == "heroPages"][0] {
+  shop,
+  articles,
+  subscribe
+}`;
+
 // The text under the logo in each page's hero (Hero Texts in Sanity)
 export const heroTextsQuery = groq`*[_id == "heroTexts"][0] {
   home,

@@ -34,6 +34,10 @@ export async function POST(request: NextRequest) {
     if (slug) revalidate(`/articles/${slug}`);
   } else if (type === "author") {
     if (slug) revalidate(`/authors/${slug}`);
+  } else if (type === "heroPages") {
+    // Every page: the menu's place on the home page depends on its hero
+    // (the layout)
+    routing.locales.forEach((locale) => revalidatePath(`/${locale}`, "layout"));
   } else if (type === "heroTexts") {
     // Every page with a hero
     ["/", "/articles", "/about", "/subscribe"].forEach(revalidate);

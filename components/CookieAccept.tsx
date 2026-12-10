@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
+import { usePathname } from "@/i18n/navigation";
 import { Button } from "./ui/button";
 
 // Where the visitor's answer is kept in the browser
@@ -27,7 +28,8 @@ const OPTION =
   "w-auto font-baskervilleNeoText text-1 text-secondary hover:underline underline-offset-4";
 
 // The cookie bar: a dark strip along the bottom of the screen, sliding up
-// once the page has revealed and staying until the visitor
+// once the page has revealed (on the home page: once scrolled down to the
+// shop, past its first screen) and staying until the visitor
 // answers (saved in the browser for scripts to check). "Det är OK"
 // accepts, "Nej, tack." declines, "Vadå kakor?" shows what they are in
 // its place
@@ -42,30 +44,38 @@ export default function CookieAccept() {
   const [explain, setExplain] = useState(false);
 
   // The page revealed: PageReveal's last step (html[data-reveal] = 3; at
-  // once on a page without it)
+  // once on a page without it); on the home page also scrolled to the shop,
+  // a screen down (PageHero). Once only: it stays from then on
+  const onHome = usePathname() === "/";
   useEffect(() => {
+    if (revealed) return;
     const root = document.documentElement;
     const ready = () => {
       const step = root.getAttribute("data-reveal");
-      return step === null || Number(step) >= 3;
+      const hero = document.querySelector<HTMLElement>("[data-own-reveal]");
+      const atShop =
+        !onHome || !hero || window.scrollY >= hero.offsetHeight - 33;
+      return atShop && (step === null || Number(step) >= 3);
     };
     if (ready()) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setRevealed(true);
       return;
     }
-    const observer = new MutationObserver(() => {
-      if (ready()) {
-        setRevealed(true);
-        observer.disconnect();
-      }
-    });
+    const check = () => {
+      if (ready()) setRevealed(true);
+    };
+    const observer = new MutationObserver(check);
     observer.observe(root, {
       attributes: true,
       attributeFilter: ["data-reveal"],
     });
-    return () => observer.disconnect();
-  }, []);
+    window.addEventListener("scroll", check, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", check);
+    };
+  }, [revealed, onHome]);
 
   function answer(consent: CookieConsent) {
     try {

@@ -1,0 +1,139 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { Link } from "@/i18n/navigation";
+import { useTyped } from "@/lib/useTyped";
+
+// A piece of the title, with `href` a link
+export type TitlePart = { text: string; href?: string };
+
+// The large title's height at most, as a share of the screen's (75vh)
+const TITLE_SHARE = 0.75;
+
+// The large pink titles' text
+const LARGE_TITLE =
+  "text-center text-balance font-baskervilleNeoText text-[clamp(32px,10vw,128px)] leading-none font-bold tracking-[0.2em] text-[#FB4AE7] [font-variant-caps:all-small-caps]";
+
+// The large title made smaller when it's too long for the screen: from its
+// own size (its classes) down to the largest where all its lines fit in
+// TITLE_SHARE of the screen's height and no word is wider than its box.
+// Again when the window resizes and once the fonts load
+function useFitTitle(ref: React.RefObject<HTMLElement | null>, title: string) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.fontSize = "";
+      const fits = () =>
+        el.offsetHeight <= window.innerHeight * TITLE_SHARE &&
+        el.scrollWidth <= el.clientWidth;
+      if (fits()) return;
+      let low = 12;
+      let high = Math.floor(parseFloat(getComputedStyle(el).fontSize));
+      while (low < high) {
+        const mid = Math.ceil((low + high) / 2);
+        el.style.fontSize = `${mid}px`;
+        if (fits()) low = mid;
+        else high = mid - 1;
+      }
+      el.style.fontSize = `${low}px`;
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [ref, title]);
+}
+
+// A large pink title over a page (an article's, the home page's), in the
+// middle of its first screen, scrolling away with it: placed against the
+// nearest positioned box, which starts at the page's top. Under the
+// menu (z-90) unless `overMenu`; clicks pass through it (but for its links). 128px from 1280px
+// up, smaller on narrower screens and when it's long (useFitTitle);
+// desktop: columns 3–10 of the top bar's 12, where it wraps. The padding
+// on the left evens out the tracking after the last letter, so it's centred
+export default function OverlayTitle({
+  children,
+  as: Tag = "p",
+  typeAfter,
+  onTyped,
+  overMenu = false,
+  "aria-hidden": ariaHidden,
+}: {
+  // The title, or its pieces (some of them links)
+  children: string | TitlePart[];
+  as?: "p" | "h1";
+  // Typed out letter by letter, starting this long (ms) after the page
+  // opens; not given: there at once
+  typeAfter?: number;
+  // Called once all of it is typed out
+  onTyped?: () => void;
+  // Over the menu (z-90), not under it; still below the cart (z-100).
+  // Desktop only: the mobile menu fills the screen
+  overMenu?: boolean;
+  "aria-hidden"?: boolean;
+}) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const parts = typeof children === "string" ? [{ text: children }] : children;
+  const title = parts.map(({ text }) => text).join("");
+  useFitTitle(ref, title);
+  const typed = useTyped(title.length, typeAfter);
+  const done = typeAfter != null && typed >= title.length;
+  useEffect(() => {
+    if (done) onTyped?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done]);
+  // A piece's letters, from its place in the title (`from`). The ones not
+  // typed yet there but unseen, so the lines and the size are the finished
+  // title's from the start. Two numbers with a dash ("22-23") are kept on
+  // one line
+  const letters = (part: string, from: number) =>
+    part.split(/(\d+[-–]\d+)/).map((text, i, all) => {
+      const start = from + all.slice(0, i).join("").length;
+      const n = Math.max(0, typed - start);
+      return (
+        <span
+          key={`${start}-${i}`}
+          className={i % 2 === 1 ? "whitespace-nowrap" : ""}
+        >
+          {text.slice(0, n)}
+          {n < text.length && (
+            <span className="invisible">{text.slice(n)}</span>
+          )}
+        </span>
+      );
+    });
+  return (
+    <div
+      aria-hidden={ariaHidden}
+      className={`pointer-events-none absolute inset-x-0 top-0 ${overMenu ? "z-85 lg:z-95" : "z-85"} grid min-h-dvh grid-cols-4 items-center gap-x-3 px-5 lg:grid-cols-12 lg:pl-10`}
+    >
+      <Tag
+        ref={ref}
+        // Read out whole, also while it's being typed
+        aria-label={typeAfter != null ? title : undefined}
+        className={`col-span-4 min-w-0 lg:col-start-3 lg:col-span-8 pl-[0.2em] ${LARGE_TITLE}`}
+      >
+        {parts.map(({ text, href }, i) => {
+          const start = parts
+            .slice(0, i)
+            .reduce((sum, part) => sum + part.text.length, 0);
+          return href ? (
+            <Link
+              key={start}
+              href={href}
+              // An issue's page opens over the page (as from its cover)
+              scroll={!href.startsWith("/shop/")}
+              aria-label={text}
+              className="pointer-events-auto transition-opacity hover:opacity-50"
+            >
+              {letters(text, start)}
+            </Link>
+          ) : (
+            letters(text, start)
+          );
+        })}
+      </Tag>
+    </div>
+  );
+}

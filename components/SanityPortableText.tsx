@@ -12,6 +12,13 @@ function imageSize(value: any): { width: number; height: number } | null {
   return match ? { width: Number(match[1]), height: Number(match[2]) } : null;
 }
 
+// In the articles: an image (and its caption) at most two columns wide, as
+// the cover. Desktop: two of the top bar's 12 (40px in on the left, 20px on
+// the right, 12px apart); mobile: two of 4 (20px in, 12px apart)
+const IMAGE_COLUMNS =
+  "max-w-[calc((var(--page-w,100vw)-76px)/2+12px)] lg:max-w-[calc((var(--page-w,100vw)-192px)/6+12px)]";
+const IMAGE_SIZES = "(min-width: 1024px) 17vw, 50vw";
+
 // An image block from the body, with its caption (the image's alt text)
 // under it. With `innerClassName`, the image and caption sit in their own
 // box inside the figure (e.g. one that sticks while the figure scrolls).
@@ -23,6 +30,7 @@ function BodyImage({
   innerClassName,
   imageClassName = "",
   wide = false,
+  narrow = false,
   sizes,
 }: {
   value: any;
@@ -31,6 +39,8 @@ function BodyImage({
   // Extra classes for the image (e.g. a tighter height limit)
   imageClassName?: string;
   wide?: boolean;
+  // At most two columns wide (IMAGE_COLUMNS), the caption too
+  narrow?: boolean;
   sizes?: string;
 }) {
   const content = (
@@ -46,11 +56,12 @@ function BodyImage({
           // Centred in its box when scaled down (every category)
           "min-h-0 w-full h-auto max-h-dvh object-contain object-center",
           imageClassName,
+          narrow && IMAGE_COLUMNS,
         )}
       />
       {value.alt && (
         <figcaption
-          className={`w-full pt-3 font-baskervilleNeoText text-1 flex justify-between gap-6 ${wide ? "" : "text-left"}`}
+          className={`w-full pt-3 font-baskervilleNeoText text-1 flex justify-between gap-6 ${wide ? "" : "text-left"} ${narrow ? IMAGE_COLUMNS : ""}`}
         >
           {/* The image's number in the body: fig 1., fig 2.… */}
           {value._fig != null && (
@@ -80,7 +91,7 @@ function buildComponents(
   // Each footnote's number, by its key
   footnoteNumbers: Map<string, number> = new Map(),
 ): PortableTextComponents {
-  const normalAlign = category === "interview" ? "text-left" : "text-left";
+  const normalAlign = "text-left";
   return {
     block: {
       normal: ({ children, value }) => {
@@ -90,7 +101,7 @@ function buildComponents(
         const initial = (value as any)._initial ? "initial" : "";
         return (
           <p
-            className={`text-4 font-baskervilleNeoText text-justify text-neutral-800 ${normalAlign} ${indent} ${dropcap} ${initial}  mx-auto `}
+            className={`text-4 font-baskervilleNeoText text-neutral-800 ${normalAlign} ${indent} ${dropcap} ${initial}  mx-auto `}
           >
             {children}
           </p>
@@ -146,14 +157,16 @@ function buildComponents(
             className="w-full flex flex-col items-center"
             imageClassName="max-h-[60dvh]"
             wide
-            sizes="(min-width: 1024px) 50vw, 100vw"
+            narrow
+            sizes={IMAGE_SIZES}
           />
         ) : articleLayout ? (
-          // The text column's full width
+          // Centred in the text column
           <BodyImage
             value={value}
             className="w-full flex flex-col items-center"
-            sizes="(min-width: 1024px) 50vw, 100vw"
+            narrow
+            sizes={IMAGE_SIZES}
           />
         ) : (
           // A two-screen-tall frame; the image (with its caption) sticks
@@ -324,11 +337,11 @@ function sections(blocks: any[]): Section[] {
   return result.filter((s) => s.kind === "wide" || s.image || s.blocks.length);
 }
 
-// Desktop: the text in columns 5–10 of the 12 (40px apart, in a box 40px
-// in from the screen's sides: ArticleReader): four columns and gaps in,
-// six columns and five gaps wide
+// Desktop: the text in columns 4–9 of the top bar's 12 (12px apart, in a
+// box 40px in on the left and 20px on the right: ArticleReader): three
+// columns and gaps in, six columns and five gaps wide
 export const TEXT_COLUMNS =
-  "w-full mx-auto lg:mr-0 lg:ml-[calc((100%-440px)/12*4+160px)] lg:w-[calc((100%-440px)/12*6+200px)]";
+  "w-full mx-auto lg:mr-0 lg:ml-[calc((100%-132px)/4+36px)] lg:w-[calc((100%-132px)/2+60px)]";
 
 export default function SanityPortableText({
   value,
@@ -343,7 +356,7 @@ export default function SanityPortableText({
   // sticky images beside the text that follows them, staying centred in
   // view while it's read (on desktop half the width, alternating right and
   // left; on mobile above the text, pinned below the top bar); wide images
-  // full width between the text; inline images small in the text. The text
+  // on their own between the text (every image at most two columns wide); inline images small in the text. The text
   // is half the width on desktop, centred where there's no sticky image
   articleLayout?: boolean;
   // Large first letter, with the rest of the first word in tracked capitals
@@ -375,9 +388,7 @@ export default function SanityPortableText({
   // Interviews: everything in one column, one after another (flex-col):
   // the text half the width on desktop, centred, every image inline in it,
   // centred (whatever its placement in Sanity: no sticky or wide images)
-  // Desktop: the text in columns 5–10 of the 12 (40px apart, in a box 40px
-  // in from the screen's sides: ArticleReader): four columns and gaps in,
-  // six columns and five gaps wide
+  // Desktop: the text in columns 4–9 of the 12 (TEXT_COLUMNS)
   if (articleLayout && category === "interview" && Array.isArray(normalized)) {
     return (
       <section className={TEXT_COLUMNS}>
@@ -401,7 +412,8 @@ export default function SanityPortableText({
                 value={section.image}
                 className="w-full flex flex-col items-center"
                 wide
-                sizes="100vw"
+                narrow
+                sizes={IMAGE_SIZES}
               />
             );
           }
@@ -415,7 +427,7 @@ export default function SanityPortableText({
             </div>
           );
 
-          // No sticky image: the text alone, in columns 5–10
+          // No sticky image: the text alone, in columns 4–9
           if (!section.image) {
             return (
               <section key={i} className={TEXT_COLUMNS}>
@@ -444,7 +456,8 @@ export default function SanityPortableText({
                 value={section.image}
                 className={`sticky top-16 z-10 self-start w-full bg-background lg:top-0 lg:z-auto lg:h-dvh lg:bg-transparent flex flex-col items-center justify-center lg:row-start-1 ${left ? "lg:col-start-1" : "lg:col-start-2"}`}
                 imageClassName="max-h-[50dvh] lg:max-h-full"
-                sizes="(min-width: 1024px) 50vw, 100vw"
+                narrow
+                sizes={IMAGE_SIZES}
               />
               <div
                 className={`lg:row-start-1 ${left ? "lg:col-start-2" : "lg:col-start-1"}`}

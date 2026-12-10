@@ -1,22 +1,54 @@
 "use client";
 
-import { usePathname } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
+import DrunkToggle from "./DrunkToggle";
+import { LanguageSettings } from "./NavSubmenu";
 
-// Site footer, at the bottom of every page: just "L'Amour — La Mort",
-// large (text-9), in columns 2–4 of the 12 on desktop (the links are in
-// the nav and the fixed footer)
+const LINK = "underline-offset-4 hover:underline";
+
+// The bottom nav, the last thing on the page (scrolled down to), in a
+// column: "Logga in", "Om LL", "Kassa", "Villkor" (the first and last have
+// no pages yet: text until they do); below a gap the site's language and the
+// drunk filter. Desktop: below the menu (as wide, its text 20px in), on the
+// page's background and over the menu (z-90), so a long one goes under it
+// (not on an issue's page, which covers this one)
+function BottomNav({ over }: { over: boolean }) {
+  const t = useTranslations("Nav");
+  return (
+    <div
+      className={`flex w-full flex-col items-start gap-y-5 bg-background p-5 font-baskervilleNeoText text-1 text-foreground lg:w-[calc(var(--nav-room)-12px)] ${over ? "lg:relative lg:z-91" : ""}`}
+    >
+      <nav className="flex flex-col items-start">
+        <span>{t("login")}</span>
+        <Link href="/about" className={LINK}>
+          {t("about")}
+        </Link>
+        <Link href="/checkout" className={LINK}>
+          {t("toCheckout")}
+        </Link>
+        <span>{t("terms")}</span>
+      </nav>
+      <div className="flex flex-col items-start">
+        <LanguageSettings />
+        <DrunkToggle />
+      </div>
+    </div>
+  );
+}
+
+// Site footer, at the bottom of every page but the articles': the bottom nav, in column 1
 export default function Footer() {
   const pathname = usePathname();
 
   // Same pages LLNav hides on
-  if (pathname.startsWith("/studio") || pathname.startsWith("/articles/"))
-    return null;
+  if (pathname.startsWith("/studio")) return null;
+  // Nor on an article's page (a series' page has it)
+  if (/^\/articles\/(?!series(\/|$))[^/]+/.test(pathname)) return null;
 
   return (
-    <footer className="w-full px-5 pt-5 pb-10 lg:h-[80vh] lg:px-10 lg:pt-10 bg-background lg:grid lg:grid-cols-4 lg:gap-x-10 lg:content-end">
-      <span className="flex flex-col font-baskervilleNeoText text-[5rem] leading-none  lg:col-start-2 lg:col-span-3 ">
-        L&apos;Amour — La Mort
-      </span>
+    <footer className="w-full bg-background">
+      <BottomNav over={!pathname.startsWith("/shop/")} />
     </footer>
   );
 }

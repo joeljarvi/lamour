@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import GridHero from "@/components/GridHero";
+import OverlayTitle from "@/components/OverlayTitle";
 import { articleTitle } from "@/lib/articleTitle";
 import { bySeriesPart, useArticles } from "@/lib/contexts/ArticlesContext";
 import { ScrollContainerContext } from "@/lib/ScrollContainerContext";
@@ -299,6 +300,13 @@ export default function ArticleReader({
         animate={{ opacity: 1 }}
         transition={{ duration: 0.4 }}
       >
+        {/* The article's title, large and pink, over the page's first
+            screen and the menu, there at once; screen readers skip it
+            (the hero has the title) */}
+        <OverlayTitle key={slug} aria-hidden overMenu>
+          {title}
+        </OverlayTitle>
+
         {/* Column numbers along the top (desktop) */}
 
         <ScrollContainerContext.Provider value={scrollRef}>
@@ -319,60 +327,70 @@ export default function ArticleReader({
             }
           />
           <article className="flex flex-col pb-32">
-            {/* The hero, on the 12 columns (GridHero): "Artiklar" (to the
-                articles page), the
-                series (or the category), the image, the title; below: the
-                part of the series ("Del 1/3"), the author */}
-            <GridHero
-              // Col 3: the series (or the category), the title, the author,
-              // the series' titles
-              stacked
-              // Desktop: 40px gaps; the series' parts and the part line
-              // on the left (cols 1–3); the cover in cols 6–7, the series,
-              // title and author under it (40px down); the hero as tall as
-              // that, the article's text right after it
-              className="lg:flex lg:flex-col lg:h-auto! lg:overflow-visible!"
-              gridClassName="lg:flex-1 lg:gap-x-10! lg:grid-rows-[auto_1fr]! lg:pt-40!"
-              imageAt="lg:col-[5/span_2]! lg:row-start-1! lg:row-span-1!"
-              titleCellAt="lg:col-start-5 lg:col-span-6 lg:row-start-2 lg:self-start lg:text-left"
-              tag={
-                series ? (
-                  // The series, then ":" (not part of the link)
-                  <>
-                    <Link
-                      href={`/articles/series/${series.slug.current}`}
-                      className="underline-offset-4 hover:underline"
-                    >
-                      {series.title}
-                    </Link>
-                    :
-                  </>
-                ) : undefined
-              }
-              title={
-                <>
-                  {title}
-                  {subtitle && (
+            {/* The hero, on the 12 columns (GridHero): the image, the
+                series, the title and the author */}
+            {/* In the middle of the screen, pinned for the first whole
+                screen of scrolling (the empty box after it), the large
+                title passing over it; then it scrolls away, the text after
+                it */}
+            <div>
+              <div className="sticky top-0 flex min-h-dvh flex-col justify-center">
+                <GridHero
+                  // The series, the title and the author together
+                  stacked
+                  // Desktop: on the top bar's 12 columns (its padding and
+                  // 12px gaps); the cover in cols 6–7, the series, title and
+                  // author centred under it (20px down), all text-2.
+                  // Mobile: the cover in cols 2–3 of 4, the rest centred
+                  // under it
+                  className="h-auto! overflow-visible!"
+                  gridClassName="py-0! lg:gap-x-3! lg:gap-y-5! lg:pr-5! lg:grid-rows-[auto_auto]!"
+                  imageAt="max-lg:col-start-2! lg:col-[6/span_2]! lg:row-start-1! lg:row-span-1!"
+                  titleCellAt="lg:col-start-4 lg:col-span-6 lg:row-start-2 lg:self-start text-center items-center"
+                  titleClassName="text-2"
+                  tagClassName="text-2"
+                  bylineClassName="text-2"
+                  tag={
+                    series ? (
+                      // The series, then ":" (not part of the link)
+                      <>
+                        <Link
+                          href={`/articles/series/${series.slug.current}`}
+                          className="underline-offset-4 hover:underline"
+                        >
+                          {series.title}
+                        </Link>
+                        :
+                      </>
+                    ) : undefined
+                  }
+                  title={
                     <>
-                      {" — "}
-                      <span className="italic">{subtitle}</span>
+                      {title}
+                      {subtitle && (
+                        <>
+                          {" — "}
+                          <span className="italic">{subtitle}</span>
+                        </>
+                      )}
                     </>
-                  )}
-                </>
-              }
-              byline={
-                author && (
-                  <Link
-                    href={`/authors/${author.slug.current}`}
-                    className="underline-offset-4 hover:underline"
-                  >
-                    {author.name}
-                  </Link>
-                )
-              }
-              image={coverImage}
-              alt={title}
-            />
+                  }
+                  byline={
+                    author && (
+                      <Link
+                        href={`/authors/${author.slug.current}`}
+                        className="underline-offset-4 hover:underline"
+                      >
+                        {author.name}
+                      </Link>
+                    )
+                  }
+                  image={coverImage}
+                  alt={title}
+                />
+              </div>
+              <div aria-hidden className="h-dvh" />
+            </div>
 
             {/* Body text left-aligned and hyphenated (in the page's
                 language), set on the normal paragraphs themselves
@@ -382,12 +400,12 @@ export default function ArticleReader({
               // Text light grey except the line in the middle of the
               // screen, while focus is on (globals.css; useReaderFocus)
               data-reader-focus
-              // Full width, 20px in (as the 12 columns): the article layout
-              // sets the text's width (columns 4–9 on desktop) and places
-              // the images
+              // Full width, 20px in (desktop: 40px left, 20px right, as the
+              // top bar's 12 columns): the article layout sets the text's
+              // width (columns 4–9 on desktop) and places the images
               // Desktop: the body text 21px (28px lines), about 70
               // characters a line across columns 4–9
-              className="px-5 lg:px-10 pt-6 [&_.pStyle]:text-left [&_.pStyle]:hyphens-auto lg:[&_.pStyle]:text-[21px] lg:[&_.pStyle]:leading-[28px]"
+              className="px-5 lg:pl-10 lg:pr-5 pt-6 [&_.pStyle]:text-left [&_.pStyle]:hyphens-auto lg:[&_.pStyle]:text-[21px] lg:[&_.pStyle]:leading-[28px]"
             >
               {/* The main text, under its language's name when there are
                   other language versions */}

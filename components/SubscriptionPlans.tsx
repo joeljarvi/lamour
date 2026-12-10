@@ -30,14 +30,14 @@ export default async function SubscriptionPlans() {
     });
 
   return (
-    // Laid out as the shop (ShopClient): the heading on the navbar's 12
-    // columns (20px in, 12px apart), then the plans as shop covers.
+    // Laid out as the shop (ShopClient): the heading, then the plans as
+    // shop covers, right of the menu on desktop (--nav-room).
     // id: the subscribe page's submenu link ("Prenumerationer")
     <section id="plans" data-section="plans" className="pb-24 px-3">
       <div className="pt-3 flex flex-col gap-3">
-        <div className="-mx-3 px-5 lg:grid lg:grid-cols-12 lg:gap-x-3">
+        <div className="-mx-3 px-5 lg:pl-(--nav-room)">
           {/* "Prenumerationer" with the number raised */}
-          <h2 className="font-baskervilleNeoText text-1 lg:col-span-2">
+          <h2 className="font-baskervilleNeoText text-1">
             {t("plansTitle")}
             <sup className="ml-0.5">{plans.length}</sup>
           </h2>
@@ -47,9 +47,14 @@ export default async function SubscriptionPlans() {
             {t("noPlans")}
           </p>
         ) : (
-          <ul className="grid grid-cols-2 gap-x-5 gap-y-10 -mx-3 px-5 lg:grid-cols-4 list-none">
+          <ul className="grid grid-cols-2 gap-x-5 gap-y-10 -mx-3 px-5 lg:grid-cols-3 lg:pl-(--nav-room) lg:pr-10 list-none">
             {plans.map((plan) => (
-              <li key={plan._id} className="flex flex-col">
+              // id: the menu's link to it (SubscribeSubmenu)
+              <li
+                key={plan._id}
+                id={`plan-${plan._id}`}
+                className="flex scroll-mt-20 flex-col"
+              >
                 {/* The box, as a shop cover's; a placeholder in the
                     image's place (3:4, as a cover) */}
                 <div className={cn(COVER_BOX, "w-full", BOX_LOOK)}>
@@ -60,7 +65,7 @@ export default async function SubscriptionPlans() {
                 </div>
                 {/* The caption, as a shop cover's: the title (a ticker if
                     too long) and the price on the right (the theme's
-                    colour, small capitals, swashes; a click puts the plan
+                    colour; a click puts the plan
                     in the cart); below the title its details */}
                 <div
                   className={cn(
@@ -73,17 +78,17 @@ export default async function SubscriptionPlans() {
                       <Ticker
                         text={plan.title}
                         align="left"
-                        className="font-baskervilleNeoText text-2 tracking-normal [font-variant-caps:all-small-caps]"
+                        className="font-baskervilleNeoText text-1 tracking-normal"
                       />
                     </h3>
-                    <div className="ml-9 shrink-0 font-baskervilleNeoText text-2 tracking-wide text-primary [font-variant-caps:all-small-caps] [font-feature-settings:'swsh'_1]">
+                    <div className="ml-9 shrink-0 font-baskervilleNeoText text-1 tracking-normal text-primary">
                       {/* Into the cart (with how often it's billed, e.g.
                           "/ år", for the cart to show) */}
                       <AddPlanToCart
                         plan={plan}
                         period={perPeriod(plan).replace(/^SEK\s*/, "")}
                         label={`${plan.price} ${perPeriod(plan)}`}
-                        className="normal-case tracking-wide cursor-pointer underline-offset-4 hover:underline"
+                        className="normal-case cursor-pointer underline-offset-4 hover:underline"
                       />
                     </div>
                   </div>

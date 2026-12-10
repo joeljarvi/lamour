@@ -47,7 +47,6 @@ function matchesSearch(a: Article, query: string) {
   );
 }
 
-
 // A grid item's key
 const itemKey = (
   it:
@@ -65,8 +64,11 @@ const itemKey = (
 // own cover, no "Serier" filter)
 export default function ArticlesPageClient({
   seriesSlug,
+  underHero = false,
 }: {
   seriesSlug?: string;
+  // Below the page's hero and the bar's background: less room above it
+  underHero?: boolean;
 } = {}) {
   const { articles: allArticles, series } = useArticles();
   // A series' parts; else every article, only those in the site's
@@ -217,9 +219,12 @@ export default function ArticlesPageClient({
       {/* id: the articles hero's "Artiklar ☟" scrolls here */}
       <section
         id="articles-grid"
-        className={cn("pb-24", !seriesSlug && "mt-48")}
+        className={cn(
+          "pb-24",
+          !seriesSlug && (underHero ? "mt-30 lg:mt-5" : "mt-48 lg:mt-30"),
+        )}
       >
-        <div className="pt-3 flex flex-col gap-3">
+        <div className="pt-3 lg:pt-0 flex flex-col gap-3">
           {/* Desktop, the articles page: the search, opened from the
               nav's submenu ("Sök"), from the grid's second column; a
               cross on its right empties it */}
@@ -255,12 +260,13 @@ export default function ArticlesPageClient({
             <ActiveFilters filters={activeFilters} onClear={clearAll} />
           )}
           {/* The covers: two a row on mobile; on desktop three, starting
-              --nav-room to 80px from the right, as the shop's */}
+              --nav-room (right of the menu), 40px in on the right, as the
+              shop's */}
           <ul
             id="archive"
             data-section="archive"
             className={cn(
-              "grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-3 lg:gap-x-10 -mx-3 px-5 lg:px-10 lg:pl-(--nav-room) lg:pr-20 list-none",
+              "grid grid-cols-2 gap-5 lg:grid-cols-3 -mx-3 px-5 lg:px-10 lg:pl-(--nav-room) lg:pr-10 list-none",
             )}
           >
             {items.map((item) => (

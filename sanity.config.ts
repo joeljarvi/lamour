@@ -6,6 +6,7 @@ import { MarkShippedAction } from "./sanity/orderActions";
 
 // Documents there's exactly one of, each with its id = its type
 const SINGLETONS = [
+  { id: "heroPages", title: "Hero Pages" },
   { id: "heroMedia", title: "Hero Media" },
   { id: "subscribeMedia", title: "Subscribe Media" },
   { id: "articlesHeroMedia", title: "Articles Hero Media" },
@@ -104,15 +105,20 @@ export default defineConfig({
   schema: {
     types: schemaTypes,
     // The singletons are one document each: no creating another
+    // (Hero Pages keeps its template: it's filled in from the start; left
+    // out of "create" below instead).
     // Orders come only from Stripe: no making them by hand either
     templates: (templates) =>
       templates.filter(
         (template) =>
-          !SINGLETON_IDS.has(template.schemaType) &&
+          (!SINGLETON_IDS.has(template.schemaType) ||
+            template.schemaType === "heroPages") &&
           template.schemaType !== "order",
       ),
   },
   document: {
+    newDocumentOptions: (options) =>
+      options.filter(({ templateId }) => templateId !== "heroPages"),
     // Singletons: no deleting or duplicating them.
     // Orders: "Mark as shipped" first; no duplicating
     actions: (actions, { schemaType }) =>
