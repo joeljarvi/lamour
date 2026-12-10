@@ -17,15 +17,32 @@ const LARGE_TITLE =
 // The large title made smaller when it's too long for the screen: from its
 // own size (its classes) down to the largest where all its lines fit in
 // TITLE_SHARE of the screen's height and no word is wider than its box.
+// With `keepSize`, on desktop: its own size as long as it fits in the whole
+// screen, a word wider than its columns reaching out of them on both sides.
 // Again when the window resizes and once the fonts load
-function useFitTitle(ref: React.RefObject<HTMLElement | null>, title: string) {
+function useFitTitle(
+  ref: React.RefObject<HTMLElement | null>,
+  title: string,
+  keepSize: boolean,
+) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const fit = () => {
       el.style.fontSize = "";
+      el.style.marginInline = "";
+      const keep =
+        keepSize && window.matchMedia("(min-width: 1024px)").matches;
+      if (keep) {
+        // As wide as its widest word (at most the page's columns)
+        const over = el.scrollWidth - el.clientWidth;
+        const room = (el.parentElement?.clientWidth ?? 0) - 60;
+        const out = Math.min(over, room - el.clientWidth);
+        if (out > 0) el.style.marginInline = `${-Math.ceil(out / 2)}px`;
+      }
+      const share = keep ? 1 : TITLE_SHARE;
       const fits = () =>
-        el.offsetHeight <= window.innerHeight * TITLE_SHARE &&
+        el.offsetHeight <= window.innerHeight * share &&
         el.scrollWidth <= el.clientWidth;
       if (fits()) return;
       let low = 12;
@@ -42,7 +59,7 @@ function useFitTitle(ref: React.RefObject<HTMLElement | null>, title: string) {
     document.fonts?.ready.then(fit);
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
-  }, [ref, title]);
+  }, [ref, title, keepSize]);
 }
 
 // A large pink title over a page (an article's, the home page's), in the
@@ -58,6 +75,7 @@ export default function OverlayTitle({
   typeAfter,
   onTyped,
   overMenu = false,
+  keepSize = false,
   "aria-hidden": ariaHidden,
 }: {
   // The title, or its pieces (some of them links)
@@ -71,12 +89,14 @@ export default function OverlayTitle({
   // Over the menu (z-90), not under it; still below the cart (z-100).
   // Desktop only: the mobile menu fills the screen
   overMenu?: boolean;
+  // Not made smaller on desktop while it fits in the screen (useFitTitle)
+  keepSize?: boolean;
   "aria-hidden"?: boolean;
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
   const parts = typeof children === "string" ? [{ text: children }] : children;
   const title = parts.map(({ text }) => text).join("");
-  useFitTitle(ref, title);
+  useFitTitle(ref, title, keepSize);
   const typed = useTyped(title.length, typeAfter);
   const done = typeAfter != null && typed >= title.length;
   useEffect(() => {

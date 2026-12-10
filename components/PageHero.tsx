@@ -161,6 +161,7 @@ export default function PageHero({
           as="h1"
           // Over the menu where it's there from the start (LLNav)
           overMenu={!home}
+          keepSize
           typeAfter={TITLE_AT}
           onTyped={() => setTyped(true)}
         >
