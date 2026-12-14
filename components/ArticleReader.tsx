@@ -346,7 +346,7 @@ export default function ArticleReader({
                   className="h-auto! overflow-visible!"
                   gridClassName="py-0! lg:gap-x-3! lg:gap-y-5! lg:pr-5! lg:grid-rows-[auto_auto]!"
                   imageAt="max-lg:col-start-2! lg:col-[6/span_2]! lg:row-start-1! lg:row-span-1!"
-                  titleCellAt="lg:col-start-4 lg:col-span-6 lg:row-start-2 lg:self-start text-center items-center"
+                  titleCellAt="lg:col-start-4 lg:col-span-6 lg:row-start-2 lg:self-start text-left items-start"
                   titleClassName="text-2"
                   tagClassName="text-2"
                   bylineClassName="text-2"
@@ -444,12 +444,13 @@ export default function ArticleReader({
                     />
                   </section>
                 ))}
-              {/* A poem: "Kolofon" and its colophon, after the text, in
-                  the text's column, 80px down */}
+              {/* A poem: "Kolofon" and its colophon, after the text, 80px
+                  down; desktop: cols 4–6 (where the text starts, three
+                  columns and two gaps wide), text-2 */}
               {isPoem && shownColophon?.body?.length ? (
                 <section
                   lang={langAttr(shownColophon.language)}
-                  className={`${TEXT_COLUMNS} pt-20 flex flex-col gap-y-3 font-baskervilleNeoText text-1`}
+                  className={`w-full mx-auto lg:mr-0 lg:ml-[calc((100%-132px)/4+36px)] lg:w-[calc((100%-132px)/4+24px)] pt-20 flex flex-col gap-y-3 font-baskervilleNeoText text-2`}
                 >
                   <h2>{t("colophonTitle")}</h2>
                   <ColophonText value={shownColophon.body} />

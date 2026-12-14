@@ -22,6 +22,37 @@ import { issueNumberLabel, issueTitle } from "@/lib/issueTitle";
 const TEXT_AT = 1000;
 const TITLE_AT = 2100;
 
+// The large title's text (Hero Pages: heroText) in pieces: the newest
+// issue's and article's titles, in place of their tokens, each a link to
+// its page
+export function useHeroTitleParts(heroText?: string): TitlePart[] {
+  const newest = [...useIssues()].sort(
+    (a, b) => b.issueNumber - a.issueNumber,
+  )[0];
+  // (The articles come newest first)
+  const newestArticle = useArticles().articles[0];
+  return (heroText?.trim() ?? "")
+    .split(new RegExp(`(${ISSUE_TOKEN}|${ARTICLE_TOKEN})`))
+    .map((text) => {
+      if (text === ISSUE_TOKEN)
+        return newest
+          ? {
+              text: `${issueNumberLabel(newest, { hash: false }).replace("/", "-")} ${issueTitle(newest.title)}`,
+              href: `/shop/${newest.slug.current}`,
+            }
+          : { text: "" };
+      if (text === ARTICLE_TOKEN)
+        return newestArticle
+          ? {
+              text: articleTitle(newestArticle.title),
+              href: `/articles/${newestArticle.slug.current}`,
+            }
+          : { text: "" };
+      return { text };
+    })
+    .filter(({ text }) => text);
+}
+
 // The hero of the home page, the articles page and the subscribe page, each
 // on or off and with its texts from Hero Pages in Sanity (lib/heroPages):
 // the logo (in the middle of the screen on the home page, at the top on the
@@ -43,34 +74,10 @@ export default function PageHero({
 }) {
   const t = useTranslations();
   const home = page === "shop";
-  const newest = [...useIssues()].sort(
-    (a, b) => b.issueNumber - a.issueNumber,
-  )[0];
-  // (The articles come newest first)
-  const newestArticle = useArticles().articles[0];
-  // The text in pieces: the newest issue's and article's titles, in place of
-  // their tokens, each a link to its page
-  const titleParts: TitlePart[] = (heroText?.trim() ?? "")
-    .split(new RegExp(`(${ISSUE_TOKEN}|${ARTICLE_TOKEN})`))
-    .map((text) => {
-      if (text === ISSUE_TOKEN)
-        return newest
-          ? {
-              text: `${issueNumberLabel(newest, { hash: false }).replace("/", "-")} ${issueTitle(newest.title)}`,
-              href: `/shop/${newest.slug.current}`,
-            }
-          : { text: "" };
-      if (text === ARTICLE_TOKEN)
-        return newestArticle
-          ? {
-              text: articleTitle(newestArticle.title),
-              href: `/articles/${newestArticle.slug.current}`,
-            }
-          : { text: "" };
-      return { text };
-    })
-    .filter(({ text }) => text);
-  const hasTitle = titleParts.some(({ text }) => text.trim());
+  const titleParts = useHeroTitleParts(heroText);
+  // (The home page's large title is hidden here: HomeTitle shows it, once
+  // the page has loaded)
+  const hasTitle = !home && titleParts.some(({ text }) => text.trim());
   const jump = {
     shop: t("Nav.shop"),
     articles: t("Nav.articles"),
@@ -83,6 +90,7 @@ export default function PageHero({
       data-own-reveal
       className="relative h-[150vh] w-full shrink-0 bg-background"
     >
+
       {/* The logo, in the middle of the navbar's columns. On the home page
           fixed in the middle of the screen until the menu's and "Korg"'s
           row (LLNav: the same size and line) comes up to it, then moving up
@@ -161,6 +169,13 @@ export default function PageHero({
           as="h1"
           // Over the menu where it's there from the start (LLNav)
           overMenu={!home}
+          // The home page: fixed over the whole screen, all the columns
+          // wide, on the page's background at 80%, blurred (what's under it showing
+          // through; clicks pass to it). Over the menu and "Korg" (z-90),
+          // under the cart (z-100)
+          at={home ? "fixed inset-0 z-95 bg-background/80" : undefined}
+          wide={home}
+          top={home}
           keepSize
           typeAfter={TITLE_AT}
           onTyped={() => setTyped(true)}

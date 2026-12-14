@@ -479,13 +479,16 @@ function Fold({
 // "+" / "−", opening and closing the list
 export function Heading({
   label,
+  ariaLabel,
   href,
   open,
   onToggle,
   faded = false,
   className = "",
 }: {
-  label: string;
+  label: React.ReactNode;
+  // Its name for screen readers (the toggle's), when `label` isn't text
+  ariaLabel?: string;
   href?: string;
   open: boolean;
   onToggle: () => void;
@@ -521,7 +524,9 @@ export function Heading({
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        aria-label={label}
+        aria-label={
+          ariaLabel ?? (typeof label === "string" ? label : undefined)
+        }
         className={`cursor-pointer ${PLAIN}`}
       >
         {open ? "−" : "+"}

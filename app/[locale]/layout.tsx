@@ -260,7 +260,8 @@ export default async function RootLayout({
         {/* Striped background, fixed behind the page */}
 
         {/* The loader (the name cycling through the fonts on a full page
-            load) is off for now: <Loader /> */}
+            load) is off; a full load of the home page shows the navbar in
+            its loading state instead (LLNav: useLoadProgress) */}
         <NextIntlClientProvider>
           {/* Each page revealed in order: wordmark, content, navigation
               (inside the provider: it reads the page's path) */}
@@ -269,7 +270,7 @@ export default async function RootLayout({
             <IssuesProvider issues={issues}>
               <ArticlesProvider articles={articles} series={series}>
                 <QueueProvider>
-                  <LLNav plans={plans} heroes={heroes} />
+                  <LLNav plans={plans} heroes={{ ...heroes, shop: false }} />
                   {/* The page's content: revealed after the wordmark,
                       before the navigation (PageReveal) */}
                   <div data-reveal-part="content">

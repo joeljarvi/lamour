@@ -253,11 +253,11 @@ export default function IssuePage({
                     the capitals in a text-2 line (0.3em), so their tops are
                     level with the cover box's top */}
                 <div className="order-2 col-start-1 col-span-4 lg:-mt-[calc(0.3*var(--text-2))] lg:w-full lg:text-left lg:order-none lg:col-start-9 lg:col-span-4 lg:row-start-1">
-                  <div className="flex items-baseline gap-x-5">
-                    <p className="shrink-0">
-                      {issueNumberLabel(issue, { hash: false })}.
-                    </p>
-                    <h1 className="min-w-0">{issueTitleCase(issue.title)}</h1>
+                  {/* The number and the title one after the other, a
+                      space between ("17. Babo Disco") */}
+                  <div>
+                    <span>{issueNumberLabel(issue, { hash: false })}.</span>{" "}
+                    <h1 className="inline">{issueTitleCase(issue.title)}</h1>
                   </div>
                   <p className="text-neutral-950">
                     {soldOut

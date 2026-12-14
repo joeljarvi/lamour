@@ -25,33 +25,60 @@ import {
   type NavPlan,
 } from "./NavSubmenu";
 import { GRID_ID, GRID_PATH } from "@/lib/gridPath";
+import { PDP_CLOSE } from "@/lib/pdpEvents";
 import { HERO_PATHS, type HeroPageKey } from "@/lib/heroDefaults";
 import { useMenuStagger } from "@/lib/useMenuStagger";
-import { LOGO_AT, NAV_AT, WORD_FADE, WORD_STAGGER } from "@/lib/introTiming";
+import { LOAD_ITEM_STAGGER, useLoadProgress } from "@/lib/useLoadProgress";
 
-// Types `fullText` out letter by letter from nothing (on load), and while
-// `collapsed` deletes back to its first `keep` letters (typing the rest
-// out again when it's no longer collapsed)
-function useTypingAnimation(
-  fullText: string,
-  collapsed: boolean,
-  speed = 70,
-  keep = 1,
-) {
-  const [text, setText] = useState("");
-  useEffect(() => {
-    const target = collapsed ? fullText.slice(0, keep) : fullText;
-    if (text === target) return;
-    const timer = setTimeout(() => {
-      setText((prev) =>
-        prev.length < target.length
-          ? fullText.slice(0, prev.length + 1)
-          : prev.slice(0, -1),
-      );
-    }, speed);
-    return () => clearTimeout(timer);
-  }, [text, collapsed, fullText, speed, keep]);
-  return text;
+// While the page loads (useLoadProgress): the three items' loading texts,
+// in the menu's, the logo's and "Korg"'s places
+const LOADING_MENU = "L'Amour — La Mort";
+
+// A navbar item's text while the page loads (`loading`: appearing at its
+// turn, `order`, left to right), then its own (`children`), fading in in
+// its place
+function LoadSwap({
+  loading,
+  order,
+  children,
+}: {
+  loading: React.ReactNode | null;
+  order: number;
+  children: React.ReactNode;
+}) {
+  return (
+    // The loading texts fade in at their turn from the first paint; the
+    // navbar's own (not loading) there at once
+    <AnimatePresence mode="wait" initial={loading != null}>
+      {loading != null ? (
+        <motion.span
+          key="loading"
+          className="inline-block whitespace-nowrap tabular-nums"
+          initial={{ opacity: 0 }}
+          animate={{
+            opacity: 1,
+            transition: {
+              duration: 0.5,
+              delay: (order * LOAD_ITEM_STAGGER) / 1000,
+            },
+          }}
+          exit={{ opacity: 0, transition: { duration: 0.3 } }}
+        >
+          {loading}
+        </motion.span>
+      ) : (
+        <motion.span
+          key="nav"
+          className="inline-flex items-baseline whitespace-nowrap"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3 }}
+        >
+          {children}
+        </motion.span>
+      )}
+    </AnimatePresence>
+  );
 }
 
 // Links also match their sub-pages. "/" is the shop, so it matches the home
@@ -80,43 +107,19 @@ const ITEM_VARIANTS = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } },
 } as const;
 
-// On the home page's first load the navbar appears word by word, left to
-// right, in two parts (lib/introTiming): first its title (LOGO_AT, before
-// the intro card's tagline), then, once the intro card has finished, the
-// rest (NAV_AT). `order` is the word's place in its part (`at`, NAV_AT by
-// default). Elsewhere, or when it's off, the text shows at once
-function Reveal({
-  on,
-  order,
-  at = NAV_AT,
-  children,
-}: {
-  on: boolean;
-  order: number;
-  at?: number;
-  children: React.ReactNode;
-}) {
-  if (!on) return <>{children}</>;
+// The navbar's name, as text: "L'Amour — La Mort" in Baskerville Neo Text
+// (the button around it sets its size and case). `appear`: fading in at its
+// turn (the second of the loading items)
+function NavLogo({ appear }: { appear: boolean }) {
   return (
     <motion.span
-      className="inline-block whitespace-pre"
-      initial={{ opacity: 0 }}
+      className="block whitespace-nowrap font-baskervilleNeoText"
+      initial={appear ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
-      transition={{ duration: WORD_FADE, delay: at + order * WORD_STAGGER }}
+      transition={{ duration: 0.5, delay: LOAD_ITEM_STAGGER / 1000 }}
     >
-      {children}
-    </motion.span>
-  );
-}
-
-// The navbar's name, as text
-function NavLogo() {
-  // "L'Amour — La Mort" as text in Baskerville Neo Text (the button around
-  // it sets its size and case)
-  return (
-    <span className="block whitespace-nowrap font-baskervilleNeoText">
       L&apos;Amour — La Mort
-    </span>
+    </motion.span>
   );
 }
 
@@ -251,7 +254,12 @@ function NavLinks({
 // as it scrolls (--nav-scroll) until they're at the screen's top, staying
 // there. (Banner hidden: with it, max(2rem,…), and the menu's max height
 // 100dvh-2rem)
-const HERO_DROP = "translate-y-[max(0px,calc(150vh-var(--nav-scroll,0px)))]";
+// The home page, on a full load: the navbar's row in the middle of the
+// screen (--nav-drop: globals.css), the shop grid below it; scrolling, it
+// moves up with the page (--nav-scroll) until it's at the top, then stays
+// there, for good (the room above the grid taken away: lifted)
+const HERO_DROP =
+  "translate-y-[max(0px,calc(var(--nav-drop)-var(--nav-scroll,0px)))]";
 
 export default function LLNav({
   plans = [],
@@ -295,11 +303,9 @@ export default function LLNav({
   const { totalItems, drawerOpen, setDrawerOpen } = useCart();
   const t = useTranslations("Nav");
 
-  const [scrolled, setScrolled] = useState(false);
-  // The page's scroll (motion's useScroll): whether scrolled at all
+  // The page's scroll (motion's useScroll)
   const { scrollY } = useScroll();
   const onScroll = (y: number) => {
-    setScrolled(y > 0);
     // For a hero page's bar (HERO_DROP)
     document.documentElement.style.setProperty(
       "--nav-scroll",
@@ -309,7 +315,6 @@ export default function LLNav({
   useMotionValueEvent(scrollY, "change", onScroll);
   // Once on load (a page opened already scrolled)
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     onScroll(window.scrollY);
   }, [pathname]);
 
@@ -347,13 +352,14 @@ export default function LLNav({
     };
   }, []);
 
-  // Word-by-word reveal: only when the site opens on the home page (the
-  // nav stays mounted while navigating, so it plays once)
-  const [intro] = useState(() => pathname === "/");
-
-  // Mobile logo: typed out on load; scrolled, typed back to "L'—L"
-  const lamourText = useTypingAnimation("L'Amour", scrolled, 70, 2);
-  const lamortText = useTypingAnimation("La Mort", scrolled, 70, 1);
+  // Loading (a full load of the home page): the menu's, the logo's and
+  // "Korg"'s places show "L'Amour — La Mort", "En tids skrift" and the
+  // page loading, 0–100%, appearing one after another, the page's content
+  // hidden meanwhile (globals.css: html[data-loading]); then their own
+  // texts. The nav
+  // stays mounted while navigating, so it plays once
+  const [loadHere] = useState(() => pathname === "/");
+  const { loading, percent } = useLoadProgress(loadHere);
 
   // Not in the studio. On an article (/articles/<slug>; not a series'
   // page) only on desktop: hidden on mobile (the article has its own
@@ -385,9 +391,45 @@ export default function LLNav({
   // A page with its hero (which has the logo)
   const heroPage = HERO_PATHS[pathname];
   const onHero = !!heroPage && !!heroes?.[heroPage];
-  // Below it only on the home page; on the others at the screen's top from
-  // the start
-  const dropped = onHero && heroPage === "shop";
+  // In the middle of the screen while the page loads (useLoadProgress) and
+  // after, the shop grid below it (html[data-nav-drop]: ShopClient), until
+  // scrolled up to the top with the page; then, in the same moment, the
+  // room above the grid goes and the page's scroll with it (nothing
+  // moves), so it can't be scrolled back down to: once only
+  const [lifted, setLifted] = useState(!loadHere);
+  // (Leaving the home page lifts it too: only once, and only there)
+  const dropped = !lifted && pathname === "/";
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!dropped) {
+      root.removeAttribute("data-nav-drop");
+      return;
+    }
+    root.setAttribute("data-nav-drop", "");
+    // --nav-drop in pixels
+    const dropPx = () => {
+      const probe = document.createElement("div");
+      probe.style.cssText =
+        "position:absolute;visibility:hidden;height:var(--nav-drop)";
+      document.body.appendChild(probe);
+      const h = probe.getBoundingClientRect().height;
+      probe.remove();
+      return h;
+    };
+    const onScroll = () => {
+      const drop = dropPx();
+      if (window.scrollY < drop) return;
+      root.removeAttribute("data-nav-drop");
+      window.scrollTo(0, window.scrollY - drop);
+      setLifted(true);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [dropped]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (pathname !== "/") setLifted(true);
+  }, [pathname]);
   // Desktop: the logo stays at the screen's top, as "Korg", on the pages with
   // a grid of covers (the shop, the articles, a series'); on the others it
   // scrolls away with the page
@@ -440,19 +482,17 @@ export default function LLNav({
                   fixed on the pages with a grid: logoFixed) */}
               {!onHero && (
                 <div
-                  className={`col-start-5 col-span-4 row-start-1 flex justify-center ${logoFixed ? "lg:fixed lg:left-[calc(50%+10px)]" : "lg:absolute lg:left-1/2"} lg:top-[calc(1.25rem-0.324*var(--text-2))] lg:-translate-x-1/2 lg:pointer-events-auto`}
+                  className={`col-start-5 col-span-4 row-start-1 flex justify-center ${logoFixed ? "lg:fixed lg:left-[calc(50%+10px)]" : "lg:absolute lg:left-1/2"} lg:top-[calc(1.25rem-0.324*var(--text-2))] lg:-translate-x-1/2 lg:pointer-events-auto ${dropped ? HERO_DROP : ""}`}
                 >
                   <Button
-                    data-reveal-part="mark"
+                    data-reveal-part={loading ? undefined : "mark"}
                     variant="Link"
                     size="xs"
                     className={`${NAV_BTN} justify-center`}
                     asChild
                   >
                     <Link href="/" aria-label="L´Amour — La Mort">
-                      <Reveal on={intro} order={0} at={LOGO_AT}>
-                        <NavLogo />
-                      </Reveal>
+                      <NavLogo appear={loadHere} />
                     </Link>
                   </Button>
                 </div>
@@ -478,11 +518,17 @@ export default function LLNav({
                     in a text-2 line: 0.324em); its "−" / "+" at the far
                     right (20px in, as the hands), folding the menu away
                     and back */}
+                {/* (Loading: "L'Amour — La Mort", without its "−") */}
                 <Heading
-                  label={t("menu")}
+                  label={
+                    <LoadSwap loading={loading ? LOADING_MENU : null} order={0}>
+                      {t("menu")}
+                    </LoadSwap>
+                  }
+                  ariaLabel={t("menu")}
                   open={!menuShut}
                   onToggle={() => setMenuShut((v) => !v)}
-                  className="pointer-events-auto font-baskervilleNeoText text-2 -mt-[calc(0.324*var(--text-2))]"
+                  className={`pointer-events-auto font-baskervilleNeoText text-2 -mt-[calc(0.324*var(--text-2))] ${loading ? "[&>button:last-child]:invisible" : ""}`}
                 />
                 <nav
                   // Hidden once closed (useMenuStagger)
@@ -490,7 +536,8 @@ export default function LLNav({
                   data-reveal-part="nav"
                   // 20px below "Meny"; as tall as its contents, at most to
                   // the screen's bottom
-                  className="min-h-0 pt-5 flex flex-col overflow-hidden"
+                  // (Hidden while loading)
+                  className={`min-h-0 pt-5 flex flex-col overflow-hidden ${loading ? "invisible" : ""}`}
                 >
                   {/* The main menu, always there */}
                   <div className="shrink-0">
@@ -537,10 +584,33 @@ export default function LLNav({
                 </nav>
               </div>
 
-              {/* "Korg[n]" (opens the cart), top right, fixed (its capitals 20px down, level with the logo and "Tidskriften"; 20px in, as the grids),
+              {/* On an issue's page: "☜ Tillbaka" in col 9, its capitals
+                  level with the logo's and Korg's (20px down), closing the
+                  page (back to the grid). No height of its own, so the
+                  bar's (--nav-h) stays as it was */}
+              {pathname.startsWith("/shop/") && (
+                <div className="col-start-9 row-start-1 self-start h-0 -mt-[calc(0.324*var(--text-2))]">
+                  <Button
+                    variant="Link"
+                    size="xs"
+                    className={`${NAV_BTN} gap-x-5`}
+                    onClick={() => window.dispatchEvent(new Event(PDP_CLOSE))}
+                  >
+                    <span
+                      aria-hidden
+                      className="font-baskervilleNeoDisplay leading-none"
+                    >
+                      ☜
+                    </span>
+                    {t("back")}
+                  </Button>
+                </div>
+              )}
+
+              {/* "Korg[n]" (opens the cart), top right, fixed (its capitals 20px down, level with the logo and "Tidskriften"; 40px in, its right edge on the grids' (the shop's and the articles')),
                   staying while the page scrolls */}
               <div
-                className={`col-start-12 row-start-1 flex justify-end lg:fixed lg:top-[calc(1.25rem-0.324*var(--text-2))] lg:right-5 lg:pointer-events-auto ${dropped ? HERO_DROP : ""}`}
+                className={`col-start-12 row-start-1 flex justify-end lg:fixed lg:top-[calc(1.25rem-0.324*var(--text-2))] lg:right-10 lg:pointer-events-auto ${dropped ? HERO_DROP : ""}`}
               >
                 <Button
                   variant="Link"
@@ -551,13 +621,15 @@ export default function LLNav({
                   aria-expanded={drawerOpen}
                   aria-label={t("openCart")}
                 >
-                  {t("cartWord")}
-                  {/* The count, raised; none while the cart is empty */}
-                  {totalItems > 0 && (
-                    <sup className="text-[10px] leading-none tracking-normal tabular-nums">
-                      {totalItems}
-                    </sup>
-                  )}
+                  <LoadSwap loading={loading ? `${percent}%` : null} order={2}>
+                    {t("cartWord")}
+                    {/* The count, raised; none while the cart is empty */}
+                    {totalItems > 0 && (
+                      <sup className="text-[10px] leading-none tracking-normal tabular-nums">
+                        {totalItems}
+                      </sup>
+                    )}
+                  </LoadSwap>
                 </Button>
               </div>
             </div>
@@ -582,32 +654,39 @@ export default function LLNav({
             {/* Top left: the menu button, three lines, a cross while the menu
                 is open (18px: the lines start 2px into it) */}
             <button
-              data-reveal-part="nav"
+              data-reveal-part={loading ? undefined : "nav"}
               type="button"
               onClick={() => setNavOpen((v) => !v)}
               aria-expanded={navOpen}
               aria-label={navOpen ? t("closeMenu") : t("menu")}
-              className="flex size-[21px] shrink-0 cursor-pointer items-center justify-center transition-opacity hover:opacity-60 ml-[18px]"
+              className={`flex shrink-0 cursor-pointer items-center transition-opacity hover:opacity-60 ${loading ? "ml-5 h-[21px] font-baskervilleNeoText text-2" : "size-[21px] justify-center ml-[18px]"}`}
             >
-              {/* Three thin lines (a hamburger); a cross while open */}
-              <svg
-                aria-hidden
-                viewBox="0 0 20 20"
-                className="size-8"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1}
-              >
-                {navOpen ? (
-                  <path d="M3 3 L17 17 M17 3 L3 17" />
-                ) : (
-                  <path d="M2 5 H18 M2 10 H18 M2 15 H18" />
-                )}
-              </svg>
+              {/* Loading: "L'Amour — La Mort" in its place */}
+              {loading ? (
+                <LoadSwap loading={LOADING_MENU} order={0}>
+                  {null}
+                </LoadSwap>
+              ) : (
+                // Three thin lines (a hamburger); a cross while open
+                <svg
+                  aria-hidden
+                  viewBox="0 0 20 20"
+                  className="size-8"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1}
+                >
+                  {navOpen ? (
+                    <path d="M3 3 L17 17 M17 3 L3 17" />
+                  ) : (
+                    <path d="M2 5 H18 M2 10 H18 M2 15 H18" />
+                  )}
+                </svg>
+              )}
             </button>
             {/* The logo, in the middle of the screen */}
             <Button
-              data-reveal-part="mark"
+              data-reveal-part={loading ? undefined : "mark"}
               variant="link"
               size="xs"
               // text-2 (as the menu's links)
@@ -617,22 +696,16 @@ export default function LLNav({
               asChild
             >
               <Link href="/" aria-label="L´Amour — La Mort">
-                {/* "L'Amour — La Mort" typed out on load; scrolled, typed
-                    back to "L'—L" (the dash without its spaces) */}
-                <span
-                  aria-hidden
-                  className="block whitespace-nowrap font-baskervilleNeoText"
-                >
-                  {lamourText}
-                  {scrolled ? "—" : " — "}
-                  {lamortText}
-                </span>
+                <NavLogo appear={loadHere} />
               </Link>
             </Button>
 
             {/* Top right: "Cart" with the item count raised
               (superscript), in text-2 as the logo */}
-            <div data-reveal-part="nav" className="flex items-center">
+            <div
+              data-reveal-part={loading ? undefined : "nav"}
+              className="flex items-center"
+            >
               <Button
                 variant="link"
                 size="xs"
@@ -640,24 +713,26 @@ export default function LLNav({
                 onClick={() => setDrawerOpen(true)}
                 aria-label={t("openCart")}
               >
-                <motion.span
-                  key={totalItems}
-                  className="inline-block"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                >
-                  {t("cartWord")}
-                  {/* The count, raised; none while the cart is empty */}
-                  {totalItems > 0 && (
-                    <>
-                      {" "}
-                      <span className="inline-flex align-super text-[10px] leading-none tracking-normal">
-                        {totalItems}
-                      </span>
-                    </>
-                  )}
-                </motion.span>
+                <LoadSwap loading={loading ? `${percent}%` : null} order={2}>
+                  <motion.span
+                    key={totalItems}
+                    className="inline-block"
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                  >
+                    {t("cartWord")}
+                    {/* The count, raised; none while the cart is empty */}
+                    {totalItems > 0 && (
+                      <>
+                        {" "}
+                        <span className="inline-flex align-super text-[10px] leading-none tracking-normal">
+                          {totalItems}
+                        </span>
+                      </>
+                    )}
+                  </motion.span>
+                </LoadSwap>
               </Button>
             </div>
           </span>

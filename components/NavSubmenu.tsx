@@ -435,13 +435,14 @@ export function ShopSubmenu() {
         </li>
       </OneOpen>
       {/* On an issue's page, 20px below: "Tillbaka", closing the page
-          (back to the grid) */}
+          (back to the grid). Mobile only: on desktop it's in the top bar
+          (col 9, LLNav) */}
       {issueSlug != null && (
         <button
           type="button"
           data-menu-row
           onClick={closePdp}
-          className={`mt-5 flex cursor-pointer items-baseline gap-x-5 self-start text-left ${PLAIN}`}
+          className={`mt-5 flex lg:hidden cursor-pointer items-baseline gap-x-5 self-start text-left ${PLAIN}`}
         >
           <BackHand />
           {t("back")}

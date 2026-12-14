@@ -61,7 +61,7 @@ function BodyImage({
       />
       {value.alt && (
         <figcaption
-          className={`w-full pt-3 font-baskervilleNeoText text-1 flex justify-between gap-6 ${wide ? "" : "text-left"} ${narrow ? IMAGE_COLUMNS : ""}`}
+          className={`w-full pt-3 font-baskervilleNeoText text-1 flex justify-start gap-6 text-left ${narrow ? IMAGE_COLUMNS : ""}`}
         >
           {/* The image's number in the body: fig 1., fig 2.… */}
           {value._fig != null && (

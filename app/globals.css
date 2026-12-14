@@ -117,7 +117,25 @@
   --radius-4xl: calc(var(--radius) + 16px);
 }
 
+/* The page loading (a full load of the home page: useLoadProgress): its
+   content hidden, not scrolling, only the navbar's items there (LLNav).
+   Loaded: the content fading in */
+html[data-loading],
+html[data-loading] body {
+  overflow: hidden;
+}
+html [data-reveal-part="content"] {
+  transition: opacity 600ms ease;
+}
+html[data-loading] [data-reveal-part="content"] {
+  opacity: 0;
+}
+
 :root {
+  /* The home page's navbar row, moved down from the top so its capitals sit
+     in the middle of the screen (LLNav: HOME_DROP; the loader's row in the
+     same place: Loader) */
+  --nav-drop: calc(50vh - 1.25rem - 0.35 * var(--text-2));
   /* The line grid (LineNumbers, the navbar, the hero): one line of pStyle
      text (18px, leading-tight: 22.5px), the first line starting 14px
      from the top */

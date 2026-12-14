@@ -76,6 +76,9 @@ export default function OverlayTitle({
   onTyped,
   overMenu = false,
   keepSize = false,
+  at,
+  wide = false,
+  top = false,
   "aria-hidden": ariaHidden,
 }: {
   // The title, or its pieces (some of them links)
@@ -91,6 +94,14 @@ export default function OverlayTitle({
   overMenu?: boolean;
   // Not made smaller on desktop while it fits in the screen (useFitTitle)
   keepSize?: boolean;
+  // Its place and layer (and any background behind it), in place of the
+  // default: against its positioned box's top, under or over the menu
+  at?: string;
+  // The title across all the columns (desktop: not just cols 3–10)
+  wide?: boolean;
+  // At the screen's top (20px down), not in its middle; still centred
+  // across
+  top?: boolean;
   "aria-hidden"?: boolean;
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
@@ -126,13 +137,13 @@ export default function OverlayTitle({
   return (
     <div
       aria-hidden={ariaHidden}
-      className={`pointer-events-none absolute inset-x-0 top-0 ${overMenu ? "z-85 lg:z-95" : "z-85"} grid min-h-dvh grid-cols-4 items-center gap-x-3 px-5 lg:grid-cols-12 lg:pl-10`}
+      className={`pointer-events-none ${at ?? `absolute inset-x-0 top-0 ${overMenu ? "z-85 lg:z-95" : "z-85"}`} grid min-h-dvh grid-cols-4 ${top ? "content-start items-start pt-5" : "items-center"} gap-x-3 px-5 lg:grid-cols-12 lg:pl-10`}
     >
       <Tag
         ref={ref}
         // Read out whole, also while it's being typed
         aria-label={typeAfter != null ? title : undefined}
-        className={`col-span-4 min-w-0 lg:col-start-3 lg:col-span-8 pl-[0.2em] ${LARGE_TITLE}`}
+        className={`col-span-4 min-w-0 ${wide ? "lg:col-span-12" : "lg:col-start-3 lg:col-span-8"} pl-[0.2em] ${LARGE_TITLE}`}
       >
         {parts.map(({ text, href }, i) => {
           const start = parts

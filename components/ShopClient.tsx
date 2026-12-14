@@ -239,7 +239,16 @@ export default function ShopClient() {
               filtered): the heading and the filter controls side by side
               above, the issues in all four columns below */}
           {/* id: the home hero's "Affär ☟" scrolls here */}
-          <section id="shop-grid" className="mt-30 lg:mt-0">
+          <section
+            id="shop-grid"
+            // As far below the navbar as the articles grid is below its
+            // (ArticlesPageClient: mt-48, desktop mt-15), less the 20px this
+            // grid has above its covers (p-5) and the articles' hasn't.
+            // While the navbar's row is in the middle of the screen (a full
+            // load of the home page: html[data-nav-drop], LLNav), that much
+            // further down, below it
+            className="mt-43 lg:mt-10 in-data-nav-drop:mt-[calc(var(--nav-drop)+172px)] lg:in-data-nav-drop:mt-[calc(var(--nav-drop)+2.5rem)]"
+          >
             {/* The line above the section, sticking right below the navbar
                 while the section is on screen (the heading 12px under it) */}
 
@@ -490,7 +499,11 @@ export default function ShopClient() {
               )}
               {/* Desktop, right above the grid: the filters in use and
                   "Rensa filter" */}
-              <ActiveFilters filters={activeFilters} onClear={clearAll} />
+              <ActiveFilters
+                filters={activeFilters}
+                onClear={clearAll}
+                gap="pb-2"
+              />
               {/* Two issues a row on mobile; on desktop three, from
                   --nav-room (right of the menu), 40px in on the right; 20px around and between them (desktop: from the
                   page's top) */}

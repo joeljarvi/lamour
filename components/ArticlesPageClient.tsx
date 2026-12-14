@@ -221,7 +221,7 @@ export default function ArticlesPageClient({
         id="articles-grid"
         className={cn(
           "pb-24",
-          !seriesSlug && (underHero ? "mt-30 lg:mt-5" : "mt-48 lg:mt-30"),
+          !seriesSlug && (underHero ? "mt-30 lg:mt-5" : "mt-48 lg:mt-15"),
         )}
       >
         <div className="pt-3 lg:pt-0 flex flex-col gap-3">

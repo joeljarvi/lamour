@@ -5,6 +5,7 @@ import ShopClient from "@/components/ShopClient";
 import { ShopBarBackground } from "@/components/DiscountBanner";
 import GridAddress from "@/components/GridAddress";
 import PageHero from "@/components/PageHero";
+import HomeTitle from "@/components/HomeTitle";
 import { getHeroPage } from "@/lib/heroPages";
 import IntroCard from "@/components/IntroCard";
 import JustifyLetters from "@/components/JustifyLetters";
@@ -44,7 +45,11 @@ export default async function Home({
       {/* The discount banner is hidden for now; to bring it back: render
           <DiscountBanner /> here, and put its height (2rem) back where
           "banner hidden" is noted (LLNav, PageHero, DiscountBanner) */}
-      {show && <PageHero page="shop" {...hero} />}
+      {/* The hero is off for now (the loader in its place); to bring it
+          back: {show && <PageHero page="shop" {...hero} />}, and give LLNav
+          the home page's hero again (layout: heroes) */}
+      {/* The hero's large title, over the page once it has loaded */}
+      {show && <HomeTitle heroText={hero.heroText} />}
       <GridAddress />
       <ShopBarBackground />
       <ShopClient />
