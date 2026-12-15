@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Issue } from "@/lib/contexts/IssuesContext";
-import { urlFor } from "@/lib/sanity/image";
+import { imageDimensions, urlFor } from "@/lib/sanity/image";
 import { issueNumberLabel, issueTitle, issueTitleCase } from "@/lib/issueTitle";
 import { useCart } from "@/lib/contexts/CartContext";
 
@@ -15,7 +15,15 @@ import { useCart } from "@/lib/contexts/CartContext";
 // issues say so instead
 
 // The cover styles live in lib/coverStyles (shared with server pages)
-import { BOX_LOOK, COVER_BOX, IMAGE_LOOK } from "@/lib/coverStyles";
+import {
+  BOX_LOOK,
+  COVER_BOX,
+  coverBoxStyle,
+  FILL_BOX,
+  FILL_EMPTY,
+  FILL_IMAGE,
+  IMAGE_LOOK,
+} from "@/lib/coverStyles";
 export {
   BOX_LOOK,
   CAPTION_LOOK,
@@ -40,7 +48,8 @@ export function issueCoverStyle(issue: Issue) {
   return { "--cover-h": `${height}%` } as React.CSSProperties;
 }
 
-// An issue's image box, here and on the issue's page (IssuePage): the full
+// An issue's image box on its page (IssuePage; in the shop's grid the cover
+// is as wide as its column: FILL_BOX): the full
 // width, a square on BOX_LOOK's grey (desktop: 3:4), the cover 40px in
 // (mobile 20px). The border is always there, only see-through, so nothing
 // moves when it's coloured. Not clipped, so the covers' shadows show at the
@@ -72,33 +81,34 @@ export default function ShopCover({
 
   return (
     // The cover in its box, then the caption below it
-    <div className={`group flex flex-col gap-5 w-auto ${className ?? ""}`}>
+    <div className={`@container group flex flex-col gap-5 w-auto ${className ?? ""}`}>
       <Link
         href={`/shop/${issue.slug.current}`}
         scroll={false}
         aria-label={issueTitle(issue.title)}
-        // Its box (ISSUE_BOX); hovered, only a border in the theme's colour
+        // Its box (FILL_BOX), as tall as the cover
+        style={issue.cover?.asset ? coverBoxStyle(issue.cover) : undefined}
         className={cn(
-          ISSUE_BOX,
+          FILL_BOX,
           // Sold out: a border in the theme's colour (the cover faded,
           // a cross over it, below)
-          soldOut && "border border-primary",
+          soldOut && "after:border-primary",
         )}
       >
-        {issue.cover?.asset && (
+        {issue.cover?.asset ? (
           <Image
             src={urlFor(issue.cover).width(1200).url()}
             alt={issue.cover.alt ?? issueTitle(issue.title)}
-            width={1200}
-            height={1600}
+            {...imageDimensions(issue.cover)}
             sizes="(min-width: 1024px) 25vw, 50vw"
-            style={issueCoverStyle(issue)}
             className={cn(
-              ISSUE_IMAGE,
+              FILL_IMAGE,
               // Sold out: faded and a little blurred
               soldOut && "opacity-30 blur-[2px]",
             )}
           />
+        ) : (
+          <span aria-hidden className={cn(FILL_EMPTY, "bg-neutral-100")} />
         )}
         {/* Sold out: a big cross over the faded cover, corner to corner
             of the box, in the theme's colour (1px lines whatever the box's
@@ -130,14 +140,14 @@ export default function ShopCover({
       >
         {/* The number, then the title on one line (scrolling as a ticker if
             it's longer than the space left) and the price: at the row's
-            right end, on mobile (two narrow covers a row) below the title */}
+            right end, below the title when the cover is narrow (under 240px) */}
         <div className="flex w-full min-w-0 items-baseline gap-x-2 font-baskervilleNeoText text-2">
           {/* "20." before the title ("20. Resenärer") */}
           <span className="shrink-0">
             {issueNumberLabel(issue, { hash: false })}.
           </span>
-          <div className="flex min-w-0 flex-1 flex-col lg:flex-row lg:items-baseline lg:gap-x-9">
-            <h3 className="min-w-0 text-left lg:flex-1">
+          <div className="flex min-w-0 flex-1 flex-col @[15rem]:flex-row @[15rem]:items-baseline @[15rem]:gap-x-9">
+            <h3 className="w-full min-w-0 text-left @[15rem]:w-auto @[15rem]:flex-1">
               <Ticker
                 text={issueTitleCase(issue.title)}
                 align="left"

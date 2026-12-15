@@ -507,12 +507,12 @@ export default function ShopClient() {
                 gap="pb-2"
               />
               {/* Two issues a row on mobile; on desktop three, from
-                  --nav-room (right of the menu), 40px in on the right; 20px around and between them (desktop: from the
-                  page's top) */}
+                  --nav-room (right of the menu), 40px in on the right;
+                  --grid-gap between them, both ways */}
               <ul
                 // One issue at a time as the page reveals
                 ref={gridRef}
-                className="grid grid-cols-2 gap-5 lg:grid-cols-3 -mx-3 p-5 lg:pr-10 lg:pl-(--nav-room) list-none"
+                className="grid grid-cols-2 gap-(--grid-gap) lg:grid-cols-3 -mx-3 p-5 lg:pr-10 lg:pl-(--nav-room) list-none"
               >
                 {issuesAz.map((issue) => (
                   <li key={issue._id}>

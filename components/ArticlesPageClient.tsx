@@ -270,7 +270,7 @@ export default function ArticlesPageClient({
             id="archive"
             data-section="archive"
             className={cn(
-              "grid grid-cols-2 gap-5 lg:grid-cols-3 -mx-3 px-5 pb-5 lg:px-10 lg:pl-(--nav-room) lg:pr-10 list-none",
+              "grid grid-cols-2 gap-(--grid-gap) lg:grid-cols-3 -mx-3 px-5 pb-5 lg:px-10 lg:pl-(--nav-room) lg:pr-10 list-none",
             )}
           >
             {items.map((item) => (
