@@ -152,7 +152,7 @@ export default function Components() {
 
       <Section id="heroes" title="Heroes">
         <Specimen name="Hero" frame={SCREEN}>
-          <Hero visible />
+          <Hero title="Om LL" />
         </Specimen>
         <Specimen name="GridHero" frame={SCREEN}>
           <GridHero

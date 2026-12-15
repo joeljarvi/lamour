@@ -720,6 +720,18 @@ export function ArticlesNavSubmenu() {
           />
         </li>
       </OneOpen>
+      {/* On a series' page, 20px below: back to the articles, as on an
+          article's */}
+      {pathname.startsWith("/articles/series/") && (
+        <Link
+          href="/articles"
+          data-menu-row
+          className={`mt-5 flex items-baseline gap-x-5 self-start ${PLAIN}`}
+        >
+          <BackHand />
+          {t("backToArticles")}
+        </Link>
+      )}
     </div>
   );
 }

@@ -38,6 +38,7 @@
     "explore": "Explore",
     "series": "Series",
     "menu": "Menu",
+    "menuLoading": "Loading",
     "closeMenu": "Close",
     "cartLabel": "Cart",
     "cart": "Cart ({count})",

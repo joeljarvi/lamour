@@ -153,24 +153,35 @@ export const subscriptionPlanQuery = groq`*[_type == "subscriptionPlan" && _id =
   zone
 }`;
 
+// An image with its size
+const HERO_IMAGE = `{
+  ...,
+  "width": asset->metadata.dimensions.width,
+  "height": asset->metadata.dimensions.height
+}`;
+
 // Site Settings in Sanity (lib/siteSettings)
 export const siteSettingsQuery = groq`*[_id == "siteSettings"][0] {
-  primaryColor
+  primaryColor,
+  news,
+  headingFont,
+  articleHeading,
+  "aboutHero": aboutHero { heading, headingEn, "image": image ${HERO_IMAGE} },
+  // (Its image: until one is chosen, the one it had as "Subscribe Media")
+  "subscribeHero": {
+    "heading": subscribeHero.heading,
+    "headingEn": subscribeHero.headingEn,
+    "image": coalesce(
+      subscribeHero.image,
+      *[_id == "subscribeMedia"][0].image
+    ) ${HERO_IMAGE}
+  }
 }`;
 
 // Each page's hero, on or off, and its texts (lib/heroPages)
 export const heroPagesQuery = groq`*[_id == "heroPages"][0] {
   shop,
   articles,
-  subscribe
-}`;
-
-// The text under the logo in each page's hero (Hero Texts in Sanity)
-export const heroTextsQuery = groq`*[_id == "heroTexts"][0] {
-  home,
-  shop,
-  articles,
-  about,
   subscribe
 }`;
 
@@ -260,10 +271,6 @@ export const authorBySlugQuery = groq`*[_type == "author" && slug.current == $sl
     "issue": issue->{title, issueNumber}
   }
 }`;
-
-// The editorial team (the about page's "Redaktionen"): the latest issue's
-// editors, as written in Sanity (one per line or comma)
-export const currentEditorsQuery = groq`*[_type == "issue"] | order(issueNumber desc)[0].editors`;
 
 // Every image in the Media Library (a video's poster in its place), for the
 // home hero to pick one at random

@@ -38,6 +38,7 @@
     "explore": "Utforska",
     "series": "Serier",
     "menu": "Meny",
+    "menuLoading": "Laddar",
     "closeMenu": "Stäng",
     "cartLabel": "Varukorgen",
     "cart": "Varukorg ({count})",

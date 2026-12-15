@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!page) return {};
   return {
     title: page.title,
-    ...(page.passwordProtected && { robots: { index: false, follow: false } }),
+    ...((page.passwordProtected || !page.inMenu) && { robots: { index: false, follow: false } }),
   };
 }
 

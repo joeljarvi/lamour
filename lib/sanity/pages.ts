@@ -17,14 +17,14 @@ const pagesClient = token
 
 const PAGES = `_type == "page" && _id in path("${PAGE_ID_PREFIX}**") && defined(slug.current)`;
 
-// A page in the menu
+// A page in the menu (all but those with "Show in main menu" unchecked)
 export type NavPage = { href: string; title: string };
 
 export async function getNavPages(locale: string): Promise<NavPage[]> {
   if (!pagesClient) return [];
   try {
     return await pagesClient.fetch<NavPage[]>(
-      groq`*[${PAGES}] | order(coalesce(order, 100000) asc, _createdAt asc) {
+      groq`*[${PAGES} && showInMenu != false] | order(coalesce(order, 100000) asc, _createdAt asc) {
         "href": "/" + slug.current,
         "title": select($locale == "en" => coalesce(titleEn, title), title)
       }`,
@@ -40,6 +40,7 @@ export type Page = {
   title: string;
   body: PortableTextBlock[] | null;
   passwordProtected: boolean;
+  inMenu: boolean;
   password: string | null;
 };
 
@@ -54,6 +55,7 @@ export const getPage = cache(
             "title": select($locale == "en" => coalesce(titleEn, title), title),
             "body": select($locale == "en" => coalesce(bodyEn, body), body),
             "passwordProtected": passwordProtected == true,
+            "inMenu": showInMenu != false,
             password
           }`,
           { slug, locale },

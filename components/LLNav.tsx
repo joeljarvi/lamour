@@ -29,15 +29,14 @@ import { PDP_CLOSE } from "@/lib/pdpEvents";
 import { HERO_PATHS, type HeroPageKey } from "@/lib/heroDefaults";
 import { useMenuStagger } from "@/lib/useMenuStagger";
 import { ScrambleText } from "./ScrambleText";
+import { isMainPage } from "@/lib/mainPages";
+import ExtendedNav from "./ExtendedNav";
+import { shiftScroll } from "@/lib/smoothScroll";
 import { LOAD_ITEM_STAGGER, useLoadProgress } from "@/lib/useLoadProgress";
 import { useNavProgress } from "@/lib/useNavProgress";
 import type { NavPage } from "@/lib/sanity/pages";
 
-// While the page loads (useLoadProgress): the three items' loading texts,
-// in the menu's, the logo's and "Korg"'s places
 const LOGO = "L'Amour — La Mort";
-const LOADING_MENU = LOGO;
-const LOADING_LOGO = "En Tids Skrift";
 
 // "Korg"'s text while the page loads (`loading`: appearing at its
 // turn, `order`, left to right), then its own (`children`), fading in in
@@ -96,7 +95,7 @@ function isActive(pathname: string, href: string) {
 
 // The navbar's text colour: dark (text-foreground) everywhere, top of the
 // page included; light only on mobile while the menu is open (the
-// full-screen menu is dark)
+// full-screen menu is in the site's primary colour)
 function navText(navOpen: boolean) {
   return [
     "[&_a]:transition-colors [&_button]:transition-colors [&_a]:duration-300 [&_button]:duration-300",
@@ -113,16 +112,14 @@ const ITEM_VARIANTS = {
 } as const;
 
 // The navbar's name, as text: "L'Amour — La Mort" in Baskerville Neo Text
-// (the button around it sets its size and case). While loading it
-// scrambles into "En Tids Skrift", in italics without swashes (the second of the loading items), then
-// into its name
+// (the button around it sets its size and case). Scrambles in as the page
+// starts loading
 function NavLogo({ loading }: { loading: boolean }) {
   return (
-    <span
-      className={`block whitespace-nowrap font-baskervilleNeoText ${loading ? "italic [font-feature-settings:normal]" : ""}`}
-    >
+    <span className="block whitespace-nowrap font-baskervilleNeoText">
       <ScrambleText
-        text={loading ? LOADING_LOGO : LOGO}
+        text={LOGO}
+        again={loading}
         appear={loading}
         delay={LOAD_ITEM_STAGGER}
       />
@@ -142,7 +139,7 @@ const NAV_BTN =
 
 // The main menu, always at the top of the menu; the current page's submenu
 // opens below all three. (Logging in, "Om LL", "Kassa"… are at the bottom
-// of the page: Footer)
+// of the vertical menu: ExtendedNav)
 const PAGES = [
   { key: "shop", href: "/" },
   { key: "articles", href: "/articles" },
@@ -315,11 +312,11 @@ export default function LLNav({
   // The page's scroll (motion's useScroll)
   const { scrollY } = useScroll();
   const onScroll = (y: number) => {
-    // For a hero page's bar (HERO_DROP)
-    document.documentElement.style.setProperty(
-      "--nav-scroll",
-      `${Math.max(0, y)}px`,
-    );
+    // For the home page's bar (HERO_DROP), only while it needs it: a change
+    // on <html> has the browser restyle the whole page, every frame
+    const root = document.documentElement;
+    if (!root.hasAttribute("data-nav-drop") && !heroes?.shop) return;
+    root.style.setProperty("--nav-scroll", `${Math.max(0, y)}px`);
   };
   useMotionValueEvent(scrollY, "change", onScroll);
   // Once on load (a page opened already scrolled)
@@ -362,7 +359,7 @@ export default function LLNav({
   }, []);
 
   // Loading (a full load of the home page): the menu's, the logo's and
-  // "Korg"'s places show "L'Amour — La Mort", "En Tids Skrift" and the
+  // "Korg"'s places show "Laddar", the name (scrambling in) and the
   // page loading, 0–100%, appearing one after another, the page's content
   // hidden meanwhile (globals.css: html[data-loading]); then their own
   // texts, alone for a while before the page shows (revealed). The nav
@@ -439,8 +436,10 @@ export default function LLNav({
     const onScroll = () => {
       const drop = dropPx();
       if (window.scrollY < drop) return;
+      // Once only (a glide may go on past it before this effect is undone)
+      window.removeEventListener("scroll", onScroll);
       root.removeAttribute("data-nav-drop");
-      window.scrollTo(0, window.scrollY - drop);
+      shiftScroll(-drop);
       setLifted(true);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -458,13 +457,18 @@ export default function LLNav({
     pathname === "/articles" ||
     pathname.startsWith("/articles/series/");
 
+  // Mobile: the bar on the page's background (60px), the page scrolling
+  // under it: on every page but the home page and those with a hero, which
+  // have their own (ShopBarBackground)
+  const solidBar = pathname !== "/" && !onHero;
+
   if (pathname.startsWith("/studio")) return null;
   return (
     <>
       <motion.div
         ref={barRef}
-        // Closed: a solid bar (bg-background).
-        // Open: dark (bg-foreground), filling the screen on mobile; on
+        // Closed: on mobile on the page's background (solidBar).
+        // Open: the site's primary colour, filling the screen on mobile; on
         // desktop just the bar (the menu slides in as its own panel). Its
         // text light over the hero, dark past it (navText).
         // The same on every page.
@@ -477,7 +481,7 @@ export default function LLNav({
         // under it (the filter buttons at the top…); only its links and
         // buttons take them.
         className={`${articlePage ? "max-lg:hidden" : ""} fixed lg:absolute lg:in-data-pdp:fixed lg:in-data-pdp:-translate-y-(--pdp-scroll) lg:in-data-pdp:duration-0 top-0 left-0 right-0 lg:pl-10 lg:pr-5 z-90 flex flex-col transition-[color,background-color,opacity,translate] duration-500 lg:h-auto lg:pointer-events-none lg:[&_a]:pointer-events-auto lg:[&_button]:pointer-events-auto 
-        ${navText(navOpen)} ${navOpen ? "h-dvh bg-foreground lg:bg-transparent" : "bg-transparent h-[63px]"} ${navOpen ? "" : "max-lg:pointer-events-none"}`}
+        ${navText(navOpen)} ${navOpen ? "h-dvh bg-primary lg:bg-transparent" : solidBar ? "h-15 bg-background lg:bg-transparent" : "bg-transparent h-[63px]"} ${navOpen ? "" : "max-lg:pointer-events-none"}`}
       >
         {/* ── DESKTOP: one row along the top: the nav links top left
             (horizontal), the logo centred, "Korg[n]" top right ── */}
@@ -531,27 +535,29 @@ export default function LLNav({
                   them). No background of its own; an article's large title
                   goes over it (OverlayTitle: overMenu) */}
               <div
-                className={`hidden lg:flex fixed top-0 left-0 w-[calc(40px+(var(--page-w)-192px)/4+24px)] flex-col pl-5 pt-5 max-h-dvh ${dropped ? HERO_DROP : ""}`}
+                className={`hidden lg:flex fixed top-0 left-0 w-[calc(40px+(var(--page-w)-192px)/4+24px)] flex-col pl-5 pt-5 h-dvh ${dropped ? HERO_DROP : ""}`}
               >
                 {/* "Meny  −" at the top: its capitals 20px down, on the
                     logo's line (pulled up by the room above the capitals
                     in a text-2 line: 0.324em); its "−" / "+" at the far
                     right (20px in, as the hands), folding the menu away
                     and back */}
-                {/* (Loading: "L'Amour — La Mort", without its "−"; then
+                {/* (Loading: "Laddar", without its "−"; then
                     scrambling into "Meny") */}
-                <Heading
-                  label={
-                    <ScrambleText
-                      text={loading ? LOADING_MENU : t("menu")}
-                      appear={loadHere}
-                    />
-                  }
-                  ariaLabel={t("menu")}
-                  open={!menuShut}
-                  onToggle={() => setMenuShut((v) => !v)}
-                  className={`pointer-events-auto font-baskervilleNeoText text-2 -mt-[calc(0.324*var(--text-2))] ${revealed ? "" : "[&>button:last-child]:invisible"}`}
-                />
+                <div data-reveal-part={loading ? undefined : "mark"}>
+                  <Heading
+                    label={
+                      <ScrambleText
+                        text={loading ? t("menuLoading") : t("menu")}
+                        appear={loadHere}
+                      />
+                    }
+                    ariaLabel={t("menu")}
+                    open={!menuShut}
+                    onToggle={() => setMenuShut((v) => !v)}
+                    className={`pointer-events-auto font-baskervilleNeoText text-2 -mt-[calc(0.324*var(--text-2))] ${revealed ? "" : "[&>button:last-child]:invisible"}`}
+                  />
+                </div>
                 <nav
                   // Hidden once closed (useMenuStagger)
                   ref={menuRef}
@@ -612,6 +618,7 @@ export default function LLNav({
                     own 20px below it */}
                 {pathname.startsWith("/shop/") && (
                   <Button
+                    data-reveal-part="nav"
                     variant="Link"
                     size="xs"
                     className={`${NAV_BTN} shrink-0 self-start ml-5 mb-5 gap-x-5 ${menuShut || submenuShut ? "mt-5" : ""}`}
@@ -626,11 +633,24 @@ export default function LLNav({
                     {t("back")}
                   </Button>
                 )}
+                {/* The extended nav ("Logga in", "Om LL"…), fixed at the
+                    screen's bottom, the menu above it scrolling when there
+                    isn't room for both. Only on the main pages, not on those
+                    with a slug (an article's, an issue's, a CMS page's…) */}
+                {isMainPage(pathname) && (
+                  <div
+                    data-reveal-part="nav"
+                    className="mt-auto flex shrink-0 flex-col items-start gap-y-5 pt-5 pb-5 font-baskervilleNeoText text-2 text-foreground"
+                  >
+                    <ExtendedNav />
+                  </div>
+                )}
               </div>
 
               {/* "Korg[n]" (opens the cart), top right, fixed (its capitals 20px down, level with the logo and "Tidskriften"; 40px in, its right edge on the grids' (the shop's and the articles')),
                   staying while the page scrolls */}
               <div
+                data-reveal-part={loading ? undefined : "mark"}
                 className={`col-start-12 row-start-1 flex justify-end lg:fixed lg:top-[calc(1.25rem-0.324*var(--text-2))] lg:right-10 lg:pointer-events-auto ${dropped ? HERO_DROP : ""}`}
               >
                 <Button
@@ -669,26 +689,26 @@ export default function LLNav({
           // Fixed at the top (in the fixed bar), not moving with the page.
           // Clicks: the bar around it lets them through, the header itself
           // takes them
-          className={`relative flex lg:hidden justify-between items-start w-full shrink-0 h-auto  px-0 top-5 pointer-events-auto transition-colors duration-300 ${navOpen ? "bg-foreground" : dropped ? HERO_DROP : ""}`}
+          className={`relative flex lg:hidden justify-between items-start w-full shrink-0 h-auto  px-0 top-5 pointer-events-auto transition-colors duration-300 ${navOpen ? "bg-primary" : dropped ? HERO_DROP : ""}`}
         >
           {/* No pointing hands (the link variant's ::after) */}
           <span
-            // Open: dark, as the menu behind it (its text light: navText)
-            className={`flex justify-between w-full items-center h-auto pt-0 lg:h-12 transition-colors duration-300 ${navOpen ? "bg-foreground" : "bg-transparent"}`}
+            // Open: in the primary colour, as the menu behind it (its text light: navText)
+            className={`flex justify-between w-full items-center h-auto pt-0 lg:h-12 transition-colors duration-300 ${navOpen ? "bg-primary" : "bg-transparent"}`}
           >
             {/* Top left: the menu button, three lines, a cross while the menu
                 is open (18px: the lines start 2px into it) */}
             <button
-              data-reveal-part={loading ? undefined : "nav"}
+              data-reveal-part={loading ? undefined : "mark"}
               type="button"
               onClick={() => setNavOpen((v) => !v)}
               aria-expanded={navOpen}
               aria-label={navOpen ? t("closeMenu") : t("menu")}
               className={`flex shrink-0 cursor-pointer items-center transition-opacity hover:opacity-60 ${loading ? "ml-5 h-[21px] font-baskervilleNeoText text-2" : "size-[21px] justify-center ml-[18px]"}`}
             >
-              {/* Loading: "L'Amour — La Mort" in its place */}
+              {/* Loading: "Laddar" in its place */}
               {loading ? (
-                <ScrambleText text={LOADING_MENU} appear />
+                <ScrambleText text={t("menuLoading")} appear />
               ) : (
                 // Three thin lines (a hamburger); a cross while open
                 <svg
@@ -715,9 +735,7 @@ export default function LLNav({
               // text-2 (as the menu's links)
               // Home page: only while the menu is open (its first screen has
               // the logo: PageHero)
-              // Loading: a little to the right, midway between the (longer)
-              // text in the menu's place and the percentage
-              className={`absolute ${loading ? "left-[calc(50%+54px)]" : "left-1/2"} transition-[left] duration-300 -translate-x-1/2 flex items-center justify-center px-0 h-auto font-baskervilleNeoText text-2 normal-case tracking-normal w-auto after:content-none ${onHero && !navOpen ? "invisible" : ""}`}
+              className={`absolute left-1/2 -translate-x-1/2 flex items-center justify-center px-0 h-auto font-baskervilleNeoText text-2 normal-case tracking-normal w-auto after:content-none ${onHero && !navOpen ? "invisible" : ""}`}
               asChild
             >
               <Link href="/" aria-label="L´Amour — La Mort">
@@ -728,7 +746,7 @@ export default function LLNav({
             {/* Top right: "Cart" with the item count raised
               (superscript), in text-2 as the logo */}
             <div
-              data-reveal-part={loading ? undefined : "nav"}
+              data-reveal-part={loading ? undefined : "mark"}
               className="flex items-center"
             >
               <Button
@@ -767,7 +785,7 @@ export default function LLNav({
           </span>
         </div>
 
-        {/* ── NAV OVERLAY (mobile): the menu filling the screen (dark),
+        {/* ── NAV OVERLAY (mobile): the menu filling the screen (bg-primary),
             the links in a column below "Meny", like the desktop menu ── */}
         <div
           // Below the header (which sits 24px down: top-6)
@@ -784,7 +802,7 @@ export default function LLNav({
                 // as their text)
                 listClassName="flex flex-col items-stretch list-none gap-y-0 w-full text-2"
                 // Full width, the current page's pointing hand (☜) at its
-                // right end; light, on the dark menu
+                // right end; light, on the menu's colour
                 linkVariant="LLButtonLeft"
                 linkClassName="h-8 w-full justify-between text-2 normal-case tracking-normal text-white"
               />
@@ -793,6 +811,15 @@ export default function LLNav({
                 three links */}
             {navOpen && submenu && <div key="mobile-submenu">{submenu}</div>}
           </AnimatePresence>
+          {/* The extended nav ("Logga in", "Om LL"…), at the menu's bottom */}
+          <div
+            className="mt-auto flex flex-col items-start gap-y-5 pt-10 pb-5 font-baskervilleNeoText text-2 text-background"
+            onClick={(e) => {
+              if ((e.target as Element).closest("a")) setNavOpen(false);
+            }}
+          >
+            <ExtendedNav />
+          </div>
         </div>
       </motion.div>
     </>

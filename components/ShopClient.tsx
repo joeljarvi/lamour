@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useIssues, type Issue } from "@/lib/contexts/IssuesContext";
+import { useGridStagger } from "@/lib/useGridStagger";
 import { useLanguageFilter } from "@/lib/languageFilter";
 import { contributorsOf, useShopFilter } from "@/lib/shopFilter";
 import { issueTitle } from "@/lib/issueTitle";
@@ -63,6 +64,7 @@ function sortIssues(list: Issue[], sort: ShopSort) {
 }
 
 export default function ShopClient() {
+  const gridRef = useGridStagger<HTMLUListElement>();
   const t = useTranslations("Nav");
   const tFilter = useTranslations("Filter");
   // Only those in the site's language, unless "Alla språk" (the nav's
@@ -507,7 +509,11 @@ export default function ShopClient() {
               {/* Two issues a row on mobile; on desktop three, from
                   --nav-room (right of the menu), 40px in on the right; 20px around and between them (desktop: from the
                   page's top) */}
-              <ul className="grid grid-cols-2 gap-5 lg:grid-cols-3 -mx-3 p-5 lg:pr-10 lg:pl-(--nav-room) list-none">
+              <ul
+                // One issue at a time as the page reveals
+                ref={gridRef}
+                className="grid grid-cols-2 gap-5 lg:grid-cols-3 -mx-3 p-5 lg:pr-10 lg:pl-(--nav-room) list-none"
+              >
                 {issuesAz.map((issue) => (
                   <li key={issue._id}>
                     <ShopCover issue={issue} />

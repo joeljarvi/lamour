@@ -1,43 +1,33 @@
-// The about text: in the hero, and HeroSection's text when Hero Texts in
-// Sanity has none
-export const ABOUT_TEXT =
-  "Sedan 2017 har vi samlat ung litteratur under ett skevt konsthistoriskt paraply och publicerat över hundra författare och konstnärer i början, mitten, och slutet av sina karriärer. Målet? Att ge skimret av ett samlad förtrupp. Att historisera allt nu. En tids skrift av text och bild.";
+import Image from "next/image";
+import { urlFor } from "@/lib/sanity/image";
+import type { HeroImage } from "@/lib/siteSettings";
 
-// The pages' hero (home, articles, a series): a full screen, the text
-// across a 12-column grid, centred vertically: `title` above a line,
-// `text` below it (columns 3–10). Hidden unless `visible` (the home and
-// articles pages' is off for now)
+// A page's hero (the about and the subscribe page: lib/siteSettings): a full
+// screen with its heading and an image, if it has one, in the middle; the
+// page's content below it
 export default function Hero({
-  title = "En tids skrift",
-  text = ABOUT_TEXT,
-  visible = false,
+  title,
+  image,
 }: {
-  title?: string;
-  text?: string;
-  visible?: boolean;
+  title: string;
+  image?: HeroImage;
 }) {
   return (
-    <>
-      {/* The hero: the theme's light shade (bg-secondary), the text over
-          it. Hidden for now */}
-      {/* id="hero": the navbar turns dark (bg-primary) once past it */}
-      <div
-        id="hero"
-        className={`relative overflow-hidden h-screen ${visible ? "flex" : "hidden"} w-full  px-6 gap-2 font-baskervilleNeoDisplay text-4 flex-col items-center justify-center`}
-      >
-        {/* Hero Media as its background is off for now:
-            <BackgroundMedia media={heroMedia} priority veil={false} /> */}
-        <div className="relative z-10 grid grid-cols-12 w-full  items-center justify-center px-3 text-foreground border-b border-b-foreground">
-          <p className=" col-start-1 col-span-4  leading-none py-3 ">{title}</p>
-        </div>
-        {/* Below the line: the about text, on the same grid, under the
-            name (columns 3–8) */}
-        <div className="relative z-10 grid grid-cols-12 w-full px-3 text-foreground">
-          <p className="col-start-3 col-span-8 py-3 text-1 hyphens-auto text-6 ">
-            {text}
-          </p>
-        </div>
-      </div>
-    </>
+    <section className="flex h-dvh w-full flex-col items-center justify-center gap-y-10 px-5 pt-15 pb-5 text-center font-baskervilleNeoText">
+      <h1 className="text-6 text-balance">{title}</h1>
+      {image && (
+        <Image
+          src={urlFor(image).width(1600).url()}
+          alt={image.alt ?? ""}
+          width={image.width}
+          height={image.height}
+          priority
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          // Its own proportions, at most 60% of the screen's height; desktop:
+          // clear of the menu on its left, and as far in on the right
+          className="h-auto max-h-[60dvh] w-auto max-w-full object-contain lg:max-w-[calc(100vw-2*var(--nav-room))]"
+        />
+      )}
+    </section>
   );
 }

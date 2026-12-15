@@ -164,6 +164,8 @@ function VersionHeading({ id, label }: { id: string; label: string }) {
 type ArticleReaderProps = {
   slug: string;
   title: string;
+  // Shown large over the page too
+  largeTitle: boolean;
   subtitle?: string;
   body?: any[];
   author?: {
@@ -194,6 +196,7 @@ type ArticleReaderProps = {
 export default function ArticleReader({
   slug,
   title,
+  largeTitle,
   subtitle,
   body,
   author,
@@ -294,10 +297,12 @@ export default function ArticleReader({
       >
         {/* The article's title, large, over the page's first
             screen and the menu, there at once; screen readers skip it
-            (the hero has the title) */}
-        <OverlayTitle key={slug} aria-hidden overMenu>
-          {title}
-        </OverlayTitle>
+            (the hero has the title). On or off in Site Settings */}
+        {largeTitle && (
+          <OverlayTitle key={slug} aria-hidden overMenu>
+            {title}
+          </OverlayTitle>
+        )}
 
         {/* Column numbers along the top (desktop) */}
 

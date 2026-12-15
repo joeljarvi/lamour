@@ -6,15 +6,15 @@ import OverlayTitle from "./OverlayTitle";
 import { useHeroTitleParts } from "./PageHero";
 import { usePageLoaded } from "@/lib/useLoadProgress";
 
-// The home page's large title (Hero Pages: the shop's heroText), once the
+// The news, large over the home page (Site Settings in Sanity), once the
 // page has finished loading (the navbar's loading state: useLoadProgress),
 // there at once (not typed out): fixed over the whole screen, all the
 // columns wide, in its middle, on the page's background at 30% (fading in;
 // what's under it showing through; clicks pass to it, but for the title's
 // links). Over the navbar, which stays clickable under it. The page scrolled or
 // clicked anywhere: it fades away, for good
-export default function HomeTitle({ heroText }: { heroText?: string }) {
-  const parts = useHeroTitleParts(heroText);
+export default function HomeTitle({ text }: { text: string }) {
+  const parts = useHeroTitleParts(text);
   const loaded = usePageLoaded();
   const [closed, setClosed] = useState(false);
 

@@ -1,5 +1,5 @@
 // The hero pages' built-in texts: what the Hero Pages document in Sanity is
-// filled in with from the start (sanity/schemas/heroPages.ts), and what the
+// filled in with from the start, and what the
 // site shows until it's published
 
 export type HeroPageKey = "shop" | "articles" | "subscribe";

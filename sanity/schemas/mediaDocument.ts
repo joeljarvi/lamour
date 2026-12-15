@@ -1,7 +1,6 @@
-import { defineField, defineType } from "sanity";
+import { defineField } from "sanity";
 
-// An image or a video: the fields of a section background (Subscribe
-// Media) and of a Media Library item (the hero's choices)
+// An image or a video: the fields of a Media Library item
 export const mediaFields = [
   defineField({
     name: "mediaType",
@@ -61,22 +60,3 @@ export const mediaFields = [
     hidden: ({ parent }) => parent?.mediaType !== "video",
   }),
 ];
-
-// A background for a section of the site: one document each (see
-// sanity.config.ts's SINGLETONS), holding an image or a video
-export function mediaDocument(name: string, title: string) {
-  return defineType({
-    name,
-    title,
-    type: "document",
-    fields: mediaFields,
-    preview: {
-      select: { mediaType: "mediaType", media: "image" },
-      prepare: ({ mediaType, media }) => ({
-        title,
-        subtitle: mediaType,
-        media,
-      }),
-    },
-  });
-}

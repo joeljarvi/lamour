@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
-import EditorsSection from "@/components/EditorsSection";
 import SubscriptionPlans from "@/components/SubscriptionPlans";
 import Buttons from "@/components/sandbox/Buttons";
 import Components from "@/components/sandbox/Components";
@@ -31,7 +30,7 @@ const SECTIONS = [
 // The parts that run the whole page, or need one of their own
 const ELSEWHERE = [
   [
-    "LLNav, CartDrawer, DrunkFilter, Footer, PageReveal",
+    "LLNav, ExtendedNav, CartDrawer, DrunkFilter, PageReveal",
     "already around this page",
   ],
   ["ShopClient, HomeTitle, GridAddress", "the home page"],
@@ -76,9 +75,6 @@ export default async function Sandbox({
       <Section id="sections" title="Page sections">
         <Specimen name="SubscriptionPlans">
           <SubscriptionPlans />
-        </Specimen>
-        <Specimen name="EditorsSection" frame="h-80">
-          <EditorsSection />
         </Specimen>
       </Section>
       <Section id="elsewhere" title="Not shown here">

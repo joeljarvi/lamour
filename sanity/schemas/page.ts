@@ -47,7 +47,8 @@ const BODY_OF = [
 ];
 
 // A page of its own, at "/<slug>", listed in the site's menu below
-// "Prenumerera" once published. Made with "New page" (sanity/NewPage)
+// "Prenumerera" once published (unless "Show in main menu" is unchecked).
+// Made with "New page" (sanity/NewPage)
 export default defineType({
   name: "page",
   title: "Page",
@@ -116,19 +117,30 @@ export default defineType({
         }),
     }),
     defineField({
+      name: "showInMenu",
+      title: "Show in main menu",
+      type: "boolean",
+      description:
+        "Unchecked: a secret page, only for those who have its address. Not in the menu, and search engines are asked not to list it",
+      group: "settings",
+      options: { layout: "checkbox" },
+      initialValue: true,
+    }),
+    defineField({
       name: "order",
       title: "Place in the menu",
       type: "number",
       description:
         "Lowest first. Pages without a number come last, oldest first",
       group: "settings",
+      hidden: ({ document }) => document?.showInMenu === false,
     }),
     defineField({
       name: "passwordProtected",
       title: "Password protected",
       type: "boolean",
       description:
-        "Visitors must enter the password to see the page. Its title still shows in the menu",
+        "Visitors must enter the password to see the page. Its title still shows (in the menu too, if it's there)",
       group: "settings",
       initialValue: false,
     }),
@@ -172,10 +184,11 @@ export default defineType({
       title: "title",
       slug: "slug.current",
       locked: "passwordProtected",
+      inMenu: "showInMenu",
     },
-    prepare: ({ title, slug, locked }) => ({
+    prepare: ({ title, slug, locked, inMenu }) => ({
       title: title || "Untitled",
-      subtitle: `/${slug ?? ""}${locked ? " · password protected" : ""}`,
+      subtitle: `/${slug ?? ""}${inMenu === false ? " · not in the menu" : ""}${locked ? " · password protected" : ""}`,
     }),
   },
 });

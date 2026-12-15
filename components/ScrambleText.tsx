@@ -22,26 +22,29 @@ function scrambleChar(char: string) {
 
 // A text that scrambles (SCRAMBLE_CHARS) into the next one whenever `text`
 // changes, and stays still in between. `appear`: scrambling in as it first
-// appears too, after `delay` (ms). At once for those who prefer reduced
-// motion
+// appears too, after `delay` (ms). `again`: each time it turns true, the
+// same text scrambles once more. At once for those who prefer reduced motion
 export function ScrambleText({
   text,
   appear = false,
+  again = false,
   delay = 0,
 }: {
   text: string;
   appear?: boolean;
+  again?: boolean;
   delay?: number;
 }) {
   // What's on screen ("": nothing yet)
   const [shown, setShown] = useState(appear ? "" : text);
   const shownRef = useRef(shown);
 
-  // Before the browser paints: the old text never shows in the new one's
-  // style (the logo's italics while loading)
+  const wasAgain = useRef(again);
   useLayoutEffect(() => {
     const from = shownRef.current;
-    if (from === text) return;
+    const replay = again && !wasAgain.current;
+    wasAgain.current = again;
+    if (from === text && !replay) return;
     const show = (next: string) => {
       shownRef.current = next;
       setShown(next);
@@ -70,7 +73,7 @@ export function ScrambleText({
     const interval = setInterval(tick, TICK);
     tick();
     return () => clearInterval(interval);
-  }, [text, delay]);
+  }, [text, delay, again]);
 
   return (
     <span className="relative whitespace-pre">

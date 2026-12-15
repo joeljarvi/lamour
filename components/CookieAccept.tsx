@@ -43,7 +43,7 @@ export default function CookieAccept() {
   const open = revealed && !answered;
   const [explain, setExplain] = useState(false);
 
-  // The page revealed: PageReveal's last step (html[data-reveal] = 3; at
+  // The page revealed: PageReveal's last step (html[data-reveal] = 4; at
   // once on a page without it); on the home page also scrolled to the shop,
   // a screen down (PageHero). Once only: it stays from then on
   const onHome = usePathname() === "/";

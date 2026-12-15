@@ -7,7 +7,8 @@ import {
   type HeroPageSettings,
 } from "@/lib/heroDefaults";
 
-// Hero Pages in Sanity. Straight from Sanity, not its CDN (it can serve an
+// The heroes as last set in Sanity (the document "heroPages": still there,
+// but no longer edited in the Studio). Straight from Sanity, not its CDN (it can serve an
 // old answer after publishing); once per page built
 const fetchHeroPages = cache(() =>
   client

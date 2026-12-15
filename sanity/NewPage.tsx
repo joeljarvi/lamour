@@ -15,13 +15,14 @@ const FIELD: CSSProperties = {
 };
 const LABEL: CSSProperties = { display: "grid", gap: 8 };
 
-// "New page": the new page's name, and whether it's password protected;
+// "New page": the new page's name, whether it's in the menu and password protected;
 // then its draft opens. The draft is made here, not with the Studio's own
 // "Create", to give it a private id (PAGE_ID_PREFIX)
 export function NewPage() {
   const client = useClient({ apiVersion: "2024-01-01" });
   const router = useRouter();
   const [title, setTitle] = useState("");
+  const [inMenu, setInMenu] = useState(true);
   const [locked, setLocked] = useState(false);
   const [password, setPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -39,6 +40,7 @@ export function NewPage() {
         _type: "page",
         title: name,
         slug: { _type: "slug", current: slugify(name) },
+        showInMenu: inMenu,
         passwordProtected: locked,
         ...(locked && { password: password.trim() }),
       });
@@ -70,11 +72,23 @@ export function NewPage() {
           onChange={(e) => setTitle(e.target.value)}
           style={FIELD}
         />
-        <span style={{ opacity: 0.7 }}>
-          Address: /{slugify(title) || "…"}. The page shows in the menu, below
-          “Prenumerera”, once it&apos;s published.
-        </span>
+        <span style={{ opacity: 0.7 }}>Address: /{slugify(title) || "…"}</span>
       </label>
+      <div style={LABEL}>
+        <label style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <input
+            type="checkbox"
+            checked={inMenu}
+            onChange={(e) => setInMenu(e.target.checked)}
+          />
+          <strong>Show in main menu</strong>
+        </label>
+        <span style={{ opacity: 0.7 }}>
+          {inMenu
+            ? "Below “Prenumerera”, once it’s published."
+            : "A secret page: only those who have its address find it."}
+        </span>
+      </div>
       <label style={{ display: "flex", gap: 10, alignItems: "center" }}>
         <input
           type="checkbox"

@@ -221,7 +221,7 @@ export default function CartDrawer() {
                   <Button
                     variant="secondary"
                     size="pill-lg"
-                    className={`w-full bg-secondary text-foreground hover:text-secondary font-normal ${SC}`}
+                    className={`w-full border border-primary bg-background font-normal ${SC}`}
                     onClick={() => setDrawerOpen(false)}
                   >
                     {t("continueShopping")}

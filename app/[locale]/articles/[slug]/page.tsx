@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import { client } from "@/lib/sanity/client";
 import { articleBySlugQuery } from "@/lib/sanity/queries";
 import ArticleReader, { type ArticleVersion } from "@/components/ArticleReader";
+import { getSiteSettings } from "@/lib/siteSettings";
 import { articleTitle } from "@/lib/articleTitle";
 import { notFound } from "next/navigation";
 
@@ -54,12 +55,14 @@ export default async function ArticlePage({
   }
 
   if (!article) notFound();
+  const { articleHeading } = await getSiteSettings();
 
   return (
     <div className="">
       <ArticleReader
         slug={article.slug.current}
         title={articleTitle(article.title)}
+        largeTitle={articleHeading}
         subtitle={article.subtitle}
         body={article.body}
         language={article.language}

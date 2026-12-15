@@ -4,9 +4,8 @@ import { setRequestLocale } from "next-intl/server";
 import ShopClient from "@/components/ShopClient";
 import { ShopBarBackground } from "@/components/DiscountBanner";
 import GridAddress from "@/components/GridAddress";
-import PageHero from "@/components/PageHero";
 import HomeTitle from "@/components/HomeTitle";
-import { getHeroPage } from "@/lib/heroPages";
+import { getNews } from "@/lib/siteSettings";
 
 export const revalidate = 3600;
 
@@ -18,11 +17,8 @@ export default async function Home({
 }) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
-  // Hero Pages in Sanity (Shop / Home page)
-  const { show, ...hero } = await getHeroPage("shop", locale);
-  // The hero's background, Hero Media in Sanity, is off for now; to bring
-  // it back: client.fetch<BackgroundMediaData>(backgroundMediaQuery,
-  // { id: "heroMedia" }) and render BackgroundMedia in the hero
+  // "News" in Sanity (Site Settings)
+  const news = await getNews(locale);
 
   return (
     <div className="theme-redwine relative flex flex-col mt-0  px-0 ">
@@ -37,10 +33,11 @@ export default async function Home({
           <DiscountBanner /> here, and put its height (2rem) back where
           "banner hidden" is noted (LLNav, PageHero, DiscountBanner) */}
       {/* The hero is off for now (the loader in its place); to bring it
-          back: {show && <PageHero page="shop" {...hero} />}, and give LLNav
+          back: <PageHero page="shop" … /> with getHeroPage("shop", locale)
+          (lib/heroPages), and give LLNav
           the home page's hero again (layout: heroes) */}
-      {/* The hero's large title, over the page once it has loaded */}
-      {show && <HomeTitle heroText={hero.heroText} />}
+      {/* The news, large over the page once it has loaded */}
+      {news && <HomeTitle text={news} />}
       <GridAddress />
       <ShopBarBackground />
       <ShopClient />

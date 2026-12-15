@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import { Link } from "@/i18n/navigation";
 import { useTyped } from "@/lib/useTyped";
+import type { HeadingFont } from "@/lib/headingFonts";
+import { useHeadingFont } from "./HeadingFont";
 
 // A piece of the title, with `href` a link
 export type TitlePart = { text: string; href?: string };
@@ -13,7 +15,26 @@ const TITLE_SHARE = 0.75;
 // The large titles' text, in the site's primary colour (Site Settings in
 // Sanity)
 const LARGE_TITLE =
-  "text-center text-balance font-baskervilleNeoText text-[clamp(32px,10vw,128px)] leading-none font-bold tracking-[0.2em] text-primary [font-variant-caps:all-small-caps]";
+  "text-center text-balance text-[clamp(32px,10vw,128px)] leading-none text-primary";
+// In the font chosen there too ("News heading font"); spaced out, the
+// padding on the left evens out the tracking after the last letter
+const FONT_LOOK: Record<HeadingFont, string> = {
+  smallCaps:
+    "font-baskervilleNeoText font-bold tracking-[0.2em] pl-[0.2em] [font-variant-caps:all-small-caps]",
+  // The drunk filter's font (globals.css)
+  drunk:
+    "[font-family:'Baskerville_Drunk',var(--font-baskerville-neo-text)] font-normal tracking-[0.2em] pl-[0.2em] [font-variant-caps:all-small-caps]",
+  // Blackletter: not in capitals, nor spaced out
+  unifraktur: "[font-family:var(--font-unifraktur)] font-normal",
+};
+
+// A title typed in capitals, for the blackletter, unreadable in them:
+// "ARIEL PINK" → "Ariel Pink"
+const lowerCapitals = (text: string) =>
+  text.replace(
+    /(\p{Lu})([\p{Lu}'’´]+)/gu,
+    (_, first, rest) => first + rest.toLocaleLowerCase("sv"),
+  );
 
 // The large title made smaller when it's too long for the screen: from its
 // own size (its classes) down to the largest where all its lines fit in
@@ -32,8 +53,7 @@ function useFitTitle(
     const fit = () => {
       el.style.fontSize = "";
       el.style.marginInline = "";
-      const keep =
-        keepSize && window.matchMedia("(min-width: 1024px)").matches;
+      const keep = keepSize && window.matchMedia("(min-width: 1024px)").matches;
       if (keep) {
         // As wide as its widest word (at most the page's columns)
         const over = el.scrollWidth - el.clientWidth;
@@ -68,8 +88,7 @@ function useFitTitle(
 // nearest positioned box, which starts at the page's top. Under the
 // menu (z-90) unless `overMenu`; clicks pass through it (but for its links). 128px from 1280px
 // up, smaller on narrower screens and when it's long (useFitTitle);
-// desktop: columns 3–10 of the top bar's 12, where it wraps. The padding
-// on the left evens out the tracking after the last letter, so it's centred
+// desktop: columns 3–10 of the top bar's 12, where it wraps
 export default function OverlayTitle({
   children,
   as: Tag = "p",
@@ -106,7 +125,12 @@ export default function OverlayTitle({
   "aria-hidden"?: boolean;
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
-  const parts = typeof children === "string" ? [{ text: children }] : children;
+  const font = useHeadingFont();
+  const given = typeof children === "string" ? [{ text: children }] : children;
+  const parts: TitlePart[] =
+    font === "unifraktur"
+      ? given.map((part) => ({ ...part, text: lowerCapitals(part.text) }))
+      : given;
   const title = parts.map(({ text }) => text).join("");
   useFitTitle(ref, title, keepSize);
   const typed = useTyped(title.length, typeAfter);
@@ -138,13 +162,16 @@ export default function OverlayTitle({
   return (
     <div
       aria-hidden={ariaHidden}
+      // The page's last part to show (PageReveal); typed out, it has its own
+      // time
+      data-reveal-part={typeAfter == null ? "title" : undefined}
       className={`pointer-events-none ${at ?? `absolute inset-x-0 top-0 ${overMenu ? "z-85 lg:z-95" : "z-85"}`} grid min-h-dvh grid-cols-4 ${top ? "content-start items-start pt-5" : "items-center"} gap-x-3 px-5 lg:grid-cols-12 lg:pl-10`}
     >
       <Tag
         ref={ref}
         // Read out whole, also while it's being typed
         aria-label={typeAfter != null ? title : undefined}
-        className={`col-span-4 min-w-0 ${wide ? "lg:col-span-12" : "lg:col-start-3 lg:col-span-8"} pl-[0.2em] ${LARGE_TITLE}`}
+        className={`col-span-4 min-w-0 ${wide ? "lg:col-span-12" : "lg:col-start-3 lg:col-span-8"} ${LARGE_TITLE} ${FONT_LOOK[font]}`}
       >
         {parts.map(({ text, href }, i) => {
           const start = parts

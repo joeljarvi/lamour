@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useGridStagger } from "@/lib/useGridStagger";
 import { useLanguageFilter } from "@/lib/languageFilter";
 import { useArticleSearch, type ArticleFilters } from "@/lib/articleSearch";
 import { useTranslations } from "next-intl";
@@ -70,6 +71,7 @@ export default function ArticlesPageClient({
   // Below the page's hero and the bar's background: less room above it
   underHero?: boolean;
 } = {}) {
+  const gridRef = useGridStagger<HTMLUListElement>();
   const { articles: allArticles, series } = useArticles();
   // A series' parts; else every article, only those in the site's
   // language unless "Alla språk" (the nav's submenu) is chosen
@@ -263,10 +265,12 @@ export default function ArticlesPageClient({
               --nav-room (right of the menu), 40px in on the right, as the
               shop's */}
           <ul
+            // One article at a time as the page reveals
+            ref={gridRef}
             id="archive"
             data-section="archive"
             className={cn(
-              "grid grid-cols-2 gap-5 lg:grid-cols-3 -mx-3 px-5 lg:px-10 lg:pl-(--nav-room) lg:pr-10 list-none",
+              "grid grid-cols-2 gap-5 lg:grid-cols-3 -mx-3 px-5 pb-5 lg:px-10 lg:pl-(--nav-room) lg:pr-10 list-none",
             )}
           >
             {items.map((item) => (
