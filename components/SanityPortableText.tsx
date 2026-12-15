@@ -91,7 +91,6 @@ function buildComponents(
   // Each footnote's number, by its key
   footnoteNumbers: Map<string, number> = new Map(),
 ): PortableTextComponents {
-  const normalAlign = "text-left";
   return {
     block: {
       normal: ({ children, value }) => {
@@ -101,7 +100,7 @@ function buildComponents(
         const initial = (value as any)._initial ? "initial" : "";
         return (
           <p
-            className={`text-4 font-baskervilleNeoText text-neutral-800 ${normalAlign} ${indent} ${dropcap} ${initial}  mx-auto `}
+            className={`text-4 font-baskervilleNeoText text-neutral-800 w-full text-left ${indent} ${dropcap} ${initial}`}
           >
             {children}
           </p>

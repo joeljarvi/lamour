@@ -20,6 +20,7 @@ import { useArticleSearch } from "@/lib/articleSearch";
 import {
   ArticleNavSubmenu,
   ArticlesNavSubmenu,
+  LanguageSettings,
   ShopSubmenu,
   SubscribeSubmenu,
   type NavPlan,
@@ -138,8 +139,7 @@ const NAV_BTN =
   "h-auto lg:h-auto flex items-baseline px-0 font-baskervilleNeoText text-2 normal-case tracking-normal whitespace-nowrap";
 
 // The main menu, always at the top of the menu; the current page's submenu
-// opens below all three. (Logging in, "Om LL", "Kassa"… are at the bottom
-// of the vertical menu: ExtendedNav)
+// opens below all three, and "Om LL" and "Kassa" below that (ExtendedNav)
 const PAGES = [
   { key: "shop", href: "/" },
   { key: "articles", href: "/articles" },
@@ -611,6 +611,16 @@ export default function LLNav({
                       </motion.div>
                     </div>
                   )}
+                  {/* The extended nav ("Om LL", "Kassa"), right below the
+                      menu and its submenu, folding away with them; always in
+                      view (the submenu scrolls). Only on the main pages, not
+                      on those with a slug (an article's, an issue's, a CMS
+                      page's…) */}
+                  {isMainPage(pathname) && (
+                    <div className="shrink-0 pt-5 font-baskervilleNeoText text-2 text-foreground">
+                      <ExtendedNav />
+                    </div>
+                  )}
                 </nav>
                 {/* On an issue's page: "☜ Tillbaka" below the menu, in line
                     with its submenu (also with the menu folded away),
@@ -633,16 +643,15 @@ export default function LLNav({
                     {t("back")}
                   </Button>
                 )}
-                {/* The extended nav ("Logga in", "Om LL"…), fixed at the
-                    screen's bottom, the menu above it scrolling when there
-                    isn't room for both. Only on the main pages, not on those
-                    with a slug (an article's, an issue's, a CMS page's…) */}
+                {/* The site's language, fixed at the screen's bottom, the
+                    menu above it scrolling when there isn't room for both.
+                    Only on the main pages, as the extended nav */}
                 {isMainPage(pathname) && (
                   <div
                     data-reveal-part="nav"
-                    className="mt-auto flex shrink-0 flex-col items-start gap-y-5 pt-5 pb-5 font-baskervilleNeoText text-2 text-foreground"
+                    className="mt-auto shrink-0 pt-5 pb-5 text-foreground"
                   >
-                    <ExtendedNav />
+                    <LanguageSettings />
                   </div>
                 )}
               </div>
@@ -811,14 +820,18 @@ export default function LLNav({
                 three links */}
             {navOpen && submenu && <div key="mobile-submenu">{submenu}</div>}
           </AnimatePresence>
-          {/* The extended nav ("Logga in", "Om LL"…), at the menu's bottom */}
+          {/* The extended nav ("Om LL", "Kassa") below them; the site's
+              language at the menu's bottom */}
           <div
-            className="mt-auto flex flex-col items-start gap-y-5 pt-10 pb-5 font-baskervilleNeoText text-2 text-background"
+            className="flex flex-1 shrink-0 flex-col items-start pt-5 pb-5 font-baskervilleNeoText text-2 text-background"
             onClick={(e) => {
               if ((e.target as Element).closest("a")) setNavOpen(false);
             }}
           >
             <ExtendedNav />
+            <div className="mt-auto pt-10">
+              <LanguageSettings />
+            </div>
           </div>
         </div>
       </motion.div>

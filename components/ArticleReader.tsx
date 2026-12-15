@@ -337,13 +337,12 @@ export default function ArticleReader({
                   stacked
                   // Desktop: on the top bar's 12 columns (its padding and
                   // 12px gaps); the cover in cols 6–7, the series, title and
-                  // author centred under it (20px down), all text-2.
-                  // Mobile: the cover in cols 2–3 of 4, the rest centred
-                  // under it
+                  // author under it (20px down), starting at its left
+                  // edge and as wide, all text-2. Mobile: in cols 2–3 of 4
                   className="h-auto! overflow-visible!"
                   gridClassName="py-0! lg:gap-x-3! lg:gap-y-5! lg:pr-5! lg:grid-rows-[auto_auto]!"
                   imageAt="max-lg:col-start-2! lg:col-[6/span_2]! lg:row-start-1! lg:row-span-1!"
-                  titleCellAt="lg:col-start-4 lg:col-span-6 lg:row-start-2 lg:self-start text-left items-start"
+                  titleCellAt="max-lg:col-start-2! max-lg:col-span-2! lg:col-start-6 lg:col-span-2 lg:row-start-2 lg:self-start text-left items-start"
                   titleClassName="text-2"
                   tagClassName="text-2"
                   bylineClassName="text-2"
