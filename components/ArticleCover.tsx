@@ -7,7 +7,7 @@ import type { Article } from "@/lib/contexts/ArticlesContext";
 import { urlFor } from "@/lib/sanity/image";
 import { articleTitle } from "@/lib/articleTitle";
 import { cn } from "@/lib/utils";
-import { tileColor } from "./ArticleTile";
+import { tileColor } from "@/lib/tileColor";
 import Ticker from "./Ticker";
 import { IMAGE_LOOK, ISSUE_BOX } from "./ShopCover";
 

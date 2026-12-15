@@ -22,7 +22,7 @@ const randomSize = () => Math.floor(Math.random() * SIZES.length);
 // Each as its own font family ("Drunk M"…), loaded only when used
 // (font-display: swap: the normal font until it arrives). While on, the
 // site's Baskerville Neo Text switches to the chosen one: every use of it
-// (pStyle, font-baskervilleNeoText: the menu's links, the cart's buttons…)
+// (font-baskervilleNeoText: the menu's links, the cart's buttons…)
 // reads the font variable next/font sets on <body>, so the rule replaces
 // that variable there (the original families after it, as fallbacks).
 // Outside any layer and more specific than next/font's class, so it wins.
@@ -118,7 +118,7 @@ export default function DrunkFilter() {
       <div
         data-reveal-part="nav"
         // Hidden for now
-        className="hidden pStyle fixed right-[24px] bottom-[24px] z-80"
+        className="hidden font-baskervilleNeoText text-2 lg:text-4 tracking-normal fixed right-[24px] bottom-[24px] z-80"
       >
         {/* "Drunk": a toggle (shadcn's default button, rounded); pressed,
           the drunk font on (a new random one each time), the button dark */}

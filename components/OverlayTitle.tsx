@@ -10,9 +10,10 @@ export type TitlePart = { text: string; href?: string };
 // The large title's height at most, as a share of the screen's (75vh)
 const TITLE_SHARE = 0.75;
 
-// The large pink titles' text
+// The large titles' text, in the site's primary colour (Site Settings in
+// Sanity)
 const LARGE_TITLE =
-  "text-center text-balance font-baskervilleNeoText text-[clamp(32px,10vw,128px)] leading-none font-bold tracking-[0.2em] text-[#FB4AE7] [font-variant-caps:all-small-caps]";
+  "text-center text-balance font-baskervilleNeoText text-[clamp(32px,10vw,128px)] leading-none font-bold tracking-[0.2em] text-primary [font-variant-caps:all-small-caps]";
 
 // The large title made smaller when it's too long for the screen: from its
 // own size (its classes) down to the largest where all its lines fit in
@@ -62,7 +63,7 @@ function useFitTitle(
   }, [ref, title, keepSize]);
 }
 
-// A large pink title over a page (an article's, the home page's), in the
+// A large title over a page (an article's, the home page's), in the
 // middle of its first screen, scrolling away with it: placed against the
 // nearest positioned box, which starts at the page's top. Under the
 // menu (z-90) unless `overMenu`; clicks pass through it (but for its links). 128px from 1280px

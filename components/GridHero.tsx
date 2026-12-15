@@ -11,7 +11,7 @@ import { urlFor } from "@/lib/sanity/image";
 //   - the image (`imageAt`), and `belowImage` under it or in a place of
 //     its own (`belowImageAt`)
 //   - `byline` (not stacked), `rowThree`
-//   - the title again, large (text-9 on desktop), unless `bigTitle` is off
+//   - the title again, in row 4 on desktop, unless `bigTitle` is off
 // The callers place most of it on desktop (the *At props, lg: classes)
 export default function GridHero({
   title,
@@ -166,10 +166,10 @@ export default function GridHero({
           <div className={`col-start-1 col-span-4 ${rowThreeAt}`}>{rowThree}</div>
         )}
 
-        {/* The title again, large (desktop text-9), in row 4; an article's
+        {/* The title again, in row 4; an article's
             (stacked) and with `bigTitle` off: for screen readers only */}
         {bigTitle && !stacked ? (
-          <h1 className="relative z-10 col-start-1 col-span-4 text-center lg:col-start-3 lg:col-span-8 lg:row-start-4 lg:text-9">
+          <h1 className="relative z-10 col-start-1 col-span-4 text-center lg:col-start-3 lg:col-span-8 lg:row-start-4">
             {title}
           </h1>
         ) : (

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Series } from "@/lib/contexts/ArticlesContext";
 import { cn } from "@/lib/utils";
-import { tileColor } from "./ArticleTile";
+import { tileColor } from "@/lib/tileColor";
 import { ARTICLE_BOX, CoverCaption, CoverImage } from "./ArticleCover";
 
 // A series in the articles grid, looking like an article's cover

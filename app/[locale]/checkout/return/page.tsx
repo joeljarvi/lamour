@@ -36,25 +36,25 @@ export default async function CheckoutReturnPage({
         {paid ? (
           <>
             <ClearCart />
-            <h1 className="pStyle">{t("thanksTitle")}</h1>
-            <p className="pStyle">
+            <h1 className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal">{t("thanksTitle")}</h1>
+            <p className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal">
               {session.mode === "subscription"
                 ? t("thanksSubscription", { email })
                 : t("thanksOrder", { email })}
             </p>
             <Link
               href="/"
-              className="pStyle underline-offset-4 decoration-1 hover:underline"
+              className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal underline-offset-4 decoration-1 hover:underline"
             >
               {t("backToShop")}
             </Link>
           </>
         ) : (
           <>
-            <h1 className="pStyle">{t("notPaid")}</h1>
+            <h1 className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal">{t("notPaid")}</h1>
             <Link
               href="/checkout"
-              className="pStyle underline-offset-4 decoration-1 hover:underline"
+              className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal underline-offset-4 decoration-1 hover:underline"
             >
               {t("tryAgain")}
             </Link>

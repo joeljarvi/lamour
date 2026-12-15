@@ -126,7 +126,7 @@ export default function HeroVideo({
         <Button
           variant="link"
           aria-pressed={soundOn}
-          className="absolute bottom-3 lg:bottom-6 right-6 z-20 w-auto font-baskervilleNeoText text-xs lg:text-sm normal-case tracking-wide text-white after:content-none"
+          className="absolute bottom-3 lg:bottom-6 right-6 z-20 w-auto font-baskervilleNeoText text-1 lg:text-2 normal-case tracking-wide text-white after:content-none"
           onClick={toggleSound}
         >
           {soundOn ? t("soundOn") : t("soundOff")}

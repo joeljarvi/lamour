@@ -15,7 +15,7 @@ import { Link } from "@/i18n/navigation";
 import { ArticlesMenu, ColophonText } from "@/components/ArticlesSubmenu";
 import { collectFootnotes } from "@/lib/footnotes";
 
-// The body text's colours while focus is on (ArticleNavbar's toggle:
+// The body text's colours while focus is on (off for now; on with:
 // html[data-focus]): dark (neutral-800) from the reading line (FOCUS_SHARE:
 // the middle of the screen) down to the bottom of the screen, falling
 // off above
@@ -30,7 +30,7 @@ import { collectFootnotes } from "@/lib/footnotes";
 // transparent, like the text). Unlayered, so it wins over the paragraphs'
 // own colour classes; added from here rather than globals.css so it's
 // always served along with the reader
-const FOCUS_RULE = `html[data-focus] [data-reader-focus] .pStyle {
+const FOCUS_RULE = `html[data-focus] [data-reader-focus] .reader-text {
   --c: var(--line-c, 99999px);
   --h: var(--line-h, 0px);
   color: transparent;
@@ -46,13 +46,13 @@ const FOCUS_RULE = `html[data-focus] [data-reader-focus] .pStyle {
   -webkit-background-clip: text;
   background-clip: text;
 }
-html[data-focus] [data-reader-focus] .pStyle a {
+html[data-focus] [data-reader-focus] .reader-text a {
   text-decoration-color: var(--color-neutral-400);
 }
-html[data-focus] [data-reader-focus] .pStyle:not([data-reading]) {
+html[data-focus] [data-reader-focus] .reader-text:not([data-reading]) {
   filter: blur(1.5px);
 }
-[data-reader-focus] .pStyle {
+[data-reader-focus] .reader-text {
   transition: filter 0.3s ease;
 }`;
 
@@ -62,7 +62,7 @@ html[data-focus] [data-reader-focus] .pStyle:not([data-reading]) {
 const FOCUS_SHARE = 0.5;
 
 // While scrolling, marks where the reading line (FOCUS_SHARE) falls in the body
-// text (.pStyle): on each paragraph on screen from two lines above it
+// text (.reader-text): on each paragraph on screen from two lines above it
 // down, --line-c (the top of its first line at or below the reading line,
 // counted in its own lines; above its top when the whole paragraph is
 // below, so it's all dark) and --line-h (its line height), which
@@ -85,7 +85,7 @@ function useReaderFocus(body: React.RefObject<HTMLElement | null>) {
       frame = 0;
       const root = body.current;
       if (!root) return;
-      for (const p of root.querySelectorAll<HTMLElement>(".pStyle")) {
+      for (const p of root.querySelectorAll<HTMLElement>(".reader-text")) {
         const box = p.getBoundingClientRect();
         // The reading line: FOCUS_SHARE of the screen up from the bottom
         // (the middle)
@@ -129,7 +129,6 @@ function useReaderFocus(body: React.RefObject<HTMLElement | null>) {
     };
   }, [body]);
 }
-import ColumnNumbers from "@/components/ColumnNumbers";
 
 // The text in another language (Sanity: "Other language versions")
 export type ArticleVersion = {
@@ -278,13 +277,6 @@ export default function ArticleReader({
     <>
       {/* Series and title (mobile) and close at the top; settings, the
           reading progress and the queue at the bottom */}
-      {/* The reader's own bar (ArticleNavbar: the trail, close, focus,
-          the bottom bar) is off for now; the site's navbar shows instead:
-          <ArticleNavbar … /> */}
-      {/* "fokus:" bottom left (the reading focus on / off) is off for now,
-          and with it the focus itself (it's on only while the toggle
-          marks the page, html[data-focus]): <FocusToggle /> from
-          @/components/FocusToggle */}
       {/* "Stäng": back to the articles, fixed top right (20px in). Mobile
           only: on desktop the navbar shows (its "Korg" sits there) */}
       <Link
@@ -300,7 +292,7 @@ export default function ArticleReader({
         animate={{ opacity: 1 }}
         transition={{ duration: 0.4 }}
       >
-        {/* The article's title, large and pink, over the page's first
+        {/* The article's title, large, over the page's first
             screen and the menu, there at once; screen readers skip it
             (the hero has the title) */}
         <OverlayTitle key={slug} aria-hidden overMenu>
@@ -392,9 +384,6 @@ export default function ArticleReader({
               <div aria-hidden className="h-dvh" />
             </div>
 
-            {/* Body text left-aligned and hyphenated (in the page's
-                language), set on the normal paragraphs themselves
-                ([&_.pStyle]:) */}
             <div
               ref={bodyRef}
               // Text light grey except the line in the middle of the
@@ -403,9 +392,7 @@ export default function ArticleReader({
               // Full width, 20px in (desktop: 40px left, 20px right, as the
               // top bar's 12 columns): the article layout sets the text's
               // width (columns 4–9 on desktop) and places the images
-              // Desktop: the body text 21px (28px lines), about 70
-              // characters a line across columns 4–9
-              className="px-5 lg:pl-10 lg:pr-5 pt-6 [&_.pStyle]:text-left [&_.pStyle]:hyphens-auto lg:[&_.pStyle]:text-[21px] lg:[&_.pStyle]:leading-[28px]"
+              className="px-5 lg:pl-10 lg:pr-5 pt-6"
             >
               {/* The main text, under its language's name when there are
                   other language versions */}

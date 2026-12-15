@@ -153,6 +153,11 @@ export const subscriptionPlanQuery = groq`*[_type == "subscriptionPlan" && _id =
   zone
 }`;
 
+// Site Settings in Sanity (lib/siteSettings)
+export const siteSettingsQuery = groq`*[_id == "siteSettings"][0] {
+  primaryColor
+}`;
+
 // Each page's hero, on or off, and its texts (lib/heroPages)
 export const heroPagesQuery = groq`*[_id == "heroPages"][0] {
   shop,

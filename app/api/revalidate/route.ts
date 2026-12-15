@@ -1,49 +1,36 @@
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { routing } from "@/i18n/routing";
+import { parseBody } from "next-sanity/webhook";
 
+// Called by Sanity (its webhook: sanity.io/manage → API → Webhooks) when
+// something is published, changed or deleted: the site's pages are made
+// anew on their next visit, instead of within the hour (their
+// `revalidate`). All of them, whatever changed: the menu on every page
+// lists the issues, the articles and the CMS pages, and the colour and the
+// heroes' texts are everywhere too
 export async function POST(request: NextRequest) {
-  const secret = request.headers.get("x-webhook-secret");
-
-  if (secret !== process.env.SANITY_WEBHOOK_SECRET) {
-    return NextResponse.json({ error: "Invalid secret" }, { status: 401 });
-  }
-
-  let body: { _type?: string; slug?: { current?: string } } = {};
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
-
-  const type = body._type;
-  const slug = body.slug?.current;
-
-  // Pages live under app/[locale], so revalidate each locale's copy
-  const revalidate = (path: string) =>
-    routing.locales.forEach((locale) =>
-      revalidatePath(`/${locale}${path === "/" ? "" : path}`),
+  const secret = process.env.SANITY_WEBHOOK_SECRET;
+  if (!secret) {
+    return NextResponse.json(
+      { error: "SANITY_WEBHOOK_SECRET is not set" },
+      { status: 500 },
     );
-
-  if (type === "issue") {
-    // The shop is the home page
-    revalidate("/");
-    if (slug) revalidate(`/shop/${slug}`);
-  } else if (type === "article") {
-    revalidate("/articles");
-    if (slug) revalidate(`/articles/${slug}`);
-  } else if (type === "author") {
-    if (slug) revalidate(`/authors/${slug}`);
-  } else if (type === "heroPages") {
-    // Every page: the menu's place on the home page depends on its hero
-    // (the layout)
-    routing.locales.forEach((locale) => revalidatePath(`/${locale}`, "layout"));
-  } else if (type === "heroTexts") {
-    // Every page with a hero
-    ["/", "/articles", "/about", "/subscribe"].forEach(revalidate);
-  } else {
-    revalidate("/");
   }
 
-  return NextResponse.json({ revalidated: true, type, slug });
+  try {
+    // Signed with the webhook's "Secret". `true`: waits a few seconds, so
+    // Sanity's CDN has the change before the pages ask for it
+    const { isValidSignature, body } = await parseBody<{ _type?: string }>(
+      request,
+      secret,
+      true,
+    );
+    if (!isValidSignature) {
+      return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+    }
+    revalidatePath("/", "layout");
+    return NextResponse.json({ revalidated: true, type: body?._type });
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
 }

@@ -14,7 +14,7 @@ export default function DiscountBanner() {
   return (
     <p
       aria-label={text}
-      className="sticky top-0 z-79 -mb-8 flex h-8 shrink-0 items-center justify-center bg-black px-1 text-center whitespace-nowrap font-baskervilleNeoText text-1 text-background max-[359px]:text-[10px]"
+      className="sticky top-0 z-79 -mb-8 flex h-8 shrink-0 items-center justify-center bg-black px-1 text-center whitespace-nowrap font-baskervilleNeoText text-1 text-background"
     >
       {/* The rest there but unseen, so the line stays in its place */}
       <span>

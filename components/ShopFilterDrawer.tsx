@@ -8,7 +8,7 @@ import { Button } from "./ui/button";
 export type ShopSort = "latest" | "az" | "price" | "cheap";
 
 // A row's label: John Sans, small capitals, spaced out
-const LABEL = "font-baskervilleNeoText text-sm normal-case tracking-wide";
+const LABEL = "font-baskervilleNeoText text-2 normal-case tracking-wide";
 
 // The shop's filters, in a panel (on mobile sliding up from the bottom, as
 // tall as its content, at most the screen): search, sorting (latest / A–Ö)

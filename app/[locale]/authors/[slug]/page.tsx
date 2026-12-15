@@ -59,7 +59,7 @@ export default async function AuthorPage({
       <section className="flex flex-col mt-[25vh] w-full min-h-screen px-4 pt-8 pb-32">
         <Link
           href="/articles"
-          className="font-baskerVilleOld text-xl tracking-widest text-foreground/40 hover:text-foreground transition-colors mb-10 inline-block"
+          className="font-baskervilleNeoText text-4 tracking-widest text-foreground/40 hover:text-foreground transition-colors mb-10 inline-block"
         >
           {t("backToArticles")}
         </Link>
@@ -76,7 +76,7 @@ export default async function AuthorPage({
             </div>
           )}
           <div className="flex flex-col gap-4">
-            <h1 className="font-baskerVilleOld text-5xl uppercase tracking-[0.2em]">
+            <h1 className="font-baskervilleNeoText text-6 uppercase tracking-[0.2em]">
               {author.name}
             </h1>
             {author.bio && (
@@ -89,7 +89,7 @@ export default async function AuthorPage({
 
         {author.articles && author.articles.length > 0 && (
           <div>
-            <h2 className="font-baskerVilleOld text-2xl uppercase tracking-[0.25em] border-b border-foreground pb-2 mb-6">
+            <h2 className="font-baskervilleNeoText text-4 uppercase tracking-[0.25em] border-b border-foreground pb-2 mb-6">
               {t("articles")}
             </h2>
             <div className="flex flex-col gap-0">
@@ -99,15 +99,15 @@ export default async function AuthorPage({
                   href={`/articles/${article.slug.current}`}
                   className="group flex items-start justify-between border-b border-foreground/20 py-4 hover:px-4 transition-all duration-300"
                 >
-                  <h3 className="font-baskerVilleOld text-2xl uppercase tracking-[0.15em] leading-relaxed group-hover:opacity-60 transition-opacity">
+                  <h3 className="font-baskervilleNeoText text-4 uppercase tracking-[0.15em] leading-relaxed group-hover:opacity-60 transition-opacity">
                     {articleTitle(article.title)}
                   </h3>
                   <div className="text-right shrink-0 ml-4">
-                    <p className="font-baskervilleClassic italic text-sm tracking-wide text-foreground/60">
+                    <p className="font-baskervilleNeoText italic text-2 tracking-wide text-foreground/60">
                       {formatDate(locale, article.publishedAt)}
                     </p>
                     {article.issue && (
-                      <p className="font-mono text-xs text-foreground/40 tracking-widest">
+                      <p className="font-baskervilleNeoText text-1 text-foreground/40 tracking-widest">
                         LL#{article.issue.issueNumber}
                       </p>
                     )}

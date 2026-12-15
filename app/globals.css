@@ -4,32 +4,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Baskerville Neo Text's diagonal pointing hands, which have no Unicode code
-   point in the original font, re-mapped to Private Use Area code points
-   (built from BaskervilleNeo-Text.woff2 with fontTools):
-   U+E000 NE white · E001 NW white · E002 SE white · E003 SW white
-   U+E004 NE black · E005 NW black · E006 SE black · E007 SW black */
-@font-face {
-  font-family: "Baskerville Neo Hands";
-  src: url("/fonts/baskerville-neo/text/BaskervilleNeo-TextHands.woff2")
-    format("woff2");
-  unicode-range: U+E000-E007;
-  font-display: block;
-}
-
-/* The type scale (after are.na's): nine fixed steps in rem on the 16px
-   root, the same at every screen width (no fluid scaling). Each gives a
-   class, text-1 … text-9 (with breakpoints: lg:text-4…), setting the size
-   and a line height to go with it (are.na's for steps 1, 4 and 6; the
-   rest in between, tighter as the type grows). A line height set after it
-   (leading-…) still wins.
-     text-1  0.75 12px
-
-     text-4  1.25rem      20px  
-
-     text-6  2.25rem     36px
-   */
+/* The type scale: four fixed steps in rem on the 16px root, the same at
+   every screen width. Each gives a class (text-1, text-2, text-4, text-6;
+   with breakpoints: lg:text-4…), setting the size and a line height to go
+   with it. A line height set after it (leading-…) still wins. These are
+   the only sizes: Tailwind's own (text-sm, text-xl…) are off
+     text-1  12px / 20px
+     text-2  14px / 22.4px
+     text-4  20px / 29px
+     text-6  36px / 45px */
 @theme {
+  --text-*: initial;
   --text-1: 0.75rem;
   --text-1--line-height: 1.25rem; /* 20px */
   --text-2: 0.875rem;
@@ -59,26 +44,12 @@
   --color-pergament: var(--pergament);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-baskerVV: var(--font-baskerville);
-  --font-baskerVilleOld: var(--font-baskerville-old-face);
-  --font-baskervilleClassic: var(--font-baskervilleClassic);
-  --font-baskervilleSC: var(--font-baskervilleSC);
-  --font-universTypewriter: var(--font-univers-tw);
-  --font-johnSans: var(--font-john-sans);
-  --font-baskervilleNeoDisplay: var(--font-baskerville-neo-display);
+  /* The site's two fonts: Baskerville Neo Text (the default, also
+     font-sans) and Display */
+  --font-*: initial;
+  --font-sans: var(--font-baskerville-neo-text);
   --font-baskervilleNeoText: var(--font-baskerville-neo-text);
-  --font-hands: "Baskerville Neo Hands";
-  --font-unifraktur: var(--font-unifraktur-maguntia);
-  --font-diatype: var(--font-abc-diatype);
-  --font-universBlackCond: var(--font-univers-black-cond);
-  --font-universBlackExt: var(--font-univers-black-ext);
-  --font-universXBlack: var(--font-univers-xblack);
-  --font-egyptienne: var(--font-egyptienne-e);
-  --font-venusAcier: var(--font-venus-acier-face);
-  --font-venusPlomb: var(--font-venus-plomb-face);
-  --font-rage: var(--font-rage-script);
+  --font-baskervilleNeoDisplay: var(--font-baskerville-neo-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -136,7 +107,7 @@ html[data-loading] [data-reveal-part="content"] {
      in the middle of the screen (LLNav: HOME_DROP; the loader's row in the
      same place: Loader) */
   --nav-drop: calc(50vh - 1.25rem - 0.35 * var(--text-2));
-  /* The line grid (LineNumbers, the navbar, the hero): one line of pStyle
+  /* The line grid (LineNumbers, the navbar, the hero): one line of body
      text (18px, leading-tight: 22.5px), the first line starting 14px
      from the top */
   --line: 1.40625rem;
@@ -156,7 +127,6 @@ html[data-loading] [data-reveal-part="content"] {
   --lime: #a6ff00;
   --sky: #00d9ff;
   --pergament: #fff9f0;
-  --font-universTypewriter: var(--font-univers-tw);
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -165,7 +135,7 @@ html[data-loading] [data-reveal-part="content"] {
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
   --primary: #b5c7eb;
-  /* The glow under links and cover boxes (text-glow, shadow-glow):
+  /* The glow under cover boxes (shadow-glow):
      three shades, darkest first, fading into the page; and darker ones
      on hover. Misty blue by default; the colour themes mix theirs from
      their primary and secondary */
@@ -201,22 +171,8 @@ html[data-loading] [data-reveal-part="content"] {
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* The glow: under text (links) and boxes (the cover boxes), in the
+/* The glow under boxes (the cover boxes), in the
    theme's shades (--glow-*), stronger on hover (…-hover) */
-@utility text-glow {
-  text-shadow:
-    0 1px 1px var(--glow-1),
-    0 2px 4px var(--glow-2),
-    0 4px 10px var(--glow-3),
-    0 8px 20px color-mix(in oklab, var(--glow-3) 50%, transparent);
-}
-@utility text-glow-hover {
-  text-shadow:
-    0 1px 1px var(--glow-hover-1),
-    0 2px 4px var(--glow-hover-2),
-    0 4px 10px var(--glow-hover-3),
-    0 8px 20px color-mix(in oklab, var(--glow-hover-3) 50%, transparent);
-}
 @utility shadow-glow {
   box-shadow:
     0 1px 1px var(--glow-1),
@@ -241,10 +197,11 @@ html[data-loading] [data-reveal-part="content"] {
 /* Redwine: the shop (home page) */
 .theme-redwine,
 :root[data-color-theme="redwine"] {
-  --primary: #6f0000;
+  /* Its own red unless set in Sanity (Site Settings: the layout) */
+  --primary: var(--site-primary, #6f0000);
   --primary-foreground: #ffcccc;
   --secondary: #ffcccc;
-  --secondary-foreground: #6f0000;
+  --secondary-foreground: var(--primary);
   /* The text: neutral-800 (not the theme's darkest red) */
   --foreground: var(--color-neutral-800);
   --card-foreground: var(--color-neutral-800);
@@ -325,22 +282,9 @@ html[data-loading] [data-reveal-part="content"] {
     @apply bg-background;
   }
 
-  .h1Style {
-    @apply leading-loose  text-base lg:text-2xl  font-baskervilleNeoText lg:font-baskervilleNeoDisplay;
-  }
-  .pStyle {
-    @apply font-baskervilleNeoText text-[14px] leading-[21px] lg:text-[18px] lg:leading-tight tracking-normal;
-  }
-
-  .h3Style {
-    @apply tracking-widest font-baskervilleNeoText uppercase text-xs;
-  }
-
-  /* Italic capitals with Baskerville Neo's swashes (the .italic swash rule
-     below doesn't reach italic applied with @apply) */
-  .h2Style {
-    @apply font-baskervilleNeoText italic text-xs uppercase tracking-[48%];
-    font-feature-settings: "swsh" 1;
+  /* Set on body, where next/font defines the fonts */
+  body {
+    @apply font-baskervilleNeoText;
   }
 
   .italic,
@@ -397,38 +341,6 @@ textarea,
 }
 .ticker:hover {
   animation-play-state: paused;
-}
-
-/* WordArt: big text in solid golden yellow with a dark
-   outline and a deep extrusion below-right (chained 1px drop-shadows, each
-   adding to the last, following the letters' shapes), slowly rocking in
-   3D (the parent sets the perspective). Still for visitors who prefer
-   reduced motion */
-@keyframes wordart-spin {
-  from {
-    transform: rotateY(-25deg) rotateX(8deg);
-  }
-  50% {
-    transform: rotateY(25deg) rotateX(-4deg);
-  }
-  to {
-    transform: rotateY(-25deg) rotateX(8deg);
-  }
-}
-.wordArt {
-  display: inline-block;
-  animation: wordart-spin 4s ease-in-out infinite;
-  color: #ffff;
-  -webkit-text-stroke: 1px #7a1a00;
-  filter: drop-shadow(1px 1px 0 #7a1a00) drop-shadow(1px 1px 0 #7a1a00)
-    drop-shadow(1px 1px 0 #7a1a00) drop-shadow(1px 1px 0 #7a1a00)
-    drop-shadow(1px 1px 0 #5a1200) drop-shadow(1px 1px 0 #5a1200)
-    drop-shadow(4px 6px 8px rgb(0 0 0 / 0.35));
-}
-@media (prefers-reduced-motion: reduce) {
-  .wordArt {
-    animation: none;
-  }
 }
 
 /* Every page's layout on desktop (filter bars, grids, the bottom nav,

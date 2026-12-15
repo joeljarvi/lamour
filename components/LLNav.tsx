@@ -28,13 +28,18 @@ import { GRID_ID, GRID_PATH } from "@/lib/gridPath";
 import { PDP_CLOSE } from "@/lib/pdpEvents";
 import { HERO_PATHS, type HeroPageKey } from "@/lib/heroDefaults";
 import { useMenuStagger } from "@/lib/useMenuStagger";
+import { ScrambleText } from "./ScrambleText";
 import { LOAD_ITEM_STAGGER, useLoadProgress } from "@/lib/useLoadProgress";
+import { useNavProgress } from "@/lib/useNavProgress";
+import type { NavPage } from "@/lib/sanity/pages";
 
 // While the page loads (useLoadProgress): the three items' loading texts,
 // in the menu's, the logo's and "Korg"'s places
-const LOADING_MENU = "L'Amour — La Mort";
+const LOGO = "L'Amour — La Mort";
+const LOADING_MENU = LOGO;
+const LOADING_LOGO = "En Tids Skrift";
 
-// A navbar item's text while the page loads (`loading`: appearing at its
+// "Korg"'s text while the page loads (`loading`: appearing at its
 // turn, `order`, left to right), then its own (`children`), fading in in
 // its place
 function LoadSwap({
@@ -108,18 +113,20 @@ const ITEM_VARIANTS = {
 } as const;
 
 // The navbar's name, as text: "L'Amour — La Mort" in Baskerville Neo Text
-// (the button around it sets its size and case). `appear`: fading in at its
-// turn (the second of the loading items)
-function NavLogo({ appear }: { appear: boolean }) {
+// (the button around it sets its size and case). While loading it
+// scrambles into "En Tids Skrift", in italics without swashes (the second of the loading items), then
+// into its name
+function NavLogo({ loading }: { loading: boolean }) {
   return (
-    <motion.span
-      className="block whitespace-nowrap font-baskervilleNeoText"
-      initial={appear ? { opacity: 0 } : false}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5, delay: LOAD_ITEM_STAGGER / 1000 }}
+    <span
+      className={`block whitespace-nowrap font-baskervilleNeoText ${loading ? "italic [font-feature-settings:normal]" : ""}`}
     >
-      L&apos;Amour — La Mort
-    </motion.span>
+      <ScrambleText
+        text={loading ? LOADING_LOGO : LOGO}
+        appear={loading}
+        delay={LOAD_ITEM_STAGGER}
+      />
+    </span>
   );
 }
 
@@ -127,7 +134,7 @@ function NavLogo({ appear }: { appear: boolean }) {
 
 // The nav links in a column (the menu's contents, on desktop below "Meny"
 // in the bar, on mobile on the dark full-screen menu): Baskerville Neo
-// Text, text-sm, normal case; the pointing hand (☜) on hover and for the
+// Text, text-2, normal case; the pointing hand (☜) on hover and for the
 // current page; fading in one after another. A click closes the menu
 // The desktop bar's buttons: text-2, normal case, no padding or fixed height
 const NAV_BTN =
@@ -143,6 +150,7 @@ const PAGES = [
 ] as const;
 
 function NavLinks({
+  pages,
   pathname,
   close,
   handOpen = true,
@@ -153,10 +161,12 @@ function NavLinks({
 }: {
   // The list's layout (default: a column)
   listClassName?: string;
+  // The pages made in the CMS, below the main ones
+  pages: NavPage[];
   pathname: string;
   close: () => void;
   // The links' Button variant ("Link": the desktop nav's, blue shadow)
-  linkVariant?: "link" | "Link" | "LLButton" | "LLButtonLeft";
+  linkVariant?: "link" | "Link" | "LLButtonLeft";
   // Extra classes for each link (merged over the defaults)
   linkClassName?: string;
   // Given (desktop): the current page's pointing hand (☜) a button,
@@ -182,21 +192,22 @@ function NavLinks({
         visible: { transition: { staggerChildren: 0.06 } },
       }}
     >
-      {PAGES.map(({ key, href }) => {
-        const label = t(key);
+      {[
+        ...PAGES.map(({ key, href }) => ({ key, href, label: t(key) })),
+        ...pages.map(({ href, title }) => ({ key: href, href, label: title })),
+      ].map(({ key, href, label }) => {
         const here = isActive(pathname, href);
         // The current page's hand as a button (its submenu folding)
         const hand = here && onHand && linkVariant === "LLButtonLeft";
         return (
           <motion.li
-            key={label}
+            key={key}
             variants={ITEM_VARIANTS}
             className={hand ? "relative" : undefined}
           >
             <Button
               variant={linkVariant}
               size="xs"
-              // pStyle on mobile and desktop
               className={cn(
                 "w-auto h-12 lg:h-12 flex items-center lg:items-baseline px-0 font-baskervilleNeoText text-2 uppercase tracking-wider whitespace-nowrap",
                 linkVariant !== "LLButtonLeft" && "after:content-none",
@@ -264,7 +275,10 @@ const HERO_DROP =
 export default function LLNav({
   plans = [],
   heroes,
+  pages = [],
 }: {
+  // The pages made in the CMS, in the menu below "Prenumerera"
+  pages?: NavPage[];
   plans?: NavPlan[];
   // The pages with their hero on (PageHero): on the home page the menu and
   // "Korg" start below it; otherwise they're at the top from the start
@@ -280,11 +294,6 @@ export default function LLNav({
   // Desktop: the vertical menu folded away under "Meny": by its "−"
   const [menuShut, setMenuShut] = useState(false);
   const menuRef = useRef<HTMLElement>(null);
-  // Its rows one after another; opening, the page's own submenu finds its
-  // place in it again
-  useMenuStagger(menuRef, menuShut, () =>
-    window.dispatchEvent(new Event(SLOT_EVENT)),
-  );
   // A search opened (the submenu's "Sök"): the mobile menu closes, showing
   // its field above the grid
   const shopSearch = useShopFilter().searchOpen;
@@ -353,13 +362,24 @@ export default function LLNav({
   }, []);
 
   // Loading (a full load of the home page): the menu's, the logo's and
-  // "Korg"'s places show "L'Amour — La Mort", "En tids skrift" and the
+  // "Korg"'s places show "L'Amour — La Mort", "En Tids Skrift" and the
   // page loading, 0–100%, appearing one after another, the page's content
   // hidden meanwhile (globals.css: html[data-loading]); then their own
-  // texts. The nav
+  // texts, alone for a while before the page shows (revealed). The nav
   // stays mounted while navigating, so it plays once
   const [loadHere] = useState(() => pathname === "/");
-  const { loading, percent } = useLoadProgress(loadHere);
+  const pageLoad = useLoadProgress(loadHere);
+  const { revealed } = pageLoad;
+  // Going between the main pages: the same texts again, the page staying
+  const navLoad = useNavProgress(pathname, pages);
+  const loading = pageLoad.loading || navLoad.loading;
+  const percent = pageLoad.loading ? pageLoad.percent : navLoad.percent;
+  // The menu's rows one after another (after loading too, once the words
+  // have scrambled in); opening, the page's own submenu finds its
+  // place in it again
+  useMenuStagger(menuRef, menuShut || !revealed, () =>
+    window.dispatchEvent(new Event(SLOT_EVENT)),
+  );
 
   // Not in the studio. On an article (/articles/<slug>; not a series'
   // page) only on desktop: hidden on mobile (the article has its own
@@ -492,7 +512,7 @@ export default function LLNav({
                     asChild
                   >
                     <Link href="/" aria-label="L´Amour — La Mort">
-                      <NavLogo appear={loadHere} />
+                      <NavLogo loading={loading} />
                     </Link>
                   </Button>
                 </div>
@@ -518,31 +538,35 @@ export default function LLNav({
                     in a text-2 line: 0.324em); its "−" / "+" at the far
                     right (20px in, as the hands), folding the menu away
                     and back */}
-                {/* (Loading: "L'Amour — La Mort", without its "−") */}
+                {/* (Loading: "L'Amour — La Mort", without its "−"; then
+                    scrambling into "Meny") */}
                 <Heading
                   label={
-                    <LoadSwap loading={loading ? LOADING_MENU : null} order={0}>
-                      {t("menu")}
-                    </LoadSwap>
+                    <ScrambleText
+                      text={loading ? LOADING_MENU : t("menu")}
+                      appear={loadHere}
+                    />
                   }
                   ariaLabel={t("menu")}
                   open={!menuShut}
                   onToggle={() => setMenuShut((v) => !v)}
-                  className={`pointer-events-auto font-baskervilleNeoText text-2 -mt-[calc(0.324*var(--text-2))] ${loading ? "[&>button:last-child]:invisible" : ""}`}
+                  className={`pointer-events-auto font-baskervilleNeoText text-2 -mt-[calc(0.324*var(--text-2))] ${revealed ? "" : "[&>button:last-child]:invisible"}`}
                 />
                 <nav
                   // Hidden once closed (useMenuStagger)
                   ref={menuRef}
+                  // Loading: hidden from the start (useMenuStagger shows it)
+                  hidden={loadHere}
                   data-reveal-part="nav"
                   // 20px below "Meny"; as tall as its contents, at most to
                   // the screen's bottom
-                  // (Hidden while loading)
-                  className={`min-h-0 pt-5 flex flex-col overflow-hidden ${loading ? "invisible" : ""}`}
+                  className="min-h-0 pt-5 flex flex-col overflow-hidden"
                 >
                   {/* The main menu, always there */}
                   <div className="shrink-0">
                     <NavLinks
                       key="desktop-links"
+                      pages={pages}
                       pathname={pathname}
                       close={() => setNavOpen(false)}
                       linkVariant="LLButtonLeft"
@@ -582,18 +606,15 @@ export default function LLNav({
                     </div>
                   )}
                 </nav>
-              </div>
-
-              {/* On an issue's page: "☜ Tillbaka" in col 9, its capitals
-                  level with the logo's and Korg's (20px down), closing the
-                  page (back to the grid). No height of its own, so the
-                  bar's (--nav-h) stays as it was */}
-              {pathname.startsWith("/shop/") && (
-                <div className="col-start-9 row-start-1 self-start h-0 -mt-[calc(0.324*var(--text-2))]">
+                {/* On an issue's page: "☜ Tillbaka" below the menu, in line
+                    with its submenu (also with the menu folded away),
+                    closing the page (back to the grid). The submenu has its
+                    own 20px below it */}
+                {pathname.startsWith("/shop/") && (
                   <Button
                     variant="Link"
                     size="xs"
-                    className={`${NAV_BTN} gap-x-5`}
+                    className={`${NAV_BTN} shrink-0 self-start ml-5 mb-5 gap-x-5 ${menuShut || submenuShut ? "mt-5" : ""}`}
                     onClick={() => window.dispatchEvent(new Event(PDP_CLOSE))}
                   >
                     <span
@@ -604,8 +625,8 @@ export default function LLNav({
                     </span>
                     {t("back")}
                   </Button>
-                </div>
-              )}
+                )}
+              </div>
 
               {/* "Korg[n]" (opens the cart), top right, fixed (its capitals 20px down, level with the logo and "Tidskriften"; 40px in, its right edge on the grids' (the shop's and the articles')),
                   staying while the page scrolls */}
@@ -621,11 +642,15 @@ export default function LLNav({
                   aria-expanded={drawerOpen}
                   aria-label={t("openCart")}
                 >
-                  <LoadSwap loading={loading ? `${percent}%` : null} order={2}>
+                  <LoadSwap
+                    loading={loading ? `${percent}%` : null}
+                    // Its turn only on a full load
+                    order={pageLoad.loading ? 2 : 0}
+                  >
                     {t("cartWord")}
                     {/* The count, raised; none while the cart is empty */}
                     {totalItems > 0 && (
-                      <sup className="text-[10px] leading-none tracking-normal tabular-nums">
+                      <sup className="text-1 leading-none tracking-normal tabular-nums">
                         {totalItems}
                       </sup>
                     )}
@@ -663,9 +688,7 @@ export default function LLNav({
             >
               {/* Loading: "L'Amour — La Mort" in its place */}
               {loading ? (
-                <LoadSwap loading={LOADING_MENU} order={0}>
-                  {null}
-                </LoadSwap>
+                <ScrambleText text={LOADING_MENU} appear />
               ) : (
                 // Three thin lines (a hamburger); a cross while open
                 <svg
@@ -692,11 +715,13 @@ export default function LLNav({
               // text-2 (as the menu's links)
               // Home page: only while the menu is open (its first screen has
               // the logo: PageHero)
-              className={`absolute left-1/2 -translate-x-1/2 flex items-center justify-center px-0 h-auto font-baskervilleNeoText text-2 normal-case tracking-normal w-auto after:content-none ${onHero && !navOpen ? "invisible" : ""}`}
+              // Loading: a little to the right, midway between the (longer)
+              // text in the menu's place and the percentage
+              className={`absolute ${loading ? "left-[calc(50%+54px)]" : "left-1/2"} transition-[left] duration-300 -translate-x-1/2 flex items-center justify-center px-0 h-auto font-baskervilleNeoText text-2 normal-case tracking-normal w-auto after:content-none ${onHero && !navOpen ? "invisible" : ""}`}
               asChild
             >
               <Link href="/" aria-label="L´Amour — La Mort">
-                <NavLogo appear={loadHere} />
+                <NavLogo loading={loading} />
               </Link>
             </Button>
 
@@ -713,7 +738,11 @@ export default function LLNav({
                 onClick={() => setDrawerOpen(true)}
                 aria-label={t("openCart")}
               >
-                <LoadSwap loading={loading ? `${percent}%` : null} order={2}>
+                <LoadSwap
+                  loading={loading ? `${percent}%` : null}
+                  // Its turn only on a full load
+                  order={pageLoad.loading ? 2 : 0}
+                >
                   <motion.span
                     key={totalItems}
                     className="inline-block"
@@ -726,7 +755,7 @@ export default function LLNav({
                     {totalItems > 0 && (
                       <>
                         {" "}
-                        <span className="inline-flex align-super text-[10px] leading-none tracking-normal">
+                        <span className="inline-flex align-super text-1 leading-none tracking-normal">
                           {totalItems}
                         </span>
                       </>
@@ -748,6 +777,7 @@ export default function LLNav({
             {navOpen && (
               <NavLinks
                 key="mobile-links"
+                pages={pages}
                 pathname={pathname}
                 close={() => setNavOpen(false)}
                 // A column, text-2, its links 32px rows (its submenus as tall

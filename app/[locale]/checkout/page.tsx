@@ -31,7 +31,7 @@ export default async function CheckoutPage({
     // form in cols 2–4 (the form in two: cols 2–3 and 4)
     <section className="min-h-dvh w-full p-5 pt-24 lg:px-10 lg:grid lg:grid-cols-4 lg:gap-x-10 lg:items-start">
       <div className="flex w-full max-w-2xl flex-col gap-6 lg:max-w-none lg:col-start-2 lg:col-span-3">
-        <h1 className="pStyle">{t("title")}</h1>
+        <h1 className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal">{t("title")}</h1>
         <CheckoutClient
           planId={plan}
           pickupAddress={

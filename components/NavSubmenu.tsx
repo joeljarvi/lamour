@@ -239,31 +239,28 @@ function ArticleLink({
   );
 }
 
-// "Språk", in a page's submenu (Tidskriften's, Artiklar's), above "Sök": the
-// languages whose issues and articles show, Svenska and Engelska, each
-// turned on and off by a click (several at once; chosen ones full
-// strength, the rest faded; the last one chosen stays on)
+// "Språk": which languages' issues and articles show, "Alla språk",
+// Svenska or Engelska; the chosen one moved right, as the current issue
 function LanguageFilter() {
   const tf = useTranslations("Filter");
-  const { languages, toggleLanguage } = useLanguageFilter();
+  const { choice, choose } = useLanguageFilter();
   return (
     <li>
       <Section label={tf("language")}>
-        {LANGUAGES.map((language) => {
-          const on = languages.includes(language);
-          return (
-            <li key={language}>
-              <button
-                type="button"
-                aria-pressed={on}
-                onClick={() => toggleLanguage(language)}
-                className={`cursor-pointer text-left transition-[margin,opacity] hover:ml-2 text-2 ${on ? "" : FADED}`}
-              >
-                {tf("languageName", { language })}
-              </button>
-            </li>
-          );
-        })}
+        {(["all", ...LANGUAGES] as const).map((option) => (
+          <li key={option}>
+            <button
+              type="button"
+              aria-pressed={option === choice}
+              onClick={() => choose(option)}
+              className={`cursor-pointer text-left transition-[margin,opacity] hover:ml-2 text-2 ${option === choice ? "ml-2" : ""}`}
+            >
+              {option === "all"
+                ? tf("allLanguagesOption")
+                : tf("languageName", { language: option })}
+            </button>
+          </li>
+        ))}
       </Section>
     </li>
   );
@@ -275,7 +272,7 @@ export function LanguageSettings() {
   const locale = useLocale();
   const pathname = usePathname();
   return (
-    <div className="flex flex-col w-full lg:w-full whitespace-normal font-baskervilleNeoText text-1 normal-case tracking-normal">
+    <div className="flex flex-col w-full lg:w-full whitespace-normal font-baskervilleNeoText text-2 normal-case tracking-normal">
       {/* "SV / EN" (capitals) */}
       <div data-menu-row className="flex items-baseline gap-x-1 uppercase">
         {(["sv", "en"] as const).map((l, i) => (
@@ -435,8 +432,8 @@ export function ShopSubmenu() {
         </li>
       </OneOpen>
       {/* On an issue's page, 20px below: "Tillbaka", closing the page
-          (back to the grid). Mobile only: on desktop it's in the top bar
-          (col 9, LLNav) */}
+          (back to the grid). Mobile only: on desktop it's below the
+          menu (LLNav) */}
       {issueSlug != null && (
         <button
           type="button"

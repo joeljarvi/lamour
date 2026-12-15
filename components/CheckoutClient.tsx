@@ -18,7 +18,7 @@ const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
   : null;
 
 const BUTTON =
-  "pStyle cursor-pointer underline-offset-4 decoration-1 hover:underline";
+  "font-baskervilleNeoText text-2 lg:text-4 tracking-normal cursor-pointer underline-offset-4 decoration-1 hover:underline";
 
 // The checkout: our own page, built from Stripe's fields (Checkout
 // Elements). The buyer gives their email and shipping address first; then
@@ -116,22 +116,22 @@ export default function CheckoutClient({
     };
   }, []);
 
-  if (!stripePromise) return <p className="pStyle">{t("notSetUp")}</p>;
+  if (!stripePromise) return <p className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal">{t("notSetUp")}</p>;
 
   // The cart is empty (and no subscription chosen)
   if (!ready)
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="pStyle">{t("emptyCart")}</p>
+        <p className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal">{t("emptyCart")}</p>
         <Link href="/" className={BUTTON}>
           {t("backToShop")}
         </Link>
       </div>
     );
 
-  if (error) return <p className="pStyle">{error}</p>;
+  if (error) return <p className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal">{error}</p>;
   if (!session)
-    return <p className="pStyle text-neutral-500">{t("loading")}</p>;
+    return <p className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal text-neutral-500">{t("loading")}</p>;
 
   return (
     <CheckoutElementsProvider
@@ -164,9 +164,9 @@ function CheckoutForm({ dynamicShipping }: { dynamicShipping: boolean }) {
   const sentAddress = useRef<string | null>(null);
 
   if (result.type === "loading")
-    return <p className="pStyle text-neutral-500">{t("loading")}</p>;
+    return <p className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal text-neutral-500">{t("loading")}</p>;
   if (result.type === "error")
-    return <p className="pStyle">{result.error.message}</p>;
+    return <p className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal">{result.error.message}</p>;
   const checkout = result.checkout;
 
   const heading = "font-baskervilleNeoText text-1 italic";

@@ -1,0 +1,181 @@
+import { defineField, defineType, type Rule } from "sanity";
+import { PAGE_ID_PREFIX, RESERVED_SLUGS, slugify } from "../../lib/customPages";
+
+// A page's contents: text with headings and links, and images
+const BODY_OF = [
+  {
+    type: "block",
+    styles: [
+      { title: "Normal", value: "normal" },
+      { title: "Heading 1", value: "h1" },
+      { title: "Heading 2", value: "h2" },
+      { title: "Quote", value: "quote" },
+      { title: "Preamble", value: "preamble" },
+    ],
+    lists: [],
+    marks: {
+      decorators: [
+        { title: "Strong", value: "strong" },
+        { title: "Emphasis", value: "em" },
+      ],
+      annotations: [
+        {
+          name: "link",
+          type: "object",
+          title: "Link",
+          fields: [
+            {
+              name: "href",
+              type: "url",
+              title: "URL",
+              validation: (rule: Rule) =>
+                rule.uri({ scheme: ["http", "https", "mailto"] }),
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    type: "image",
+    title: "Image",
+    options: { hotspot: true },
+    fields: [
+      defineField({ name: "alt", title: "Alt / Caption", type: "string" }),
+    ],
+  },
+];
+
+// A page of its own, at "/<slug>", listed in the site's menu below
+// "Prenumerera" once published. Made with "New page" (sanity/NewPage)
+export default defineType({
+  name: "page",
+  title: "Page",
+  type: "document",
+  groups: [
+    { name: "content", title: "Content", default: true },
+    { name: "settings", title: "Settings" },
+  ],
+  fieldsets: [
+    {
+      name: "english",
+      title: "English",
+      options: { collapsible: true, collapsed: true },
+    },
+  ],
+  fields: [
+    defineField({
+      name: "title",
+      title: "Title",
+      type: "string",
+      description: "Also its name in the menu",
+      group: "content",
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: "body",
+      title: "Content",
+      type: "array",
+      of: BODY_OF,
+      group: "content",
+    }),
+    defineField({
+      name: "titleEn",
+      title: "Title (English)",
+      type: "string",
+      description: "The English site's (the one above if empty)",
+      group: "content",
+      fieldset: "english",
+    }),
+    defineField({
+      name: "bodyEn",
+      title: "Content (English)",
+      type: "array",
+      of: BODY_OF,
+      description: "The English site's (the one above if empty)",
+      group: "content",
+      fieldset: "english",
+    }),
+    defineField({
+      name: "slug",
+      title: "Address",
+      type: "slug",
+      description: "The page's address on the site: /…",
+      group: "settings",
+      options: { source: "title", slugify },
+      validation: (r) =>
+        r.required().custom((slug) => {
+          const current = slug?.current;
+          if (!current) return true;
+          if (RESERVED_SLUGS.includes(current))
+            return "The site already has a page at this address";
+          return (
+            current === slugify(current) ||
+            "Only small letters (a–z), numbers and hyphens"
+          );
+        }),
+    }),
+    defineField({
+      name: "order",
+      title: "Place in the menu",
+      type: "number",
+      description:
+        "Lowest first. Pages without a number come last, oldest first",
+      group: "settings",
+    }),
+    defineField({
+      name: "passwordProtected",
+      title: "Password protected",
+      type: "boolean",
+      description:
+        "Visitors must enter the password to see the page. Its title still shows in the menu",
+      group: "settings",
+      initialValue: false,
+    }),
+    defineField({
+      name: "password",
+      title: "Password",
+      type: "string",
+      description: "Changing it locks the page again for everyone",
+      group: "settings",
+      hidden: ({ document }) => !document?.passwordProtected,
+      validation: (r) =>
+        r.custom((password, { document }) =>
+          document?.passwordProtected && !password?.trim()
+            ? "A protected page needs a password"
+            : true,
+        ),
+    }),
+  ],
+  // Not made with "New page": publicly readable, so never on the site
+  validation: (r) =>
+    r.custom((doc) =>
+      !doc?._id ||
+      doc._id
+        .replace(/^(drafts|versions\.[^.]+)\./, "")
+        .startsWith(PAGE_ID_PREFIX)
+        ? true
+        : "Make pages with “New page”: this one won't show on the site",
+    ),
+  orderings: [
+    {
+      title: "Place in the menu",
+      name: "menu",
+      by: [
+        { field: "order", direction: "asc" },
+        { field: "_createdAt", direction: "asc" },
+      ],
+    },
+  ],
+  preview: {
+    select: {
+      title: "title",
+      slug: "slug.current",
+      locked: "passwordProtected",
+    },
+    prepare: ({ title, slug, locked }) => ({
+      title: title || "Untitled",
+      subtitle: `/${slug ?? ""}${locked ? " · password protected" : ""}`,
+    }),
+  },
+});

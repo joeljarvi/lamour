@@ -262,5 +262,11 @@
     "noPlans": "Inga prenumerationer att välja än.",
     "zone_pickup": "Hämta på vårt kontor",
     "pickupAt": "Hämtas på: {address}"
+  },
+  "Page": {
+    "protected": "Den här sidan är lösenordsskyddad.",
+    "password": "Lösenord",
+    "open": "Öppna",
+    "wrong": "Fel lösenord. Försök igen."
   }
 }

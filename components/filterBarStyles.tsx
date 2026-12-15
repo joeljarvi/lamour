@@ -22,7 +22,7 @@ export const PRESS =
 
 // A toggle or sort button in the row (after the first): its own width, a
 // line under it
-export const ROW_BUTTON = `${FILTER_TEXT} text-[14px] lg:text-[18px] h-12 lg:h-12 w-auto shrink-0 whitespace-nowrap justify-start tracking-wide normal-case bg-background rounded-none border-0 border-b ${PRESS}`;
+export const ROW_BUTTON = `${FILTER_TEXT} text-2 lg:text-4 h-12 lg:h-12 w-auto shrink-0 whitespace-nowrap justify-start tracking-wide normal-case bg-background rounded-none border-0 border-b ${PRESS}`;
 
 // The filter controls (shop, articles), sized as the navbar's links on
 // desktop

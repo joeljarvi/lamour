@@ -65,8 +65,8 @@ function sortIssues(list: Issue[], sort: ShopSort) {
 export default function ShopClient() {
   const t = useTranslations("Nav");
   const tFilter = useTranslations("Filter");
-  // Only those in the site's language, unless "Visa alla språk" (the nav's
-  // submenu) is checked
+  // Only those in the site's language, unless "Alla språk" (the nav's
+  // submenu) is chosen
   const { matches } = useLanguageFilter();
   const issues = useIssues().filter((i) => matches(i.language));
   const [filterOpen, setFilterOpen] = useState(false);
@@ -271,7 +271,7 @@ export default function ShopClient() {
                   data-section="filter"
                   // Cols 3–7: the filter options (the list they open below
                   // them)
-                  className="z-40 flex min-w-0 flex-1 flex-col items-stretch h-auto pStyle normal-case lg:col-start-3 lg:col-span-4"
+                  className="z-40 flex min-w-0 flex-1 flex-col items-stretch h-auto font-baskervilleNeoText text-2 lg:text-4 tracking-normal normal-case lg:col-start-3 lg:col-span-4"
                 >
                   {/* "Alla nummer", then "Filtrera efter medverkande", which
                       shows and hides every contributor below the header */}

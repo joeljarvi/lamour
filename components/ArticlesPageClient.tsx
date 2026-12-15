@@ -72,7 +72,7 @@ export default function ArticlesPageClient({
 } = {}) {
   const { articles: allArticles, series } = useArticles();
   // A series' parts; else every article, only those in the site's
-  // language unless "Visa alla språk" (the nav's submenu) is checked
+  // language unless "Alla språk" (the nav's submenu) is chosen
   const { matches } = useLanguageFilter();
   const articles = seriesSlug
     ? allArticles.filter((a) => a.series?.slug.current === seriesSlug)

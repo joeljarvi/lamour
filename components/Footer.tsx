@@ -17,7 +17,7 @@ function BottomNav({ over }: { over: boolean }) {
   const t = useTranslations("Nav");
   return (
     <div
-      className={`flex w-full flex-col items-start gap-y-5 bg-background p-5 font-baskervilleNeoText text-1 text-foreground lg:w-[calc(var(--nav-room)-12px)] ${over ? "lg:relative lg:z-91" : ""}`}
+      className={`flex w-full flex-col items-start gap-y-5 bg-background p-5 font-baskervilleNeoText text-2 text-foreground lg:w-[calc(var(--nav-room)-12px)] ${over ? "lg:relative lg:z-91" : ""}`}
     >
       <nav className="flex flex-col items-start">
         <span>{t("login")}</span>
@@ -31,7 +31,7 @@ function BottomNav({ over }: { over: boolean }) {
       </nav>
       <div className="flex flex-col items-start">
         <LanguageSettings />
-        <DrunkToggle />
+        <DrunkToggle className="text-2" />
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 export default function HeroArticlePage() {
   return (
     <div className="flex flex-col items-start justify-between p-4 h-screen ">
-      <h1 className=" text-4xl font-baskerVilleOld uppercase tracking-[.25em] leading-relaxed">
+      <h1 className=" text-6 font-baskervilleNeoText uppercase tracking-[.25em] leading-relaxed">
         Liveblog från bokmässan 2025
       </h1>
       <p className="p indent-8">

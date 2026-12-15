@@ -262,5 +262,11 @@
     "noPlans": "No subscriptions to choose from yet.",
     "zone_pickup": "Pick up at our office",
     "pickupAt": "Pick up at: {address}"
+  },
+  "Page": {
+    "protected": "This page is password protected.",
+    "password": "Password",
+    "open": "Open",
+    "wrong": "Wrong password. Try again."
   }
 }

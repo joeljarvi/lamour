@@ -33,7 +33,7 @@ export function Field({
   label: string;
   values: string[];
   inline?: boolean;
-  // The values' style, in place of VALUE (e.g. "pStyle")
+  // The values' style, in place of VALUE (e.g. "text-2")
   valueClassName?: string;
 }) {
   return (
@@ -62,7 +62,7 @@ export function Field({
 export function IssueTitle({ issue }: { issue: Issue }) {
   return (
     <div className="flex w-full min-w-0 flex-col items-center gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:h-9">
-      <h2 className="min-w-0 truncate font-baskervilleNeoText text-xs uppercase tracking-[48%]">
+      <h2 className="min-w-0 truncate font-baskervilleNeoText text-1 uppercase tracking-[48%]">
         #{issue.issueNumber} — {issueTitle(issue.title)}
       </h2>
     </div>
@@ -181,13 +181,13 @@ export default function IssueInfo({
         <dl className="order-2 lg:order-1 flex flex-col gap-6 font-baskervilleNeoText text-neutral-800">
           {details.map((row) => (
             <div key={row.label} className="flex flex-col gap-3">
-              <dt className="uppercase tracking-wide text-xs text-neutral-700 font-baskervilleNeoText">
+              <dt className="uppercase tracking-wide text-1 text-neutral-700 font-baskervilleNeoText">
                 {row.label}
               </dt>
               {row.values.map((value, i) => (
                 <dd
                   key={i}
-                  className="text-sm normal-case tracking-wide font-baskervilleNeoText leading-tight"
+                  className="text-2 normal-case tracking-wide font-baskervilleNeoText leading-tight"
                 >
                   {value}
                 </dd>
@@ -214,7 +214,7 @@ export default function IssueInfo({
           )}
           <div className="mt-auto flex flex-col gap-3 pt-6">
             {issue.price != null && (
-              <span className="font-baskervilleNeoText text-xs uppercase tracking-[24%]">
+              <span className="font-baskervilleNeoText text-1 uppercase tracking-[24%]">
                 {issue.price} SEK
               </span>
             )}
@@ -223,7 +223,7 @@ export default function IssueInfo({
               size="default"
               disabled={issue.inStock === false}
               className={cn(
-                "flex w-full justify-center bg-foreground text-background disabled:opacity-30 disabled:cursor-not-allowed font-baskervilleNeoText lg:text-sm text-xs normal-case tracking-wide hover:bg-foreground",
+                "flex w-full justify-center bg-foreground text-background disabled:opacity-30 disabled:cursor-not-allowed font-baskervilleNeoText lg:text-2 text-1 normal-case tracking-wide hover:bg-foreground",
                 addToCartClassName,
               )}
               onClick={onAddToCart}
