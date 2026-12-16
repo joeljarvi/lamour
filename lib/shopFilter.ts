@@ -11,11 +11,10 @@ export function contributorsOf(issue: Issue) {
     .filter(Boolean);
 }
 
-// The shop's search and contributor filter, shared by the grid and the
-// nav's submenu ("Sök" opens the search above the grid; "Filter →
-// Medverkande" picks names, several at once)
-type State = { searchOpen: boolean; query: string; chosen: string[] };
-const INITIAL: State = { searchOpen: false, query: "", chosen: [] };
+// The shop's search and contributor filter, kept outside the page: the grid and the
+// filters above it (GridFilters: the names, several at once)
+type State = { query: string; chosen: string[] };
+const INITIAL: State = { query: "", chosen: [] };
 let state = INITIAL;
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
@@ -36,9 +35,6 @@ export function useShopFilter() {
   return {
     ...current,
     setQuery: (query: string) => set({ query }),
-    // Closing the search empties it
-    setSearchOpen: (searchOpen: boolean) =>
-      set(searchOpen ? { searchOpen } : { searchOpen, query: "" }),
     setChosen: (chosen: string[]) => set({ chosen }),
     toggleContributor: (name: string) =>
       set({

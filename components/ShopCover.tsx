@@ -6,23 +6,22 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Issue } from "@/lib/contexts/IssuesContext";
-import { imageDimensions, urlFor } from "@/lib/sanity/image";
-import { issueNumberLabel, issueTitle, issueTitleCase } from "@/lib/issueTitle";
+import { urlFor } from "@/lib/sanity/image";
+import { COVER_IMAGE_SIZES, useCoverSize } from "@/lib/coverSize";
 import { useCart } from "@/lib/contexts/CartContext";
+import { issueNumberLabel, issueTitle, issueTitleCase } from "@/lib/issueTitle";
 
-// One issue in the shop: its cover (linking to the issue's page), then its number + title, and below them the price with "Lägg i
-// korg" on the same baseline at the right (revealed on hover); sold out
-// issues say so instead
+// One issue in the shop: its cover (linking to the issue's page), then its number + title, and the
+// price below the number; sold out issues say so instead
 
 // The cover styles live in lib/coverStyles (shared with server pages)
 import {
   BOX_LOOK,
   COVER_BOX,
-  coverBoxStyle,
-  FILL_BOX,
-  FILL_EMPTY,
-  FILL_IMAGE,
   IMAGE_LOOK,
+  TILE_BOX,
+  TILE_CAPTION,
+  TILE_IMAGE,
 } from "@/lib/coverStyles";
 export {
   BOX_LOOK,
@@ -48,16 +47,16 @@ export function issueCoverStyle(issue: Issue) {
   return { "--cover-h": `${height}%` } as React.CSSProperties;
 }
 
-// An issue's image box on its page (IssuePage; in the shop's grid the cover
-// is as wide as its column: FILL_BOX): the full
-// width, a square on BOX_LOOK's grey (desktop: 3:4), the cover 40px in
-// (mobile 20px). The border is always there, only see-through, so nothing
+// An issue's image box on its page (IssuePage; in the shop's grid:
+// TILE_BOX): the full
+// width, a square on BOX_LOOK's grey (desktop: 3:4), the cover 24px in
+// (mobile 12px). The border is always there, only see-through, so nothing
 // moves when it's coloured. Not clipped, so the covers' shadows show at the
 // edges
 export const ISSUE_BOX = cn(
   COVER_BOX,
   BOX_LOOK,
-  "w-full overflow-visible border border-transparent p-5 lg:aspect-3/4 lg:p-10",
+  "w-full overflow-visible border border-transparent p-3 lg:aspect-3/4 lg:p-6",
 );
 // The cover in it: as tall as the issue is, to scale (issueCoverStyle; on
 // desktop a little smaller), its proportions kept; a drop shadow (following
@@ -77,113 +76,82 @@ export default function ShopCover({
 }) {
   const t = useTranslations("Issue");
   const { addToCart, setDrawerOpen } = useCart();
+  const size = useCoverSize();
   const soldOut = issue.inStock === false;
 
   return (
     // The cover in its box, then the caption below it
-    <div className={`@container group flex flex-col gap-5 w-auto ${className ?? ""}`}>
+    <div className={`group flex flex-col w-auto ${className ?? ""}`}>
       <Link
         href={`/shop/${issue.slug.current}`}
         scroll={false}
         aria-label={issueTitle(issue.title)}
-        // Its box (FILL_BOX), as tall as the cover
-        style={issue.cover?.asset ? coverBoxStyle(issue.cover) : undefined}
-        className={cn(
-          FILL_BOX,
-          // Sold out: a border in the theme's colour (the cover faded,
-          // a cross over it, below)
-          soldOut && "after:border-primary",
-        )}
+        // Its box (TILE_BOX)
+        className={TILE_BOX}
       >
-        {issue.cover?.asset ? (
+        {issue.cover?.asset && (
           <Image
             src={urlFor(issue.cover).width(1200).url()}
             alt={issue.cover.alt ?? issueTitle(issue.title)}
-            {...imageDimensions(issue.cover)}
-            sizes="(min-width: 1024px) 25vw, 50vw"
+            width={1200}
+            height={1600}
+            sizes={COVER_IMAGE_SIZES[size]}
             className={cn(
-              FILL_IMAGE,
-              // Sold out: faded and a little blurred
-              soldOut && "opacity-30 blur-[2px]",
+              TILE_IMAGE,
+              // Sold out: faded and blurred (8px)
+              soldOut && "opacity-30 blur-sm",
             )}
           />
-        ) : (
-          <span aria-hidden className={cn(FILL_EMPTY, "bg-neutral-100")} />
-        )}
-        {/* Sold out: a big cross over the faded cover, corner to corner
-            of the box, in the theme's colour (1px lines whatever the box's
-            size) */}
-        {soldOut && (
-          <svg
-            aria-hidden
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 size-full text-primary"
-          >
-            <path
-              d="M0 0 L100 100 M100 0 L0 100"
-              stroke="currentColor"
-              strokeWidth={1}
-              vectorEffect="non-scaling-stroke"
-              fill="none"
-            />
-          </svg>
         )}
       </Link>
 
-      {/* The caption under the cover (CAPTION_LOOK) */}
+      {/* The caption under the cover (TILE_CAPTION), centred */}
       <div
         className={cn(
-          // 20px in on both sides, 20px below the cover (the tile's gap)
-          "flex flex-col justify-start items-start gap-0 text-foreground px-5",
+          TILE_CAPTION,
+          "flex flex-col items-center text-center",
+          // Sold out: faded, as the cover
+          soldOut && "opacity-50",
         )}
       >
-        {/* The number, then the title on one line (scrolling as a ticker if
-            it's longer than the space left) and the price: at the row's
-            right end, below the title when the cover is narrow (under 240px) */}
-        <div className="flex w-full min-w-0 items-baseline gap-x-2 font-baskervilleNeoText text-2">
+        {/* In bold: the number, then the title on one line (scrolling as a ticker if
+            it's longer than the space left) */}
+        <div className="flex w-full min-w-0 items-baseline justify-center gap-x-2 font-bold">
           {/* "20." before the title ("20. Resenärer") */}
           <span className="shrink-0">
             {issueNumberLabel(issue, { hash: false })}.
           </span>
-          <div className="flex min-w-0 flex-1 flex-col @[15rem]:flex-row @[15rem]:items-baseline @[15rem]:gap-x-9">
-            <h3 className="w-full min-w-0 text-left @[15rem]:w-auto @[15rem]:flex-1">
-              <Ticker
-                text={issueTitleCase(issue.title)}
-                align="left"
-                className="font-baskervilleNeoText text-2"
-              />
-            </h3>
-            {/* The price ("SLUTSÅLD" when sold out), with Baskerville Neo's
-                swashes (on capitals only, so SLUTSÅLD); clicking it adds the
-                issue to the cart (and opens the cart) */}
-            <div className="flex shrink-0 items-baseline text-primary [font-feature-settings:'swsh'_1]">
-              {soldOut ? (
-                // In capitals: Baskerville Neo's swashes are on capitals only
-                // (SLUTSÅLD: its T and Å)
-                <span className="italic uppercase tracking-wide [font-feature-settings:'swsh'_1]">
-                  {t("soldOut")}
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    addToCart({
-                      id: issue._id,
-                      title: issue.title,
-                      price: issue.price != null ? `${issue.price} SEK` : "0",
-                    });
-                    setDrawerOpen(true);
-                  }}
-                  aria-label={`${t("addToCart")}: ${issue.price != null ? `${issue.price} kr` : ""}`}
-                  className="normal-case cursor-pointer underline-offset-4 hover:underline"
-                >
-                  {issue.price != null ? `${issue.price} kr` : t("addToCart")}
-                </button>
-              )}
-            </div>
-          </div>
+          <h3 className="min-w-0">
+            <Ticker
+              text={issueTitleCase(issue.title)}
+              className="font-baskervilleNeoText text-2"
+            />
+          </h3>
         </div>
+        {/* Right below the number: the price, adding the issue to the cart (and
+            opening it) when clicked, or "SLUTSÅLD" (in capitals: Baskerville
+            Neo's swashes are on capitals only) */}
+        {soldOut ? (
+          <p className="text-1 italic uppercase tracking-wide text-primary [font-feature-settings:'swsh'_1]">
+            {t("soldOut")}
+          </p>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              addToCart({
+                id: issue._id,
+                title: issue.title,
+                price: issue.price != null ? `${issue.price} SEK` : "0",
+              });
+              setDrawerOpen(true);
+            }}
+            aria-label={`${t("addToCart")}: ${issueTitleCase(issue.title)}${issue.price != null ? `, ${issue.price} kr` : ""}`}
+            className="cursor-pointer text-1 text-primary underline-offset-4 hover:underline"
+          >
+            {issue.price != null ? `${issue.price} kr` : t("addToCart")}
+          </button>
+        )}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-// The main pages: with the extended nav and the footer. Not those with a
+// The main pages: with the footer. Not those with a
 // slug (an article's, a series', an issue's, a CMS page's…)
 const MAIN_PAGES = [
   "/",

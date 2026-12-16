@@ -1,46 +1,47 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { LINK } from "./ArticlesSubmenu";
+import { Button } from "./ui/button";
+import { FILTER_ROW } from "./filterBarStyles";
 
 export type ActiveFilter = { key: string; label: string; remove: () => void };
 
-// Above the grid, 40px over its covers (desktop: from its second column):
-// each filter in use ("Name ×", a click removes it), then "Rensa filter"
-// (removes them all); styled as the menu's list items (text-2, moving right
-// on hover). `gap`: the room below it, with the parent's 12px gap (and the
-// shop grid's own 20px top padding) making 40px. Nothing in use: nothing
+// Below the filters (in their FilterBar): each filter in use ("Name  ×", a
+// click removes it), then "Rensa filter" (removes them all), each as the
+// filters' own buttons (variant="filter"), a column wide. Nothing in use:
+// nothing
 export default function ActiveFilters({
   filters,
   onClear,
-  gap = "pb-7",
 }: {
   filters: ActiveFilter[];
   onClear: () => void;
-  gap?: string;
 }) {
   const t = useTranslations("Filter");
   if (filters.length === 0) return null;
   return (
-    <div className={`flex flex-wrap items-baseline gap-x-5 -mx-3 px-5 lg:px-10 lg:pl-(--nav-room) ${gap} font-baskervilleNeoText text-2`}>
+    <div className="flex flex-col">
       {filters.map((f) => (
-        <button
+        <Button
           key={f.key}
           type="button"
+          variant="filter"
           onClick={f.remove}
           aria-label={t("removeFilter", { filter: f.label })}
-          className={`cursor-pointer text-left ${LINK}`}
+          className={`${FILTER_ROW} hover:opacity-50`}
         >
-          {f.label} ×
-        </button>
+          <span className="min-w-0 truncate">{f.label}</span>
+          <span aria-hidden>×</span>
+        </Button>
       ))}
-      <button
+      <Button
         type="button"
+        variant="filter"
         onClick={onClear}
-        className={`cursor-pointer text-left ${LINK}`}
+        className={`${FILTER_ROW} hover:opacity-50`}
       >
         {t("clearFilters")}
-      </button>
+      </Button>
     </div>
   );
 }

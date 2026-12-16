@@ -56,15 +56,15 @@ export default async function AuthorPage({
     <>
       <LogoNav />
       <LLNav />
-      <section className="flex flex-col mt-[25vh] w-full min-h-screen px-4 pt-8 pb-32">
+      <section className="flex flex-col mt-[25vh] w-full min-h-screen px-6 pt-8 pb-32">
         <Link
           href="/articles"
-          className="font-baskervilleNeoText text-4 tracking-widest text-foreground/40 hover:text-foreground transition-colors mb-10 inline-block"
+          className="font-baskervilleNeoText text-4 tracking-widest text-foreground/40 hover:text-foreground transition-colors mb-6 inline-block"
         >
           {t("backToArticles")}
         </Link>
 
-        <div className="flex flex-col md:flex-row gap-10 lg:gap-6 mb-16">
+        <div className="flex flex-col md:flex-row gap-6 mb-16">
           {author.image?.asset && (
             <div className="relative w-32 h-32 shrink-0">
               <Image

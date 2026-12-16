@@ -55,9 +55,9 @@ export default async function Sandbox({
   setRequestLocale(locale as Locale);
   return (
     // Clear of the vertical menu (--nav-room)
-    <div className="min-w-0 px-5 pt-30 lg:pt-27 lg:pl-(--nav-room)">
-      <h1 className="pb-5 font-baskervilleNeoText text-6">Sandbox</h1>
-      <nav className="flex flex-wrap gap-x-5 pb-20 font-baskervilleNeoText text-2">
+    <div className="min-w-0 px-6 pt-30 lg:pt-27 lg:pl-(--nav-room)">
+      <h1 className="pb-3 font-baskervilleNeoText text-6">Sandbox</h1>
+      <nav className="flex flex-wrap gap-x-3 pb-20 font-baskervilleNeoText text-2">
         {SECTIONS.map(([id, title]) => (
           <a
             key={id}
@@ -78,7 +78,7 @@ export default async function Sandbox({
         </Specimen>
       </Section>
       <Section id="elsewhere" title="Not shown here">
-        <dl className="grid gap-x-5 font-baskervilleNeoText text-2 lg:grid-cols-2">
+        <dl className="grid gap-x-3 font-baskervilleNeoText text-2 lg:grid-cols-2">
           {ELSEWHERE.map(([names, where]) => (
             <div key={names} className="contents">
               <dt className="max-lg:pt-3">{names}</dt>

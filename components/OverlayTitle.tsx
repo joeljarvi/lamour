@@ -119,7 +119,7 @@ export default function OverlayTitle({
   at?: string;
   // The title across all the columns (desktop: not just cols 3–10)
   wide?: boolean;
-  // At the screen's top (20px down), not in its middle; still centred
+  // At the screen's top (24px down), not in its middle; still centred
   // across
   top?: boolean;
   "aria-hidden"?: boolean;
@@ -165,7 +165,7 @@ export default function OverlayTitle({
       // The page's last part to show (PageReveal); typed out, it has its own
       // time
       data-reveal-part={typeAfter == null ? "title" : undefined}
-      className={`pointer-events-none ${at ?? `absolute inset-x-0 top-0 ${overMenu ? "z-85 lg:z-95" : "z-85"}`} grid min-h-dvh grid-cols-4 ${top ? "content-start items-start pt-5" : "items-center"} gap-x-3 px-5 lg:grid-cols-12 lg:pl-10`}
+      className={`pointer-events-none ${at ?? `absolute inset-x-0 top-0 ${overMenu ? "z-85 lg:z-95" : "z-85"}`} grid min-h-dvh grid-cols-4 ${top ? "content-start items-start pt-6" : "items-center"} gap-x-3 px-6 lg:grid-cols-12`}
     >
       <Tag
         ref={ref}

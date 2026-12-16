@@ -29,6 +29,18 @@ export const ROW_BUTTON = `${FILTER_TEXT} text-2 lg:text-4 h-12 lg:h-12 w-auto s
 export const NAV_SIZE =
   "lg:h-7 lg:w-auto lg:px-2 lg:pt-[0.45em] lg:pb-1 lg:font-baskervilleNeoText lg:text-1 lg:font-normal lg:uppercase px-3 lg:tracking-wider";
 
+// A row in the filters' column (GridFilters, ActiveFilters), on Button
+// variant="filter": as tall as its text, as the menu's links (mobile: 32px,
+// as the mobile menu's)
+export const FILTER_ROW = "flex min-h-8 lg:min-h-0 py-0";
+
+// A long list, in the menu's submenus (NavSubmenu) and the filters
+// (GridFilters): a scroll box at most 240px tall, 12px between its top and
+// bottom edges and the text, the rows fading out there as they scroll by (a
+// mask, so on any background)
+export const SCROLL_LIST =
+  "max-h-60 overflow-y-auto scrollbar-none py-3 mask-[linear-gradient(to_bottom,transparent_4px,black_12px,black_calc(100%-12px),transparent_calc(100%-4px))]";
+
 // A thin cross (a toggle's open state, the search's clear)
 export function CrossIcon() {
   return (

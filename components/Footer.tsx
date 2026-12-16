@@ -12,7 +12,7 @@ export default function Footer() {
   const t = useTranslations("Nav");
   if (!isMainPage(usePathname())) return null;
   return (
-    <footer className="mt-auto flex flex-col items-start p-5 font-baskervilleNeoText text-2 lg:pr-10 lg:pl-(--nav-room)">
+    <footer className="mt-auto flex flex-col items-start p-6 font-baskervilleNeoText text-2 lg:pl-(--nav-room)">
       <span>{t("login")}</span>
       <span>{t("terms")}</span>
       <DrunkToggle className="text-2" />

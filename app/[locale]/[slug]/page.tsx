@@ -34,8 +34,8 @@ export default async function CustomPage({ params }: Props) {
   const open = await canSee(page);
 
   return (
-    <div className="min-h-dvh px-5 pt-30 pb-20 font-baskervilleNeoText text-4 lg:pl-10 lg:pr-5 lg:pt-27">
-      <div className={`${TEXT_COLUMNS} pb-10`}>
+    <div className="min-h-dvh px-6 pt-30 pb-20 font-baskervilleNeoText text-4 lg:pt-27">
+      <div className={`${TEXT_COLUMNS} pb-6`}>
         <h1 className="text-6">{page.title}</h1>
       </div>
       {open ? (

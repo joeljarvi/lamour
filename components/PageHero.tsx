@@ -98,7 +98,7 @@ export default function PageHero({
           the start. (Banner hidden: with it, max(2rem,…).)
           Under the menu (z-90) and an open issue (z-85) */}
       <p
-        className={`pointer-events-none fixed inset-x-0 top-(--top) z-80 px-5 text-center font-baskervilleNeoText text-2 [--half:calc(var(--text-2)*0.8)] [--top:1.25rem] lg:pl-10 lg:[--top:calc(1.25rem-0.324*var(--text-2))] ${home ? "translate-y-[min(calc(50vh-var(--half)-var(--top)),max(0px,calc(150vh-var(--nav-scroll,0px))))]" : ""}`}
+        className={`pointer-events-none fixed inset-x-0 top-(--top) z-80 px-6 text-center font-baskervilleNeoText text-2 [--half:calc(var(--text-2)*0.8)] [--top:1.5rem] lg:[--top:calc(1.5rem-0.324*var(--text-2))] ${home ? "translate-y-[min(calc(50vh-var(--half)-var(--top)),max(0px,calc(150vh-var(--nav-scroll,0px))))]" : ""}`}
       >
         <Link href="/" className="pointer-events-auto">
           L&apos;Amour — La Mort
@@ -115,7 +115,7 @@ export default function PageHero({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: TEXT_AT / 1000, duration: 0.6 }}
-            className={`fixed inset-x-0 flex flex-col items-center gap-y-5 px-5 text-center lg:pl-10 ${home ? "top-[calc(50vh+var(--text-2)*0.8)]" : "top-0 h-screen justify-center"}`}
+            className={`fixed inset-x-0 flex flex-col items-center gap-y-3 px-6 text-center ${home ? "top-[calc(50vh+var(--text-2)*0.8)]" : "top-0 h-screen justify-center"}`}
           >
             {header && <p>{header}</p>}
             {text && (
@@ -141,7 +141,7 @@ export default function PageHero({
             ease: "easeOut",
             visibility: { duration: 0 },
           }}
-          className="fixed inset-x-0 bottom-5 flex justify-center px-5 lg:pl-10"
+          className="fixed inset-x-0 bottom-6 flex justify-center px-6"
         >
           <button
             type="button"

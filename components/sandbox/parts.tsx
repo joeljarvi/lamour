@@ -15,7 +15,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="flex scroll-mt-5 flex-col gap-y-10 pb-30">
+    <section id={id} className="flex scroll-mt-6 flex-col gap-y-6 pb-30">
       <h2 className="border-b border-foreground pb-2 font-baskervilleNeoText text-6">
         {title}
       </h2>

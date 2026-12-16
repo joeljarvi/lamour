@@ -15,9 +15,9 @@ import { articleTitle } from "@/lib/articleTitle";
 import ArticleCover from "./ArticleCover";
 import SeriesCover from "./SeriesCover";
 import ActiveFilters from "@/components/ActiveFilters";
-import { Input, SEARCH_LOOK } from "./ui/input";
+import { COVER_CELL, COVER_GRID } from "@/lib/coverStyles";
+import GridFilters, { FilterBar } from "@/components/GridFilters";
 import { cn } from "@/lib/utils";
-import { CrossIcon, NAV_SIZE } from "./filterBarStyles";
 
 // The selected value in each filter group (none = no filtering by it)
 type Filters = ArticleFilters;
@@ -75,19 +75,17 @@ export default function ArticlesPageClient({
   const { articles: allArticles, series } = useArticles();
   // A series' parts; else every article, only those in the site's
   // language unless "Alla språk" (the nav's submenu) is chosen
-  const { matches } = useLanguageFilter();
+  const language = useLanguageFilter();
   const articles = seriesSlug
     ? allArticles.filter((a) => a.series?.slug.current === seriesSlug)
-    : allArticles.filter((a) => matches(a.language));
+    : allArticles.filter((a) => language.matches(a.language));
   const tFilter = useTranslations("Filter");
 
   // The search and the chosen series, author and category (one each;
-  // none = all): shared with the nav's submenu ("Sök", "Författare")
+  // none = all), kept while moving around the site (GridFilters)
   const {
-    open: searchOpen,
     query,
     setQuery,
-    setOpen: setSearchOpen,
     filters,
     setFilters,
   } = useArticleSearch();
@@ -170,9 +168,10 @@ export default function ArticlesPageClient({
   const clearAll = () => {
     setFilters({});
     setQuery("");
+    language.reset();
   };
-  // The filters in use, each with how to remove it: the search text, then
-  // the chosen series, category and author
+  // The filters in use, each with how to remove it: the search text,
+  // the language, then the chosen series, category and author
   const activeFilters = [
     ...(query.trim()
       ? [
@@ -180,6 +179,18 @@ export default function ArticlesPageClient({
             key: "query",
             label: `“${query.trim()}”`,
             remove: () => setQuery(""),
+          },
+        ]
+      : []),
+    ...(language.active
+      ? [
+          {
+            key: "language",
+            label:
+              language.choice === "all"
+                ? tFilter("allLanguagesOption")
+                : tFilter("languageName", { language: language.choice }),
+            remove: language.reset,
           },
         ]
       : []),
@@ -198,6 +209,11 @@ export default function ArticlesPageClient({
       ];
     }),
   ];
+
+  // The authors of the articles, once each, A–Ö
+  const authors = [
+    ...new Set(articles.flatMap((a) => (a.author?.name ? [a.author.name] : []))),
+  ].sort((a, b) => a.localeCompare(b, "sv"));
 
   // A cover: an article, or a series (a click shows its articles)
   const cover = (item: Item) =>
@@ -221,60 +237,39 @@ export default function ArticlesPageClient({
       {/* id: the articles hero's "Artiklar ☟" scrolls here */}
       <section
         id="articles-grid"
+        // Its first row in the middle of the screen, as the shop's
+        // (ShopClient)
         className={cn(
           "pb-24",
-          !seriesSlug && (underHero ? "mt-30 lg:mt-5" : "mt-48 lg:mt-15"),
+          !seriesSlug && (underHero ? "mt-30 lg:mt-8" : "mt-[calc(var(--first-row)-0.75rem)] lg:mt-[calc(var(--first-row)-3rem)]"),
         )}
       >
         <div className="pt-3 lg:pt-0 flex flex-col gap-3">
-          {/* Desktop, the articles page: the search, opened from the
-              nav's submenu ("Sök"), from the grid's second column; a
-              cross on its right empties it */}
-          {!seriesSlug && searchOpen && (
-            <div className="-mx-3 px-5 lg:px-10 lg:pl-(--nav-room) pb-5">
-              <div className="relative w-full lg:w-[calc((100%-80px)/3)]">
-                <Input
-                  type="search"
-                  autoFocus
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") setSearchOpen(false);
-                  }}
-                  placeholder={tFilter("searchPlaceholder")}
-                  aria-label={tFilter("search")}
-                  className={`peer ${SEARCH_LOOK} h-auto px-0 pr-6 ${NAV_SIZE} leading-[1.35]`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label={tFilter("clearSearch")}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 hidden peer-[:not(:placeholder-shown)]:flex size-4 cursor-pointer items-center justify-center text-primary hover:opacity-60"
-                >
-                  <CrossIcon />
-                </button>
-              </div>
-            </div>
-          )}
-          {/* Desktop, the articles page, right above the grid: the
-              filters in use and "Rensa filter" */}
+          {/* Right below the top bar (FilterBar): the search, the names and
+                  the language, then the filters in use and "Rensa filter" */}
           {!seriesSlug && (
-            <ActiveFilters filters={activeFilters} onClear={clearAll} />
+            <FilterBar>
+              <GridFilters
+                namesLabel={tFilter("authors")}
+                names={authors}
+                chosen={filters.author ? [filters.author] : []}
+                onName={(name) => choose("author", name)}
+                query={query}
+                setQuery={setQuery}
+              />
+              <ActiveFilters filters={activeFilters} onClear={clearAll} />
+            </FilterBar>
           )}
-          {/* The covers: two a row on mobile; on desktop three, starting
-              --nav-room (right of the menu), 40px in on the right, as the
-              shop's */}
+          {/* The covers (COVER_GRID), as the shop's */}
           <ul
             // One article at a time as the page reveals
             ref={gridRef}
             id="archive"
             data-section="archive"
-            className={cn(
-              "grid grid-cols-2 gap-(--grid-gap) lg:grid-cols-3 -mx-3 px-5 pb-5 lg:px-10 lg:pl-(--nav-room) lg:pr-10 list-none",
-            )}
+            className={COVER_GRID}
           >
             {items.map((item) => (
-              <li key={itemKey(item)}>{cover(item)}</li>
+              <li key={itemKey(item)} className={COVER_CELL}>{cover(item)}</li>
             ))}
           </ul>
         </div>

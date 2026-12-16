@@ -11,7 +11,7 @@ const NAMES = ["Anna Andersson", "Bo Berg", "Cecilia Ceder"];
 // As the checkout's and the password form's
 const FORM_FIELD =
   "w-full border border-foreground bg-transparent px-3 py-2 font-baskervilleNeoText text-2 outline-none focus-visible:ring-1 focus-visible:ring-foreground";
-const GRID = "grid gap-5 lg:grid-cols-3";
+const GRID = "grid gap-3 lg:grid-cols-3";
 
 export default function Inputs() {
   const [query, setQuery] = useState("");
@@ -50,7 +50,7 @@ export default function Inputs() {
       </Specimen>
       <Specimen
         name="Radio, checkbox"
-        className="flex gap-x-10 font-baskervilleNeoText text-2"
+        className="flex gap-x-6 font-baskervilleNeoText text-2"
       >
         {["A", "B"].map((name, i) => (
           <label key={name} className="flex gap-x-3">

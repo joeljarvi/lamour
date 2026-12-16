@@ -4,15 +4,16 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Article } from "@/lib/contexts/ArticlesContext";
-import { imageDimensions, urlFor } from "@/lib/sanity/image";
+import { urlFor } from "@/lib/sanity/image";
+import { COVER_IMAGE_SIZES, useCoverSize } from "@/lib/coverSize";
 import { articleTitle } from "@/lib/articleTitle";
 import { cn } from "@/lib/utils";
 import { tileColor } from "@/lib/tileColor";
 import Ticker from "./Ticker";
-import { coverBoxStyle, FILL_BOX, FILL_EMPTY, FILL_IMAGE } from "@/lib/coverStyles";
+import { TILE_BOX, TILE_CAPTION, TILE_IMAGE } from "@/lib/coverStyles";
 
 // One article in the articles grid, as a shop cover (ShopCover): its cover
-// image, as wide as its column, the article's colour in its place when
+// image in its box, the article's colour in its place when
 // it has no image; linking to the article. Below it, as the shop's
 // caption: the title (a ticker if too long) and "Läs nu"
 export default function ArticleCover({
@@ -30,17 +31,8 @@ export default function ArticleCover({
   const title = articleTitle(article.title);
   const href = `/articles/${article.slug.current}`;
   return (
-    <div className={cn("@container group flex flex-col gap-5 w-auto", className)}>
-      <Link
-        href={href}
-        aria-label={title}
-        className={FILL_BOX}
-        style={
-          article.coverImage?.asset
-            ? coverBoxStyle(article.coverImage)
-            : undefined
-        }
-      >
+    <div className={cn("group flex flex-col w-auto", className)}>
+      <Link href={href} aria-label={title} className={TILE_BOX}>
         <CoverImage
           image={article.coverImage}
           alt={article.coverImage?.alt ?? title}
@@ -48,7 +40,7 @@ export default function ArticleCover({
         />
       </Link>
       {/* "Läs nu": desktop only */}
-      <CoverCaption title={title} rightClassName="hidden lg:block">
+      <CoverCaption title={title} belowClassName="hidden lg:block">
         <Link
           href={href}
           className="normal-case underline-offset-4 hover:underline"
@@ -60,8 +52,8 @@ export default function ArticleCover({
   );
 }
 
-// A cover's image, as wide as its column (FILL_IMAGE); a square of colour
-// in its place without one
+// A cover's image, whole, as large as fits (TILE_IMAGE); a
+// block of colour filling the box in its place without one
 export function CoverImage({
   image,
   alt,
@@ -71,45 +63,40 @@ export function CoverImage({
   alt: string;
   color: string;
 }) {
+  const size = useCoverSize();
   if (!image?.asset)
-    return <span aria-hidden className={cn(FILL_EMPTY, color)} />;
+    return <span aria-hidden className={cn("block w-full h-full", color)} />;
   return (
     <Image
       src={urlFor(image).width(1200).url()}
       alt={alt}
-      {...imageDimensions(image)}
-      sizes="(min-width: 1024px) 25vw, 50vw"
-      className={FILL_IMAGE}
+      width={1200}
+      height={1600}
+      sizes={COVER_IMAGE_SIZES[size]}
+      className={TILE_IMAGE}
     />
   );
 }
 
 // A cover's caption, as the shop's (ShopCover): the title on one line (a
-// ticker if too long), then at the row's right end, below the title when the
-// cover is narrow (under 240px), in the theme's colour `children` ("Läs nu", "Serie · 3 artiklar")
+// ticker if too long), then right below it, in the theme's colour `children` ("Läs nu",
+// "Serie · 3 artiklar"); centred
 export function CoverCaption({
   title,
   children,
-  rightClassName,
+  belowClassName,
 }: {
   title: string;
   children: React.ReactNode;
-  // Added to the right side (e.g. hidden on mobile)
-  rightClassName?: string;
+  // Added to what's below the title (e.g. hidden on mobile)
+  belowClassName?: string;
 }) {
   return (
-    // 20px in on both sides, 20px below the cover (the tile's gap)
-    <div className="flex w-full min-w-0 flex-col px-5 font-baskervilleNeoText text-2 text-foreground @[15rem]:flex-row @[15rem]:items-baseline @[15rem]:gap-x-9">
-      <h3 className="w-full min-w-0 text-left @[15rem]:w-auto @[15rem]:flex-1">
-        <Ticker
-          text={title}
-          align="left"
-          className="font-baskervilleNeoText text-2"
-        />
+    <div className={cn(TILE_CAPTION, "text-center")}>
+      <h3>
+        <Ticker text={title} className="font-baskervilleNeoText text-2" />
       </h3>
-      <div className={cn("shrink-0 text-primary", rightClassName)}>
-        {children}
-      </div>
+      <div className={cn("text-primary", belowClassName)}>{children}</div>
     </div>
   );
 }

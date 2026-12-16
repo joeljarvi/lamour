@@ -27,7 +27,7 @@ const NAME = "L'Amour — La Mort";
 const TEXT =
   "Varje nummer samlar essäer, skönlitteratur, poesi och konst kring ett tema. ";
 const SCREEN = "h-[600px]";
-const GRID = "grid grid-cols-2 gap-5 lg:grid-cols-3";
+const GRID = "grid grid-cols-2 gap-3 lg:grid-cols-3";
 const WORDS = [NAME, "En Tids Skrift", "Meny"];
 
 function Scramble() {

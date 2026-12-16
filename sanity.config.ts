@@ -64,7 +64,7 @@ export default defineConfig({
                   ]),
               ),
             S.divider(),
-            // The site's own pages, in its menu below "Prenumerera"
+            // The site's own pages, in its menu above "Om LL"
             S.listItem()
               .title("Pages")
               .child(

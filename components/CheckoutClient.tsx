@@ -9,16 +9,13 @@ import {
   ShippingAddressElement,
   useCheckoutElements,
 } from "@stripe/react-stripe-js/checkout";
-import { Link } from "@/i18n/navigation";
 import { useCart } from "@/lib/contexts/CartContext";
+import { usePageBusy } from "@/lib/pageBusy";
 
 // Stripe.js, loaded once (null without the publishable key)
 const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
   ? loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)
   : null;
-
-const BUTTON =
-  "font-baskervilleNeoText text-2 lg:text-4 tracking-normal cursor-pointer underline-offset-4 decoration-1 hover:underline";
 
 // The checkout: our own page, built from Stripe's fields (Checkout
 // Elements). The buyer gives their email and shipping address first; then
@@ -28,13 +25,24 @@ const BUTTON =
 // or a subscription (`planId`, from the subscribe page: its zone fixed, no
 // shipping options). The session is made on the server (/api/checkout),
 // which reads every price from Sanity
-export default function CheckoutClient({
-  planId,
-}: {
+export default function CheckoutClient(props: {
   planId?: string;
   // Kept for the page's props: pickup is now one of the shipping options
   pickupAddress?: string | null;
 }) {
+  const { items } = useCart();
+  // The cart is empty (and no subscription chosen): nothing here, said in the
+  // page's hero (CheckoutEmpty)
+  if (!props.planId && items.length === 0) return null;
+  return (
+    // A screen tall, its top below the navbar
+    <div className="min-h-dvh pt-24 pb-6">
+      <Checkout {...props} />
+    </div>
+  );
+}
+
+function Checkout({ planId }: { planId?: string }) {
   const t = useTranslations("Checkout");
   const locale = useLocale();
   const { items } = useCart();
@@ -46,6 +54,10 @@ export default function CheckoutClient({
 
   // Ready to start: a subscription, or a cart with something in it
   const ready = !!planId || items.length > 0;
+  // Stripe's form there, every field of it. Until then the navbar's
+  // "Laddar" stays (nothing to wait for: an empty cart, an error)
+  const [formReady, setFormReady] = useState(false);
+  usePageBusy(ready && !!stripePromise && !error && !formReady);
 
   useEffect(() => {
     if (!ready || !stripePromise) return;
@@ -116,22 +128,23 @@ export default function CheckoutClient({
     };
   }, []);
 
-  if (!stripePromise) return <p className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal">{t("notSetUp")}</p>;
-
-  // The cart is empty (and no subscription chosen)
-  if (!ready)
+  if (!stripePromise)
     return (
-      <div className="flex flex-col items-start gap-3">
-        <p className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal">{t("emptyCart")}</p>
-        <Link href="/" className={BUTTON}>
-          {t("backToShop")}
-        </Link>
-      </div>
+      <p className="font-baskervilleNeoText text-2 tracking-normal">
+        {t("notSetUp")}
+      </p>
     );
 
-  if (error) return <p className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal">{error}</p>;
+  if (error)
+    return (
+      <p className="font-baskervilleNeoText text-2 tracking-normal">{error}</p>
+    );
   if (!session)
-    return <p className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal text-neutral-500">{t("loading")}</p>;
+    return (
+      <p className="font-baskervilleNeoText text-2 tracking-normal text-neutral-500">
+        {t("loading")}
+      </p>
+    );
 
   return (
     <CheckoutElementsProvider
@@ -142,7 +155,10 @@ export default function CheckoutClient({
         elementsOptions: { appearance },
       }}
     >
-      <CheckoutForm dynamicShipping={session.dynamicShipping} />
+      <CheckoutForm
+        dynamicShipping={session.dynamicShipping}
+        onReady={() => setFormReady(true)}
+      />
     </CheckoutElementsProvider>
   );
 }
@@ -154,7 +170,14 @@ function Amount({ value }: { value: { amount: string } }) {
 
 // The form inside the provider: email, shipping address, shipping
 // options, payment, the totals and "Betala"
-function CheckoutForm({ dynamicShipping }: { dynamicShipping: boolean }) {
+function CheckoutForm({
+  dynamicShipping,
+  onReady,
+}: {
+  dynamicShipping: boolean;
+  // Once Stripe's fields are all there (or won't be: an error)
+  onReady: () => void;
+}) {
   const t = useTranslations("Checkout");
   const result = useCheckoutElements();
   const [email, setEmail] = useState("");
@@ -162,11 +185,28 @@ function CheckoutForm({ dynamicShipping }: { dynamicShipping: boolean }) {
   const [paying, setPaying] = useState(false);
   // The last address sent to the server (so the same one isn't sent twice)
   const sentAddress = useRef<string | null>(null);
+  // Stripe's two parts of the form, as each is there
+  const [addressReady, setAddressReady] = useState(false);
+  const [paymentReady, setPaymentReady] = useState(false);
+  const done = result.type === "error" || (addressReady && paymentReady);
+  useEffect(() => {
+    if (done) onReady();
+    // Once
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done]);
 
   if (result.type === "loading")
-    return <p className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal text-neutral-500">{t("loading")}</p>;
+    return (
+      <p className="font-baskervilleNeoText text-2 tracking-normal text-neutral-500">
+        {t("loading")}
+      </p>
+    );
   if (result.type === "error")
-    return <p className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal">{result.error.message}</p>;
+    return (
+      <p className="font-baskervilleNeoText text-2 tracking-normal">
+        {result.error.message}
+      </p>
+    );
   const checkout = result.checkout;
 
   const heading = "font-baskervilleNeoText text-1 italic";
@@ -174,7 +214,7 @@ function CheckoutForm({ dynamicShipping }: { dynamicShipping: boolean }) {
 
   return (
     <form
-      className="flex flex-col gap-y-5 font-baskervilleNeoText text-1 lg:grid lg:grid-cols-3 lg:gap-x-10 lg:items-start"
+      className="flex flex-col gap-y-6 font-baskervilleNeoText text-1 lg:grid lg:grid-cols-3 lg:gap-x-6 lg:items-start"
       onSubmit={async (e) => {
         e.preventDefault();
         setMessage(null);
@@ -186,7 +226,7 @@ function CheckoutForm({ dynamicShipping }: { dynamicShipping: boolean }) {
       }}
     >
       {/* Desktop, left (the page's cols 2–3): email, address, shipping */}
-      <div className="flex flex-col gap-y-5 lg:col-span-2">
+      <div className="flex flex-col gap-y-6 lg:col-span-2">
         {/* 1. Email */}
         <section className="flex flex-col gap-y-2">
           <h2 className={heading}>{t("contactTitle")}</h2>
@@ -213,6 +253,8 @@ function CheckoutForm({ dynamicShipping }: { dynamicShipping: boolean }) {
         <section className="flex flex-col gap-y-2">
           <h2 className={heading}>{t("addressTitle")}</h2>
           <ShippingAddressElement
+            onReady={() => setAddressReady(true)}
+            onLoadError={() => setAddressReady(true)}
             onChange={async (event) => {
               if (!dynamicShipping || !event.complete) return;
               const key = JSON.stringify(event.value);
@@ -276,11 +318,14 @@ function CheckoutForm({ dynamicShipping }: { dynamicShipping: boolean }) {
       </div>
 
       {/* Desktop, right (the page's col 4): payment, totals, "Betala" */}
-      <div className="flex flex-col gap-y-5 lg:col-start-3 lg:col-span-1">
+      <div className="cart-yields flex flex-col gap-y-6 lg:col-start-3 lg:col-span-1">
         {/* 4. Payment */}
         <section className="flex flex-col gap-y-2">
           <h2 className={heading}>{t("paymentTitle")}</h2>
-          <PaymentElement />
+          <PaymentElement
+            onReady={() => setPaymentReady(true)}
+            onLoadError={() => setPaymentReady(true)}
+          />
         </section>
 
         {/* The totals, and "Betala" */}

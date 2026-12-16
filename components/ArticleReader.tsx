@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
-import GridHero from "@/components/GridHero";
+import Hero from "@/components/Hero";
 import OverlayTitle from "@/components/OverlayTitle";
 import { articleTitle } from "@/lib/articleTitle";
 import { bySeriesPart, useArticles } from "@/lib/contexts/ArticlesContext";
@@ -153,7 +153,7 @@ function VersionHeading({ id, label }: { id: string; label: string }) {
         id={id}
         data-section="key"
         data-key-name={label}
-        className="scroll-mt-10 pb-6 font-baskervilleNeoText text-1 italic"
+        className="scroll-mt-6 pb-6 font-baskervilleNeoText text-1 italic"
       >
         {label}
       </h2>
@@ -280,11 +280,11 @@ export default function ArticleReader({
     <>
       {/* Series and title (mobile) and close at the top; settings, the
           reading progress and the queue at the bottom */}
-      {/* "Stäng": back to the articles, fixed top right (20px in). Mobile
+      {/* "Stäng": back to the articles, fixed top right (24px in). Mobile
           only: on desktop the navbar shows (its "Korg" sits there) */}
       <Link
         href="/articles"
-        className="fixed top-5 right-5 z-80 font-baskervilleNeoText text-1 underline-offset-4 hover:underline lg:hidden"
+        className="fixed top-6 right-6 z-80 font-baskervilleNeoText text-1 underline-offset-4 hover:underline lg:hidden"
       >
         {tFilter("close")}
       </Link>
@@ -324,79 +324,48 @@ export default function ArticleReader({
             }
           />
           <article className="flex flex-col pb-32">
-            {/* The hero, on the 12 columns (GridHero): the image, the
-                series, the title and the author */}
-            {/* In the middle of the screen, pinned for the first whole
-                screen of scrolling (the empty box after it), the large
-                title passing over it; then it scrolls away, the text after
-                it */}
-            <div>
-              <div className="sticky top-0 flex min-h-dvh flex-col justify-center">
-                <GridHero
-                  // The series, the title and the author together
-                  stacked
-                  // Desktop: on the top bar's 12 columns (its padding and
-                  // 12px gaps); the cover in cols 6–7, the series, title and
-                  // author under it (20px down), starting at its left
-                  // edge and as wide, all text-2. Mobile: in cols 2–3 of 4
-                  className="h-auto! overflow-visible!"
-                  gridClassName="py-0! lg:gap-x-3! lg:gap-y-5! lg:pr-5! lg:grid-rows-[auto_auto]!"
-                  imageAt="max-lg:col-start-2! lg:col-[6/span_2]! lg:row-start-1! lg:row-span-1!"
-                  titleCellAt="max-lg:col-start-2! max-lg:col-span-2! lg:col-start-6 lg:col-span-2 lg:row-start-2 lg:self-start text-left items-start"
-                  titleClassName="text-2"
-                  tagClassName="text-2"
-                  bylineClassName="text-2"
-                  tag={
-                    series ? (
-                      // The series, then ":" (not part of the link)
-                      <>
-                        <Link
-                          href={`/articles/series/${series.slug.current}`}
-                          className="underline-offset-4 hover:underline"
-                        >
-                          {series.title}
-                        </Link>
-                        :
-                      </>
-                    ) : undefined
-                  }
-                  title={
-                    <>
-                      {title}
-                      {subtitle && (
-                        <>
-                          {" — "}
-                          <span className="italic">{subtitle}</span>
-                        </>
-                      )}
-                    </>
-                  }
-                  byline={
-                    author && (
-                      <Link
-                        href={`/authors/${author.slug.current}`}
-                        className="underline-offset-4 hover:underline"
-                      >
-                        {author.name}
-                      </Link>
-                    )
-                  }
-                  image={coverImage}
-                  alt={title}
-                />
-              </div>
-              <div aria-hidden className="h-dvh" />
-            </div>
+            {/* The hero: the image, the series, the title and the author,
+                pinned for the first whole screen of scrolling, the large
+                title (if on) passing over it */}
+            <Hero
+              pinned
+              title={title}
+              subtitle={subtitle}
+              image={coverImage}
+              tag={
+                series && (
+                  // The series, then ":" (not part of the link)
+                  <>
+                    <Link
+                      href={`/articles/series/${series.slug.current}`}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {series.title}
+                    </Link>
+                    :
+                  </>
+                )
+              }
+            >
+              {author && (
+                <Link
+                  href={`/authors/${author.slug.current}`}
+                  className="underline-offset-4 hover:underline"
+                >
+                  {author.name}
+                </Link>
+              )}
+            </Hero>
 
             <div
               ref={bodyRef}
               // Text light grey except the line in the middle of the
               // screen, while focus is on (globals.css; useReaderFocus)
               data-reader-focus
-              // Full width, 20px in (desktop: 40px left, 20px right, as the
-              // top bar's 12 columns): the article layout sets the text's
-              // width (columns 4–9 on desktop) and places the images
-              className="px-5 lg:pl-10 lg:pr-5 pt-6"
+              // Full width, 24px in (desktop: the page's 24 columns): the
+              // article layout sets the text's width (columns 8–17 on
+              // desktop) and places the images
+              className="px-6 pt-6"
             >
               {/* The main text, under its language's name when there are
                   other language versions */}
@@ -436,12 +405,12 @@ export default function ArticleReader({
                   </section>
                 ))}
               {/* A poem: "Kolofon" and its colophon, after the text, 80px
-                  down; desktop: cols 4–6 (where the text starts, three
-                  columns and two gaps wide), text-2 */}
+                  down; desktop: from col 8 (where the text starts), six
+                  columns wide, text-2 */}
               {isPoem && shownColophon?.body?.length ? (
                 <section
                   lang={langAttr(shownColophon.language)}
-                  className={`w-full mx-auto lg:mr-0 lg:ml-[calc((100%-132px)/4+36px)] lg:w-[calc((100%-132px)/4+24px)] pt-20 flex flex-col gap-y-3 font-baskervilleNeoText text-2`}
+                  className={`w-full mx-auto lg:mr-0 lg:ml-[calc((100%+24px)*7/24)] lg:w-(--cols-6) pt-20 flex flex-col gap-y-3 font-baskervilleNeoText text-2`}
                 >
                   <h2>{t("colophonTitle")}</h2>
                   <ColophonText value={shownColophon.body} />
@@ -454,7 +423,7 @@ export default function ArticleReader({
               / "Nästa" (cols 2–4); every part's title below (cols 2–4),
               this one at full strength, the rest faded */}
           {part && (
-            <section className="grid grid-cols-4 gap-x-3 gap-y-10 px-5 pt-12 font-baskervilleNeoText text-1 lg:hidden">
+            <section className="grid grid-cols-4 gap-x-3 gap-y-6 px-6 pt-12 font-baskervilleNeoText text-1 lg:hidden">
               <span
                 aria-label={t("part", { n: part.n, total: part.total })}
                 className="col-start-1 inline-flex items-baseline gap-x-2"

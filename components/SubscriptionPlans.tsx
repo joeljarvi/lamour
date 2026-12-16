@@ -35,7 +35,7 @@ export default async function SubscriptionPlans() {
     // id: the subscribe page's submenu link ("Prenumerationer")
     <section id="plans" data-section="plans" className="pb-24 px-3">
       <div className="pt-3 flex flex-col gap-3">
-        <div className="-mx-3 px-5 lg:pl-(--nav-room)">
+        <div className="-mx-3 px-6 lg:pl-(--nav-room)">
           {/* "Prenumerationer" with the number raised */}
           <h2 className="font-baskervilleNeoText text-1">
             {t("plansTitle")}
@@ -47,7 +47,7 @@ export default async function SubscriptionPlans() {
             {t("noPlans")}
           </p>
         ) : (
-          <ul className="grid grid-cols-2 gap-x-5 gap-y-10 -mx-3 px-5 lg:grid-cols-3 lg:pl-(--nav-room) lg:pr-10 list-none">
+          <ul className="grid grid-cols-2 gap-6 -mx-3 px-6 lg:grid-cols-3 lg:pl-(--nav-room) list-none">
             {plans.map((plan) => (
               // id: the menu's link to it (SubscribeSubmenu)
               <li

@@ -37,6 +37,13 @@ const buttonVariants = cva(
         // its negative margin takes back the gap while hidden)
         LLButtonLeft:
           "w-auto bg-transparent text-foreground after:content-['☜'] after:inline-block after:[clip-path:inset(0)] after:whitespace-nowrap after:font-baskervilleNeoDisplay after:text-[1em] after:leading-none after:w-0 after:-ml-1 after:opacity-0 after:transition-[width,margin,opacity] after:duration-300 after:ease-out hover:after:w-[0.98em] hover:after:ml-0.5 hover:after:opacity-100 focus-visible:after:w-[0.98em] focus-visible:after:ml-0.5 focus-visible:after:opacity-100 aria-[current=page]:after:w-[0.98em] aria-[current=page]:after:ml-0.5 aria-[current=page]:after:opacity-100",
+        // The shop's and the articles' filters (GridFilters, ActiveFilters):
+        // as wide as its column, a line on the left and one under it, what's
+        // in it (a label and its "+") out to the sides. A choice in a list
+        // (aria-pressed): no lines (see-through), moved 8px right when
+        // hovered or chosen. Its size: below, with the default one
+        filter:
+          "bg-transparent text-foreground justify-between gap-x-3 text-left whitespace-normal aria-[pressed]:hover:pl-8 aria-[pressed=true]:pl-8",
       },
       size: {
         default:
@@ -52,6 +59,13 @@ const buttonVariants = cva(
       },
     },
     compoundVariants: [
+      {
+        variant: "filter",
+        size: "default",
+        class:
+          // 40px tall (a name on two lines: taller)
+          "h-auto lg:h-auto min-h-10 px-6 py-1.5 font-baskervilleNeoText text-2 tracking-normal normal-case",
+      },
       // Pointing hand after the link, faded in on hover, on the active link
       // (aria-current="page") and on an open submenu toggle (aria-expanded="true").
       // Always rendered so its space is reserved and the label doesn't shift.

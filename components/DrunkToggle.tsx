@@ -4,9 +4,8 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { DRUNK_CHANGE, DRUNK_TOGGLE } from "@/lib/drunkEvents";
 
-// "Drunk", a text button (faded while off, full strength while on): turns
-// the drunk filter (DrunkFilter) on and off
-export default function DrunkToggle({ className }: { className?: string }) {
+// Whether the drunk filter (DrunkFilter) is on
+export function useDrunk() {
   const [on, setOn] = useState(false);
   useEffect(() => {
     // After hydration on purpose: the setting is only known in the browser
@@ -16,6 +15,13 @@ export default function DrunkToggle({ className }: { className?: string }) {
     window.addEventListener(DRUNK_CHANGE, changed);
     return () => window.removeEventListener(DRUNK_CHANGE, changed);
   }, []);
+  return on;
+}
+
+// "Drunk", a text button (faded while off, full strength while on): turns
+// the drunk filter (DrunkFilter) on and off
+export default function DrunkToggle({ className }: { className?: string }) {
+  const on = useDrunk();
   return (
     <button
       type="button"

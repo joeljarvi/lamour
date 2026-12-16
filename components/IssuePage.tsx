@@ -62,19 +62,7 @@ export default function IssuePage({
     if (!isOpen) return;
     const root = document.documentElement;
     root.setAttribute("data-pdp", "");
-    // How far the issue page is scrolled (--pdp-scroll on <html>): the
-    // navbar, at the top of the screen over it, moves up by as much, as if
-    // it sat at the top of the issue page (scrolling away with it)
-    const box = scrollRef.current;
-    const onScroll = () =>
-      root.style.setProperty("--pdp-scroll", `${box?.scrollTop ?? 0}px`);
-    onScroll();
-    box?.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      box?.removeEventListener("scroll", onScroll);
-      root.removeAttribute("data-pdp");
-      root.style.removeProperty("--pdp-scroll");
-    };
+    return () => root.removeAttribute("data-pdp");
   }, [isOpen]);
 
   // Mobile: swipe up past the end to close. Once scrolled to the bottom,
@@ -237,14 +225,16 @@ export default function IssuePage({
                          other titles (cols 11–12)
                 and the cover in cols 5–8 down both rows. Stacked on
                 mobile */}
-            <div className="relative pt-15 lg:p-5 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-5  px-5 pb-40 font-baskervilleNeoText text-2 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-10 lg:h-dvh lg:items-start">
+            <div className="relative pt-15 lg:py-6 [&_*]:[font-feature-settings:normal] grid grid-cols-4 gap-x-3 gap-y-3 px-6 pb-40 font-baskervilleNeoText text-2 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-6 lg:h-dvh lg:items-start">
               {/* The number, title and price, and the information below
                   them: on mobile each in its own place (contents); on
                   desktop together in cols 9–12, in a column of the cover
                   box's own shape and place (as wide, 3:4, at the bottom),
                   so the number and title are level with its top and "Lägg i
                   korg" with its bottom */}
-              <div className="contents lg:col-start-9 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:flex lg:flex-col lg:gap-10 lg:justify-start lg:items-end lg:text-right lg:aspect-3/4 lg:max-h-full lg:self-end lg:min-h-0">
+              {/* Desktop: its text on the page's columns 19-24 of 24 (the width on
+                  both parts), in line with "Korg"; as tall as the image */}
+              <div className="cart-yields contents lg:col-start-9 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:flex lg:flex-col lg:gap-6 lg:justify-start lg:items-end lg:text-right lg:aspect-3/4 lg:max-h-full lg:self-end lg:min-h-0">
                 {/* The number, 20px, then the title; the price right below
                   the number: below the cover on mobile; desktop: cols 9–12,
                   at the top */}
@@ -252,7 +242,7 @@ export default function IssuePage({
                     ("17. Babo Disco"). Desktop: pulled up by the room above
                     the capitals in a text-2 line (0.3em), so their tops are
                     level with the cover box's top */}
-                <div className="order-2 col-start-1 col-span-4 lg:-mt-[calc(0.3*var(--text-2))] lg:w-full lg:text-left lg:order-none lg:col-start-9 lg:col-span-4 lg:row-start-1">
+                <div className="order-2 col-start-1 col-span-4 lg:-mt-[calc(0.3*var(--text-2))] lg:w-(--cols-6) lg:text-left lg:order-none lg:col-start-9 lg:col-span-4 lg:row-start-1">
                   {/* The number and the title one after the other, a
                       space between ("17. Babo Disco") */}
                   <div>
@@ -272,7 +262,7 @@ export default function IssuePage({
                   description and details scrolling themselves if taller),
                   "Lägg i korg" at its bottom. Mobile: in the flow, the
                   button fixed along the screen's bottom */}
-                <div className="order-3 col-start-1 col-span-4 mt-5 flex flex-col items-start gap-10 lg:items-end lg:mt-0 lg:order-none lg:pb-0 lg:col-start-9 lg:col-span-4 lg:row-start-2 lg:min-h-0 lg:flex-1 lg:justify-between lg:self-stretch lg:overflow-hidden">
+                <div className="order-3 col-start-1 col-span-4 mt-3 flex flex-col items-start gap-6 lg:items-end lg:mt-0 lg:order-none lg:pb-0 lg:col-start-9 lg:col-span-4 lg:row-start-2 lg:min-h-0 lg:flex-1 lg:justify-between lg:w-(--cols-6) lg:overflow-hidden">
                   {/* The description and product details scroll on their own
                     (desktop), between the price row and "Lägg i korg", which
                     stay put */}
@@ -316,7 +306,7 @@ export default function IssuePage({
                             transition={{ duration: 0.3, ease: "easeInOut" }}
                             className="overflow-hidden"
                           >
-                            <dl className="flex flex-col gap-3 pt-10">
+                            <dl className="flex flex-col gap-3 pt-6">
                               {[
                                 ...productInfo.map((r) => ({
                                   label: r.label,
@@ -384,7 +374,7 @@ export default function IssuePage({
                             className="overflow-hidden"
                           >
                             {/* Placeholder text */}
-                            <div className="flex flex-col gap-3 pt-10">
+                            <div className="flex flex-col gap-3 pt-6">
                               <p>
                                 Skickas inom 2–4 arbetsdagar med PostNord. Fri
                                 frakt inom Sverige vid köp över 500 SEK.
@@ -411,7 +401,7 @@ export default function IssuePage({
                     size="pill"
                     disabled={soldOut}
                     onClick={handleAddToCart}
-                    className="fixed bottom-5 inset-x-5 z-10 h-10 w-auto bg-primary text-secondary lg:static lg:w-full lg:px-5"
+                    className="fixed bottom-6 inset-x-6 z-10 h-10 w-auto bg-primary text-secondary lg:static lg:w-full lg:px-6"
                   >
                     {soldOut ? t("soldOut") : t("addToCart")}
                   </Button>
@@ -454,7 +444,7 @@ export default function IssuePage({
                   (desktop: cols 1–4, at the bottom of the page area; mobile:
                   below the cover). Clicking one shows it in the cover's place;
                   the others are blurred (sharp on hover) */}
-              <ul className="order-1 col-start-1 col-span-4 flex flex-wrap gap-5 list-none lg:order-none lg:col-start-1 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:self-end">
+              <ul className="order-1 col-start-1 col-span-4 flex flex-wrap gap-3 list-none lg:order-none lg:col-start-1 lg:col-span-4 lg:row-start-1 lg:row-span-2 lg:self-end">
                 {images.map((img, i) => (
                   <li key={img._key}>
                     <button

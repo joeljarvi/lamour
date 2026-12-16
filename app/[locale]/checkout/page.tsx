@@ -1,12 +1,17 @@
 import type { Locale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import CheckoutClient from "@/components/CheckoutClient";
+import CheckoutEmpty from "@/components/CheckoutEmpty";
+import Hero, { HERO_TEXT } from "@/components/Hero";
 import { client } from "@/lib/sanity/client";
 import { shippingRatesQuery } from "@/lib/sanity/queries";
 import type { ShippingRates } from "@/lib/shipping";
+import { getHero } from "@/lib/siteSettings";
 
 // The checkout page: the cart, or a subscription (?plan=<id>, from the
-// subscribe page), paid in Stripe's form embedded here
+// subscribe page): its hero (Site Settings), as the about page's: the image,
+// the heading ("Kassa" unless set) and its text, if any; below it, scrolling
+// down, Stripe's form
 export default async function CheckoutPage({
   params,
   searchParams,
@@ -17,8 +22,9 @@ export default async function CheckoutPage({
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const { plan } = await searchParams;
-  const [t, rates] = await Promise.all([
+  const [t, { heading, text, image }, rates] = await Promise.all([
     getTranslations("Checkout"),
+    getHero("checkout", locale),
     // Whether pickup at the office is offered, and where
     client
       .withConfig({ useCdn: false })
@@ -26,19 +32,24 @@ export default async function CheckoutPage({
   ]);
 
   return (
-    // 20px in all round (p-5); its top below the navbar (pt-24). Desktop:
-    // the shop grid's 4 columns (40px in, 40px apart), the title and the
-    // form in cols 2–4 (the form in two: cols 2–3 and 4)
-    <section className="min-h-dvh w-full p-5 pt-24 lg:px-10 lg:grid lg:grid-cols-4 lg:gap-x-10 lg:items-start">
-      <div className="flex w-full max-w-2xl flex-col gap-6 lg:max-w-none lg:col-start-2 lg:col-span-3">
-        <h1 className="font-baskervilleNeoText text-2 lg:text-4 tracking-normal">{t("title")}</h1>
-        <CheckoutClient
-          planId={plan}
-          pickupAddress={
-            rates?.pickupEnabled ? (rates.pickupAddress?.trim() ?? "") : null
-          }
-        />
-      </div>
-    </section>
+    <>
+      <Hero title={heading ?? t("title")} image={image} wideText>
+        {text && <p className={HERO_TEXT}>{text}</p>}
+        {!plan && <CheckoutEmpty />}
+      </Hero>
+      {/* 24px in all round, its top below the navbar. Desktop: 4 columns, 24px
+          apart, the form in cols 2–4 (in two: cols 2–3 and 4), clear of the
+          menu */}
+      <section className="w-full px-6 lg:grid lg:grid-cols-4 lg:gap-x-6 lg:items-start">
+        <div className="w-full max-w-2xl lg:max-w-none lg:col-start-2 lg:col-span-3">
+          <CheckoutClient
+            planId={plan}
+            pickupAddress={
+              rates?.pickupEnabled ? (rates.pickupAddress?.trim() ?? "") : null
+            }
+          />
+        </div>
+      </section>
+    </>
   );
 }

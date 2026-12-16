@@ -87,7 +87,7 @@ function TypeRow({
       .join(" / "),
   );
   return (
-    <div className="grid gap-x-5 gap-y-1 border-b border-neutral-200 py-3 lg:grid-cols-[16rem_1fr]">
+    <div className="grid gap-x-3 gap-y-1 border-b border-neutral-200 py-3 lg:grid-cols-[16rem_1fr]">
       <p className="font-baskervilleNeoText text-1 text-neutral-500">
         {name}
         <br />
@@ -136,7 +136,7 @@ export default function Type() {
         </div>
       </Section>
       <Section id="colors" title="Colors">
-        <div className="grid grid-cols-2 gap-5 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
           {COLORS.map((name) => (
             <Swatch key={name} name={name} />
           ))}

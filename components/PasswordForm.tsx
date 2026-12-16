@@ -18,7 +18,7 @@ export default function PasswordForm({
   return (
     <form
       action={submit}
-      className="flex max-w-sm flex-col items-start gap-y-5 font-baskervilleNeoText text-2"
+      className="flex max-w-sm flex-col items-start gap-y-3 font-baskervilleNeoText text-2"
     >
       <p>{t("protected")}</p>
       <label className="flex w-full flex-col gap-y-2">

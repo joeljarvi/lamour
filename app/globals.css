@@ -111,10 +111,10 @@ html[data-loading] [data-reveal-part="content"] {
 }
 
 :root {
-  /* The home page's navbar row, moved down from the top so its capitals sit
-     in the middle of the screen (LLNav: HOME_DROP; the loader's row in the
+  /* The home page's navbar row, moved down from the top so it (40px tall,
+     24px down) sits in the middle of the screen (LLNav: HOME_DROP; the loader's row in the
      same place: Loader) */
-  --nav-drop: calc(50vh - 1.25rem - 0.35 * var(--text-2));
+  --nav-drop: calc(50vh - 2.75rem);
   /* The line grid (LineNumbers, the navbar, the hero): one line of body
      text (18px, leading-tight: 22.5px), the first line starting 14px
      from the top */
@@ -358,31 +358,29 @@ textarea,
 :root {
   --layout-ml: 20rem;
   --layout-mr: 20rem;
-  /* The room between the covers in the shop's and the articles' grids,
-     both ways; on desktop also between the vertical menu and the first
-     of them: 40px on mobile, 80px on small desktops, 160px from 1280px */
-  --grid-gap: 40px;
-  /* Desktop: where the vertical menu ends (its "−" and hands: LLNav): the
-     end of column 3 of the navbar's 12 (40px in on the left, 20px on the
-     right, 12px apart), less its 20px of padding. A column: (the page's
-     width - 60px - 11 × 12px) / 12. The page's width: --page-w, the
-     window's less its scrollbar (set by LLNav; 100vw until then) */
+  /* The room between the covers in the shop's and the articles' grids:
+     side by side and between the rows; also between the page's 24 columns */
+  --grid-gap: 24px;
+  /* The page's width: the window's less its scrollbar (set by LLNav; 100vw
+     until then) */
   --page-w: 100vw;
-  --nav-end: calc(40px + (var(--page-w) - 192px) / 4 + 4px);
+  /* Where the grids of covers start on the home and articles pages, from the
+     page's top: their first row (a 3:4 cover, --tile-w wide: below, and its
+     66px caption) in the middle of the screen; on a low screen no higher than
+     right below the top bar and the filters (--first-row-min) */
+  --first-row: max(
+    var(--first-row-min),
+    calc(50svh - var(--tile-w) * 2 / 3 - 33px)
+  );
+  /* Desktop: six of the page's 24 columns (24px in on both sides, 24px apart):
+     "Meny" and the vertical menu, the logo, "Korg", the filters, a cover */
+  --cols-6: calc(var(--page-w) / 4 - 30px);
+  /* Where the vertical menu ends (its "−" and hands: LLNav): the end of
+     column 6 */
+  --nav-end: calc(24px + var(--cols-6));
   /* Where the grids (and the footer) start, the grids' gap after it */
   --nav-room: calc(var(--nav-end) + var(--grid-gap));
 }
-@media (min-width: 1024px) {
-  :root {
-    --grid-gap: 80px;
-  }
-}
-@media (min-width: 1280px) {
-  :root {
-    --grid-gap: 160px;
-  }
-}
-
 /* A slow pulse, fading down and back every 4s (the heroes' "Affären ☟":
    PageHero); still for those who prefer reduced motion */
 @keyframes slow-pulse {
@@ -396,5 +394,143 @@ textarea,
 @media (prefers-reduced-motion: reduce) {
   .animate-slow-pulse {
     animation: none;
+  }
+}
+
+/* The covers' size (html[data-cover-size]: lib/coverSize), in the grids
+   (COVER_GRID, COVER_CELL) and the heroes' images (Hero). Desktop, on the
+   page's 24 columns:
+   S: three wide, four a row: 1-3, 8-10, 15-17, 22-24
+   M (unless chosen): four wide, three a row: 4-7, 11-14, 18-21
+   L: six wide, three a row: 1-6, 10-15, 19-24, the grid 48px in from the
+      page's sides (on mobile too), not 24px
+   Mobile: three, two or one a row */
+/* A cover's width (--tile-w) */
+:root {
+  --first-row-min: 152px;
+  --tile-w: calc(var(--page-w) / 2 - 36px);
+}
+:root[data-cover-size="s"] {
+  --tile-w: calc(var(--page-w) / 3 - 32px);
+}
+:root[data-cover-size="l"] {
+  --tile-w: calc(var(--page-w) - 96px);
+}
+@media (min-width: 64rem) {
+  :root {
+    --first-row-min: 88px;
+    --tile-w: calc(var(--page-w) / 6 - 28px);
+  }
+  :root[data-cover-size="s"] {
+    --tile-w: calc(var(--page-w) / 8 - 27px);
+  }
+  :root[data-cover-size="l"] {
+    --tile-w: calc(var(--page-w) / 4 - 42px);
+  }
+}
+.cover-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+[data-cover-size="l"] .cover-grid {
+  padding-inline: 48px;
+}
+/* (Of the hero's 4 columns on mobile) */
+.hero-image {
+  grid-column: 2 / span 2;
+}
+@media (max-width: 63.999rem) {
+  [data-cover-size="s"] .cover-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  [data-cover-size="l"] .cover-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-cover-size="s"] .hero-image {
+    width: 66%;
+    justify-self: center;
+  }
+  [data-cover-size="l"] .hero-image {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 64rem) {
+  .cover-grid {
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+  }
+  .cover-cell:nth-child(3n + 1) {
+    grid-column: 4 / span 4;
+  }
+  .cover-cell:nth-child(3n + 2) {
+    grid-column: 11 / span 4;
+  }
+  .cover-cell:nth-child(3n) {
+    grid-column: 18 / span 4;
+  }
+  .hero-image {
+    grid-column: 11 / span 4;
+  }
+
+  [data-cover-size="s"] .cover-cell:nth-child(4n + 1) {
+    grid-column: 1 / span 3;
+  }
+  [data-cover-size="s"] .cover-cell:nth-child(4n + 2) {
+    grid-column: 8 / span 3;
+  }
+  [data-cover-size="s"] .cover-cell:nth-child(4n + 3) {
+    grid-column: 15 / span 3;
+  }
+  [data-cover-size="s"] .cover-cell:nth-child(4n) {
+    grid-column: 22 / span 3;
+  }
+  /* Three columns wide, in the middle of the page (between two columns) */
+  [data-cover-size="s"] .hero-image {
+    width: var(--tile-w);
+    justify-self: center;
+  }
+
+  [data-cover-size="l"] .cover-cell:nth-child(3n + 1) {
+    grid-column: 1 / span 6;
+  }
+  [data-cover-size="l"] .cover-cell:nth-child(3n + 2) {
+    grid-column: 10 / span 6;
+  }
+  [data-cover-size="l"] .cover-cell:nth-child(3n) {
+    grid-column: 19 / span 6;
+  }
+  [data-cover-size="l"] .hero-image {
+    grid-column: 10 / span 6;
+  }
+}
+
+/* The cart (CartDrawer: data-cart on <html>, from its first opening on) has no
+   background of its own, and blurs the page. What's in its place gives way
+   while it's open, so its text can be read: desktop, on the page's columns
+   19-24, the filters, an issue's information and an article's images fade
+   out, each row's last cover to a shade; mobile: all of the page to a shade */
+@media (min-width: 64rem) {
+  [data-cart] :is(.cart-yields, .cover-cell) {
+    transition:
+      opacity 300ms,
+      visibility 300ms;
+  }
+  [data-cart="open"] .cart-yields {
+    opacity: 0;
+    visibility: hidden;
+  }
+  [data-cart="open"]:not([data-cover-size="s"]) .cover-cell:nth-child(3n),
+  [data-cart="open"][data-cover-size="s"] .cover-cell:nth-child(4n) {
+    opacity: 0.2;
+  }
+}
+@media (max-width: 63.999rem) {
+  [data-cart] [data-reveal-part="content"] {
+    transition: opacity 300ms;
+  }
+  [data-cart="open"] [data-reveal-part="content"] {
+    opacity: 0.2 !important;
+  }
+  /* (The filters: right where the cart is) */
+  [data-cart="open"] .cart-yields {
+    visibility: hidden;
   }
 }

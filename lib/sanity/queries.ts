@@ -166,11 +166,14 @@ export const siteSettingsQuery = groq`*[_id == "siteSettings"][0] {
   news,
   headingFont,
   articleHeading,
-  "aboutHero": aboutHero { heading, headingEn, "image": image ${HERO_IMAGE} },
+  "aboutHero": aboutHero { heading, headingEn, text, textEn, "image": image ${HERO_IMAGE} },
+  "checkoutHero": checkoutHero { heading, headingEn, text, textEn, "image": image ${HERO_IMAGE} },
   // (Its image: until one is chosen, the one it had as "Subscribe Media")
   "subscribeHero": {
     "heading": subscribeHero.heading,
     "headingEn": subscribeHero.headingEn,
+    "text": subscribeHero.text,
+    "textEn": subscribeHero.textEn,
     "image": coalesce(
       subscribeHero.image,
       *[_id == "subscribeMedia"][0].image

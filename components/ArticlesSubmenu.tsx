@@ -281,7 +281,7 @@ export default function ArticlesSubmenu({
               />
             </div>
             <Fold open={colophonOpen}>
-              <div lang={colophonLang} className="flex flex-col gap-y-3 pr-5">
+              <div lang={colophonLang} className="flex flex-col gap-y-3">
                 <PortableText
                   value={colophon}
                   components={COLOPHON_COMPONENTS}
@@ -328,7 +328,7 @@ function FootnoteList({ footnotes }: { footnotes: Footnote[] }) {
         />
       </div>
       <Fold open={open}>
-        <ol className="flex flex-col gap-y-3 list-none pr-5">
+        <ol className="flex flex-col gap-y-3 list-none">
           {footnotes.map((f) => (
             <li
               key={f.key}
@@ -468,7 +468,7 @@ function Fold({
     <AnimatePresence initial={false}>
       {open && (
         <motion.div key="fold" {...FOLD} className="overflow-hidden">
-          <div className="flex flex-col py-2.5 pl-5">{children}</div>
+          <div className="flex flex-col py-3 pl-3">{children}</div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -498,10 +498,9 @@ export function Heading({
   className?: string;
 }) {
   return (
-    // "Serier … +": the row's full width, the "+" at its far right (20px
-    // in, as the nav's hands)
+    // "Serier … +": the row's full width, the "+" at its far right
     <div
-      className={`flex w-full items-baseline justify-between gap-x-3 pr-5 ${className}`}
+      className={`flex w-full items-baseline justify-between gap-x-3 ${className}`}
     >
       {href ? (
         <Link

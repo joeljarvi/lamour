@@ -81,11 +81,11 @@ export function NewPage() {
             checked={inMenu}
             onChange={(e) => setInMenu(e.target.checked)}
           />
-          <strong>Show in main menu</strong>
+          <strong>Show in menu</strong>
         </label>
         <span style={{ opacity: 0.7 }}>
           {inMenu
-            ? "Below “Prenumerera”, once it’s published."
+            ? "Above “Om LL”, once it’s published."
             : "A secret page: only those who have its address find it."}
         </span>
       </div>

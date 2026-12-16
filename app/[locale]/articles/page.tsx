@@ -21,12 +21,8 @@ export default async function ArticlesPage({
   return (
     <section className="theme-redwine relative flex flex-col w-full  ">
       <ColorTheme name="redwine" />
-      {show && (
-        <>
-          <PageHero page="articles" {...hero} />
-          <ShopBarBackground />
-        </>
-      )}
+      {show && <PageHero page="articles" {...hero} />}
+      <ShopBarBackground />
       <ArticlesPageClient underHero={show} />
     </section>
   );

@@ -4,13 +4,13 @@ import { HEX_COLOR } from "../../lib/hexColor";
 import { ARTICLE_TOKEN, ISSUE_TOKEN } from "../../lib/heroDefaults";
 import { ColorInput } from "../ColorInput";
 
-// A page's hero: a full screen with its heading and an image in the middle
+// A page's hero: a full screen with an image, its heading and a text under it
 const heroField = (name: string, title: string, heading: string) =>
   defineField({
     name,
     title,
     type: "object",
-    description: "The page's first screen: a heading and an image",
+    description: "The page's first screen: an image, a heading and a text",
     group: "heroes",
     fields: [
       defineField({
@@ -23,6 +23,20 @@ const heroField = (name: string, title: string, heading: string) =>
         name: "headingEn",
         title: "Heading (English)",
         type: "string",
+        description: "The English site's (the one above if empty)",
+      }),
+      defineField({
+        name: "text",
+        title: "Text",
+        type: "text",
+        rows: 4,
+        description: "Below the heading",
+      }),
+      defineField({
+        name: "textEn",
+        title: "Text (English)",
+        type: "text",
+        rows: 4,
         description: "The English site's (the one above if empty)",
       }),
       defineField({
@@ -44,7 +58,7 @@ export default defineType({
   groups: [
     { name: "news", title: "News", default: true },
     { name: "articles", title: "Articles" },
-    { name: "heroes", title: "About & Subscribe" },
+    { name: "heroes", title: "About, Subscribe & Checkout" },
     { name: "colors", title: "Colors" },
   ],
   fields: [
@@ -91,7 +105,7 @@ export default defineType({
       title: "Article heading",
       type: "string",
       description:
-        "The large title over each article's page. On unless turned off",
+        "The large title over each article's page. Off unless turned on",
       group: "articles",
       options: {
         list: [
@@ -101,10 +115,11 @@ export default defineType({
         layout: "radio",
         direction: "horizontal",
       },
-      initialValue: "on",
+      initialValue: "off",
     }),
     heroField("aboutHero", "About page", "Om LL"),
     heroField("subscribeHero", "Subscribe page", "Prenumerera"),
+    heroField("checkoutHero", "Checkout page", "Kassa"),
     defineField({
       name: "primaryColor",
       title: "Primary color",

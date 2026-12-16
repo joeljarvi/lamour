@@ -18,6 +18,7 @@ const VARIANTS = Object.keys({
   link: 1,
   Link: 1,
   LLButtonLeft: 1,
+  filter: 1,
 } satisfies Record<Variant, 1>) as Variant[];
 const SIZES = Object.keys({
   default: 1,
@@ -27,7 +28,7 @@ const SIZES = Object.keys({
   linkSize: 1,
 } satisfies Record<Size, 1>) as Size[];
 
-const GRID = "grid grid-cols-2 items-end gap-x-5 gap-y-5 lg:grid-cols-4";
+const GRID = "grid grid-cols-2 items-end gap-x-3 gap-y-3 lg:grid-cols-4";
 
 export default function Buttons() {
   return (
@@ -38,7 +39,7 @@ export default function Buttons() {
           name={`Button variant="${variant}"`}
           note={variant === "link" ? "white text, for dark backgrounds" : ""}
           dark={variant === "link"}
-          className={`${GRID} ${variant === "link" ? "p-5" : ""}`}
+          className={`${GRID} ${variant === "link" ? "p-3" : ""}`}
         >
           {SIZES.map((size) => (
             <div key={size} className="flex min-w-0 flex-col items-start gap-1">

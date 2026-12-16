@@ -5,6 +5,7 @@ import "../globals.css";
 import LLNav from "@/components/LLNav";
 import type { NavPlan } from "@/components/NavSubmenu";
 import CartDrawer from "@/components/CartDrawer";
+import CoverSize from "@/components/CoverSize";
 import { client } from "@/lib/sanity/client";
 import { getHeroesShown } from "@/lib/heroPages";
 import { getNavPages } from "@/lib/sanity/pages";
@@ -152,6 +153,7 @@ export default async function RootLayout({
               (inside the provider: it reads the page's path) */}
             <PageReveal />
             <SmoothScroll />
+            <CoverSize />
             <CartProvider>
               <IssuesProvider issues={issues}>
                 <ArticlesProvider articles={articles} series={series}>

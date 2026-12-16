@@ -11,9 +11,11 @@ import ShopCover from "./ShopCover";
 import { Button } from "@/components/ui/button";
 import DrunkToggle from "@/components/DrunkToggle";
 import ActiveFilters from "@/components/ActiveFilters";
+import { COVER_CELL, COVER_GRID } from "@/lib/coverStyles";
+import GridFilters, { FilterBar } from "@/components/GridFilters";
 import { Input, SEARCH_LOOK } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { CrossIcon, NAV_SIZE } from "./filterBarStyles";
+import { NAV_SIZE } from "./filterBarStyles";
 import { titleCase } from "@/lib/titleCase";
 import ShopFilterDrawer, { type ShopSort } from "./ShopFilterDrawer";
 
@@ -69,16 +71,14 @@ export default function ShopClient() {
   const tFilter = useTranslations("Filter");
   // Only those in the site's language, unless "Alla språk" (the nav's
   // submenu) is chosen
-  const { matches } = useLanguageFilter();
-  const issues = useIssues().filter((i) => matches(i.language));
+  const language = useLanguageFilter();
+  const issues = useIssues().filter((i) => language.matches(i.language));
   const [filterOpen, setFilterOpen] = useState(false);
-  // The search and the chosen contributors: shared with the nav's submenu
-  // (desktop: "Sök", "Filter → Medverkande")
+  // The search and the chosen contributors: kept while moving around
+  // the site (GridFilters)
   const {
     query,
     setQuery,
-    searchOpen,
-    setSearchOpen,
     chosen,
     setChosen,
     toggleContributor,
@@ -175,13 +175,14 @@ export default function ShopClient() {
   // Back to every issue, newest first
   const clearAll = () => {
     setQuery("");
+    language.reset();
     setSort("latest");
     setChosen([]);
     setChosenTitles([]);
   };
 
-  // The active filters, each with how to remove it: the search text and
-  // the chosen contributors
+  // The active filters, each with how to remove it: the search text,
+  // the language and the chosen contributors
   const activeFilters = [
     ...(query.trim()
       ? [
@@ -189,6 +190,18 @@ export default function ShopClient() {
             key: "query",
             label: `“${query.trim()}”`,
             remove: () => setQuery(""),
+          },
+        ]
+      : []),
+    ...(language.active
+      ? [
+          {
+            key: "language",
+            label:
+              language.choice === "all"
+                ? tFilter("allLanguagesOption")
+                : tFilter("languageName", { language: language.choice }),
+            remove: language.reset,
           },
         ]
       : []),
@@ -243,13 +256,9 @@ export default function ShopClient() {
           {/* id: the home hero's "Affär ☟" scrolls here */}
           <section
             id="shop-grid"
-            // As far below the navbar as the articles grid is below its
-            // (ArticlesPageClient: mt-48, desktop mt-15), less the 20px this
-            // grid has above its covers (p-5) and the articles' hasn't.
-            // While the navbar's row is in the middle of the screen (a full
-            // load of the home page: html[data-nav-drop], LLNav), that much
-            // further down, below it
-            className="mt-43 lg:mt-10 in-data-nav-drop:mt-[calc(var(--nav-drop)+172px)] lg:in-data-nav-drop:mt-[calc(var(--nav-drop)+2.5rem)]"
+            // Its first row in the middle of the screen (--first-row, less
+            // what's above the covers: 12px here; desktop the bar's 48px)
+            className="mt-[calc(var(--first-row)-0.75rem)] lg:mt-[calc(var(--first-row)-3rem)]"
           >
             {/* The line above the section, sticking right below the navbar
                 while the section is on screen (the heading 12px under it) */}
@@ -261,8 +270,8 @@ export default function ShopClient() {
               {/* Desktop: 12 columns as the navbar's (20px in, 12px apart):
                   the heading in cols 1–2, the filter from col 3 (under the
                   navbar's pages) */}
-              {/* Desktop: none (the search and the contributors are in the
-                  nav's submenu; its "Sök" opens the search below) */}
+              {/* Desktop: none (GridFilters, below, has the search and
+                  the contributors) */}
               <div className="hidden">
                 {/* Col 1: "Filter", a heading */}
                 <h2 className="font-baskervilleNeoText text-1 lg:col-span-2">
@@ -365,7 +374,7 @@ export default function ShopClient() {
                     aria-label={tFilter("search")}
                     // SEARCH_LOOK: transparent, a light grey fill sweeping in from
                     // the left on hover and while typing
-                    className={`peer ${SEARCH_LOOK} h-auto px-4 pr-9 ${NAV_SIZE} lg:pr-5 lg:leading-[1.35]`}
+                    className={`peer ${SEARCH_LOOK} h-auto px-4 pr-9 ${NAV_SIZE} lg:pr-6 lg:leading-[1.35]`}
                   />
                   <button
                     type="button"
@@ -398,42 +407,13 @@ export default function ShopClient() {
                   from the screen's sides), the names from col 3. A click
                   filters by one (several at once); chosen ones italic, the
                   rest faded */}
-              {/* Desktop: the search, opened from the nav's submenu
-                  ("Sök"), from the grid's second column; a cross on its
-                  right empties it */}
-              {searchOpen && (
-                <div className="-mx-3 px-5 lg:px-10 lg:pl-(--nav-room) pb-5">
-                  <div className="relative w-full lg:w-[calc((100%-80px)/3)]">
-                    <Input
-                      type="search"
-                      autoFocus
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Escape") setSearchOpen(false);
-                      }}
-                      placeholder={tFilter("searchPlaceholder")}
-                      aria-label={tFilter("search")}
-                      className={`peer ${SEARCH_LOOK} h-auto px-0 pr-6 ${NAV_SIZE} leading-[1.35]`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setQuery("")}
-                      aria-label={tFilter("clearSearch")}
-                      className="absolute right-0 top-1/2 -translate-y-1/2 hidden peer-[:not(:placeholder-shown)]:flex size-4 cursor-pointer items-center justify-center text-primary hover:opacity-60"
-                    >
-                      <CrossIcon />
-                    </button>
-                  </div>
-                </div>
-              )}
               {contributorsOpen && (
                 <div className="hidden">
                   <div className="border-y border-foreground lg:grid lg:grid-cols-12 lg:gap-x-3">
                     <div
                       // The names one after another, wrapping onto as many lines as
                       // needed
-                      className="flex flex-wrap gap-x-3 gap-y-3 justify-start h-auto max-h-dvh overflow-y-auto scrollbar-none bg-background py-5 text-1 normal-case font-baskervilleNeoText [&_button]:font-baskervilleNeoText lg:col-start-3 lg:col-span-10"
+                      className="flex flex-wrap gap-x-3 gap-y-3 justify-start h-auto max-h-dvh overflow-y-auto scrollbar-none bg-background py-3 text-1 normal-case font-baskervilleNeoText [&_button]:font-baskervilleNeoText lg:col-start-3 lg:col-span-10"
                     >
                       {listKind === "contributors" ? (
                         <>
@@ -499,23 +479,27 @@ export default function ShopClient() {
                   </div>
                 </div>
               )}
-              {/* Desktop, right above the grid: the filters in use and
-                  "Rensa filter" */}
-              <ActiveFilters
-                filters={activeFilters}
-                onClear={clearAll}
-                gap="pb-2"
-              />
-              {/* Two issues a row on mobile; on desktop three, from
-                  --nav-room (right of the menu), 40px in on the right;
-                  --grid-gap between them, both ways */}
+              {/* Right below the top bar (FilterBar): the search, the names and
+                  the language, then the filters in use and "Rensa filter" */}
+              <FilterBar>
+                <GridFilters
+                  namesLabel={tFilter("contributors")}
+                  names={contributors}
+                  chosen={chosen}
+                  onName={toggleContributor}
+                  query={query}
+                  setQuery={setQuery}
+                />
+                <ActiveFilters filters={activeFilters} onClear={clearAll} />
+              </FilterBar>
+              {/* The issues (COVER_GRID) */}
               <ul
                 // One issue at a time as the page reveals
                 ref={gridRef}
-                className="grid grid-cols-2 gap-(--grid-gap) lg:grid-cols-3 -mx-3 p-5 lg:pr-10 lg:pl-(--nav-room) list-none"
+                className={COVER_GRID}
               >
                 {issuesAz.map((issue) => (
-                  <li key={issue._id}>
+                  <li key={issue._id} className={COVER_CELL}>
                     <ShopCover issue={issue} />
                   </li>
                 ))}

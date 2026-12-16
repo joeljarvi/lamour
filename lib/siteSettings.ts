@@ -6,7 +6,7 @@ import { client } from "@/lib/sanity/client";
 import { siteSettingsQuery } from "@/lib/sanity/queries";
 
 // The pages with a hero (Hero)
-type HeroPage = "about" | "subscribe";
+type HeroPage = "about" | "subscribe" | "checkout";
 export type HeroImage = {
   asset: { _ref: string };
   alt?: string;
@@ -16,12 +16,15 @@ export type HeroImage = {
 type HeroSettings = {
   heading?: string;
   headingEn?: string;
+  text?: string;
+  textEn?: string;
   image?: HeroImage | null;
 };
 
 type Settings = {
   aboutHero?: HeroSettings | null;
   subscribeHero?: HeroSettings | null;
+  checkoutHero?: HeroSettings | null;
   primaryColor?: string | null;
   news?: { hidden?: boolean; text?: string; textEn?: string } | null;
   headingFont?: string | null;
@@ -39,10 +42,14 @@ export const getSiteSettings = cache(async () => {
     // Not set (or not a colour): the theme's own (globals.css)
     primaryColor: color && HEX_COLOR.test(color) ? color : undefined,
     news: set?.news ?? undefined,
-    heroes: { about: set?.aboutHero, subscribe: set?.subscribeHero },
+    heroes: {
+      about: set?.aboutHero,
+      subscribe: set?.subscribeHero,
+      checkout: set?.checkoutHero,
+    },
     headingFont: headingFont(set?.headingFont),
-    // The large title over an article's page: on unless turned off
-    articleHeading: set?.articleHeading !== "off",
+    // The large title over an article's page: off unless turned on
+    articleHeading: set?.articleHeading === "on",
   };
 });
 
@@ -57,7 +64,7 @@ export async function getNews(locale: string) {
   return show ? heroText : undefined;
 }
 
-// A page's hero: its heading in the site's language (none written:
+// A page's hero: its heading and text in the site's language (none written:
 // undefined) and its image
 export async function getHero(page: HeroPage, locale: string) {
   const hero = (await getSiteSettings()).heroes[page];
@@ -65,6 +72,10 @@ export async function getHero(page: HeroPage, locale: string) {
     heading:
       (locale === "en" && hero?.headingEn?.trim()) ||
       hero?.heading?.trim() ||
+      undefined,
+    text:
+      (locale === "en" && hero?.textEn?.trim()) ||
+      hero?.text?.trim() ||
       undefined,
     image: hero?.image?.asset ? hero.image : undefined,
   };

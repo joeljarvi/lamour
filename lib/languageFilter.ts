@@ -24,13 +24,19 @@ export function useLanguageFilter() {
     () => chosen,
     () => null,
   );
-  const choice: LanguageChoice = picked ?? (locale === "sv" ? "all" : "en");
+  const standard: LanguageChoice = locale === "sv" ? "all" : "en";
+  const choice = picked ?? standard;
+  const choose = (next: LanguageChoice | null) => {
+    chosen = next;
+    listeners.forEach((l) => l());
+  };
   return {
     choice,
-    choose: (next: LanguageChoice) => {
-      chosen = next;
-      listeners.forEach((l) => l());
-    },
+    choose,
+    // Another one than the site's own: shown among the filters in use
+    // (ActiveFilters); reset: back to that
+    active: choice !== standard,
+    reset: () => choose(null),
     // Whether something in this language is shown (no language: Swedish;
     // one neither Swedish nor English: always)
     matches: (language?: string | null) => {

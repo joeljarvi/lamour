@@ -46,8 +46,8 @@ const BODY_OF = [
   },
 ];
 
-// A page of its own, at "/<slug>", listed in the site's menu below
-// "Prenumerera" once published (unless "Show in main menu" is unchecked).
+// A page of its own, at "/<slug>", listed in the site's menu above
+// "Om LL" once published (unless "Show in menu" is unchecked).
 // Made with "New page" (sanity/NewPage)
 export default defineType({
   name: "page",
@@ -118,7 +118,7 @@ export default defineType({
     }),
     defineField({
       name: "showInMenu",
-      title: "Show in main menu",
+      title: "Show in menu",
       type: "boolean",
       description:
         "Unchecked: a secret page, only for those who have its address. Not in the menu, and search engines are asked not to list it",

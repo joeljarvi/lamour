@@ -25,15 +25,14 @@ export default function DiscountBanner() {
   );
 }
 
-// The background of the bar the menu, the logo and "Korg" are in, at the
-// top of the shop, sticking to the screen's top (LLNav and PageHero place
-// them there too; banner hidden: with it, top-8). Mobile: over the room
-// above the grid, taking none of its own
+// The room for the bar the menu, the logo and "Korg" are in, at the top of
+// the shop (48px on desktop, none on mobile). See-through, as the bar
+// (LLNav)
 export function ShopBarBackground() {
   return (
     <div
       aria-hidden
-      className="sticky top-0 z-79 h-15 shrink-0 bg-background max-lg:-mb-15 lg:h-12"
+      className="hidden shrink-0 lg:block lg:h-12"
     />
   );
 }
