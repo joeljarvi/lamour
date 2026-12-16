@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
+import { FilterBar } from "@/components/GridFilters";
 import Hero from "@/components/Hero";
+import { useReaderFocusOn } from "@/lib/readerFocus";
 import OverlayTitle from "@/components/OverlayTitle";
 import { articleTitle } from "@/lib/articleTitle";
 import { bySeriesPart, useArticles } from "@/lib/contexts/ArticlesContext";
@@ -15,8 +17,8 @@ import { Link } from "@/i18n/navigation";
 import { ArticlesMenu, ColophonText } from "@/components/ArticlesSubmenu";
 import { collectFootnotes } from "@/lib/footnotes";
 
-// The body text's colours while focus is on (off for now; on with:
-// html[data-focus]): dark (neutral-800) from the reading line (FOCUS_SHARE:
+// The body text's colours while focus is on ("Inställningar":
+// lib/readerFocus; html[data-focus]): dark (neutral-800) from the reading line (FOCUS_SHARE:
 // the middle of the screen) down to the bottom of the screen, falling
 // off above
 // it: the line just above lighter (neutral-600), the one above that
@@ -213,8 +215,14 @@ export default function ArticleReader({
 }: ArticleReaderProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  // The line in the middle of the screen dark, the rest light grey
+  // From the middle of the screen down dark, the rest light grey, if focus
+  // is on
   useReaderFocus(bodyRef);
+  const focus = useReaderFocusOn();
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute("data-focus", focus);
+    return () => document.documentElement.removeAttribute("data-focus");
+  }, [focus]);
   const t = useTranslations("Article");
   // A version's heading: its label, else its language's name
   const versionLabel = (v: Omit<ArticleVersion, "_key" | "body">) =>
@@ -288,6 +296,8 @@ export default function ArticleReader({
       >
         {tFilter("close")}
       </Link>
+      {/* "Inställningar", where the grids have it: under "Korg" */}
+      <FilterBar reader />
       <motion.div
         ref={scrollRef}
         className="relative w-full bg-background"

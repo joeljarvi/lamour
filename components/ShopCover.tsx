@@ -15,57 +15,7 @@ import { issueNumberLabel, issueTitle, issueTitleCase } from "@/lib/issueTitle";
 // price below the number; sold out issues say so instead
 
 // The cover styles live in lib/coverStyles (shared with server pages)
-import {
-  BOX_LOOK,
-  COVER_BOX,
-  IMAGE_LOOK,
-  TILE_BOX,
-  TILE_CAPTION,
-  TILE_IMAGE,
-} from "@/lib/coverStyles";
-export {
-  BOX_LOOK,
-  CAPTION_LOOK,
-  COVER_BOX,
-  COVER_IN_BOX,
-  IMAGE_LOOK,
-} from "@/lib/coverStyles";
-
-// How tall an issue is (mm: its Dimensions in Sanity): the longer side, as
-// some have their width and height the other way round. A5 when not filled in
-const DEFAULT_HEIGHT = 210;
-function issueHeight(issue: Issue) {
-  const { width, height } = issue.dimensions?.cover ?? {};
-  return Math.max(width ?? 0, height ?? 0) || DEFAULT_HEIGHT;
-}
-// The height (mm) that fills the box: the tallest issue's. Every cover is
-// drawn to this one scale, so they compare as the real issues do
-const FULL_HEIGHT = 300;
-// On the cover's image (ISSUE_IMAGE): its height to that scale (--cover-h)
-export function issueCoverStyle(issue: Issue) {
-  const height = Math.min(100, (issueHeight(issue) / FULL_HEIGHT) * 100);
-  return { "--cover-h": `${height}%` } as React.CSSProperties;
-}
-
-// An issue's image box on its page (IssuePage; in the shop's grid:
-// TILE_BOX): the full
-// width, a square on BOX_LOOK's grey (desktop: 3:4), the cover 24px in
-// (mobile 12px). The border is always there, only see-through, so nothing
-// moves when it's coloured. Not clipped, so the covers' shadows show at the
-// edges
-export const ISSUE_BOX = cn(
-  COVER_BOX,
-  BOX_LOOK,
-  "w-full overflow-visible border border-transparent p-3 lg:aspect-3/4 lg:p-6",
-);
-// The cover in it: as tall as the issue is, to scale (issueCoverStyle; on
-// desktop a little smaller), its proportions kept; a drop shadow (following
-// the cover itself, not the room a contained image leaves around it)
-export const ISSUE_IMAGE = cn(
-  "block drop-shadow-[0_1px_3px_rgb(0_0_0/0.15)]",
-  IMAGE_LOOK,
-  "h-(--cover-h) lg:h-[calc(var(--cover-h)*0.83)]",
-);
+import { TILE_BOX, TILE_CAPTION, TILE_IMAGE } from "@/lib/coverStyles";
 
 export default function ShopCover({
   issue,

@@ -92,6 +92,7 @@ function buildComponents(
   footnoteNumbers: Map<string, number> = new Map(),
 ): PortableTextComponents {
   return {
+    // reader-text: what the article reader's focus fades (ArticleReader)
     block: {
       normal: ({ children, value }) => {
         if ((value as any)._empty) return null;
@@ -100,26 +101,26 @@ function buildComponents(
         const initial = (value as any)._initial ? "initial" : "";
         return (
           <p
-            className={`text-4 font-baskervilleNeoText text-neutral-800 w-full text-left ${indent} ${dropcap} ${initial}`}
+            className={`reader-text text-4 font-baskervilleNeoText text-neutral-800 w-full text-left ${indent} ${dropcap} ${initial}`}
           >
             {children}
           </p>
         );
       },
-      h1: ({ children }) => <h1 className="">{children}</h1>,
-      h2: ({ children }) => <h2 className="">{children}</h2>,
+      h1: ({ children }) => <h1 className="reader-text">{children}</h1>,
+      h2: ({ children }) => <h2 className="reader-text">{children}</h2>,
       blockquote: ({ children }) => (
-        <blockquote className="font-baskervilleNeoText  text-left italic ">
+        <blockquote className="reader-text font-baskervilleNeoText  text-left italic ">
           {children}
         </blockquote>
       ),
       quote: ({ children }) => (
-        <blockquote className="font-baskervilleNeoText  text-left italic ">
+        <blockquote className="reader-text font-baskervilleNeoText  text-left italic ">
           {children}
         </blockquote>
       ),
       preamble: ({ children }) => (
-        <p className="font-baskervilleNeoText italic text- text-left mb-6 text-4">
+        <p className="reader-text font-baskervilleNeoText italic text- text-left mb-6 text-4">
           {children}
         </p>
       ),
@@ -128,7 +129,7 @@ function buildComponents(
         <p
           id={`section-${value._key}`}
           data-section="key"
-          className="font-baskervilleNeoText  text-4  text-left scroll-mt-10"
+          className="reader-text font-baskervilleNeoText  text-4  text-left scroll-mt-10"
         >
           {children}
         </p>
@@ -140,7 +141,7 @@ function buildComponents(
         <p
           id={`section-${value._key}`}
           data-section="name"
-          className="   font-baskervilleNeoText  text-4  w-full text-left scroll-mt-10"
+          className="reader-text font-baskervilleNeoText  text-4  w-full text-left scroll-mt-10"
         >
           {children}
         </p>
@@ -455,9 +456,7 @@ export default function SanityPortableText({
                 narrow
                 sizes={IMAGE_SIZES}
               />
-              <div
-                className="lg:row-start-1 lg:col-start-8 lg:col-span-10"
-              >
+              <div className="lg:row-start-1 lg:col-start-8 lg:col-span-10">
                 {text}
               </div>
             </section>

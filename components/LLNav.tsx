@@ -18,6 +18,7 @@ import { SLOT_EVENT } from "./ArticlesSubmenu";
 import {
   ArticleNavSubmenu,
   ArticlesNavSubmenu,
+  BackHand,
   ShopSubmenu,
   SubscribeSubmenu,
   type NavPlan,
@@ -31,6 +32,8 @@ import ExtendedNav from "./ExtendedNav";
 import { shiftScroll } from "@/lib/smoothScroll";
 import { LOAD_ITEM_STAGGER, useLoadProgress } from "@/lib/useLoadProgress";
 import { useNavProgress } from "@/lib/useNavProgress";
+import { useUserScroll } from "@/lib/useUserScroll";
+import { FOOTNOTE_EVENT } from "@/lib/footnotes";
 import type { NavPage } from "@/lib/sanity/pages";
 
 const LOGO = "L'Amour — La Mort";
@@ -317,13 +320,38 @@ export default function LLNav({
   const toggleMenu = (key: PageKey) =>
     setOpenMenu((open) => (open === key ? null : key));
   // Desktop: the vertical menu folded away under "Meny": by its "−"
-  const [menuShut, setMenuShut] = useState(false);
+  const [menuShut, setMenuShut] = useState<false | "button" | "scroll">(false);
   const menuRef = useRef<HTMLElement>(null);
   if (navPath !== pathname) {
     setNavPath(pathname);
     setNavOpen(false);
     setOpenMenu(pageHere(pathname));
+    if (menuShut === "scroll") setMenuShut(false);
   }
+  // An article's page, desktop: the whole menu folded away under "Meny" as
+  // the reader scrolls; back on moving to another page
+  const articlePage =
+    pathname.startsWith("/articles/") &&
+    !pathname.startsWith("/articles/series/");
+  useUserScroll(articlePage && !menuShut, () => setMenuShut("scroll"));
+  // A footnote's number clicked in the text with the menu folded away:
+  // opened first, then the note asked for again (its list, in the submenu,
+  // is only there to hear it once open)
+  const noteHidden = articlePage && (openMenu !== "articles" || menuShut);
+  useEffect(() => {
+    if (!noteHidden) return;
+    const onNote = (e: Event) => {
+      const { detail } = e as CustomEvent<string>;
+      setMenuShut(false);
+      setOpenMenu("articles");
+      window.setTimeout(
+        () => window.dispatchEvent(new CustomEvent(FOOTNOTE_EVENT, { detail })),
+        500,
+      );
+    };
+    window.addEventListener(FOOTNOTE_EVENT, onNote, { once: true });
+    return () => window.removeEventListener(FOOTNOTE_EVENT, onNote);
+  }, [noteHidden]);
   const { totalItems, drawerOpen, setDrawerOpen } = useCart();
   const t = useTranslations("Nav");
 
@@ -392,16 +420,13 @@ export default function LLNav({
   // The menu's rows one after another (after loading too, once the words
   // have scrambled in); opening, the page's own submenu finds its
   // place in it again
-  useMenuStagger(menuRef, menuShut || !revealed, () =>
+  useMenuStagger(menuRef, menuShut !== false || !revealed, () =>
     window.dispatchEvent(new Event(SLOT_EVENT)),
   );
 
   // Not in the studio. On an article (/articles/<slug>; not a series'
   // page) only on desktop: hidden on mobile (the article has its own
   // "Stäng")
-  const articlePage =
-    pathname.startsWith("/articles/") &&
-    !pathname.startsWith("/articles/series/");
   // The main links' submenus (desktop and the mobile menu): the issues; the
   // series, the categories and all the articles, but on an article's page
   // only the list it's in and back to the articles (with its own contents,
@@ -547,7 +572,7 @@ export default function LLNav({
                   <Button
                     type="button"
                     variant="filter"
-                    onClick={() => setMenuShut((v) => !v)}
+                    onClick={() => setMenuShut((v) => (v ? false : "button"))}
                     aria-expanded={!menuShut}
                     aria-label={t("menu")}
                     className="pointer-events-auto"
@@ -595,27 +620,38 @@ export default function LLNav({
                       menu and its submenu, folding away with them; always in
                       view (the menu above scrolls), on every page */}
                   <div className="shrink-0 pt-6 font-baskervilleNeoText text-2 text-foreground">
-                      <ExtendedNav pages={pages} />
-                    </div>
+                    <ExtendedNav pages={pages} />
+                  </div>
                 </nav>
-                {/* On an issue's page: "☜ Tillbaka" below the menu, in line
-                    with its submenu (also with the menu folded away),
-                    closing the page (back to the grid) */}
-                {pathname.startsWith("/shop/") && (
+                {/* On an issue's page: "☜ Tillbaka" below the whole menu, in
+                    line with its submenu, there also with the menu folded
+                    away, closing the page (back to the grid); on an
+                    article's or a series' page "☜ Tillbaka till artiklar" */}
+                {(pathname.startsWith("/shop/") ||
+                  pathname.startsWith("/articles/")) && (
                   <Button
+                    asChild={!pathname.startsWith("/shop/")}
                     data-reveal-part="nav"
                     variant="Link"
                     size="xs"
                     className={`${NAV_BTN} shrink-0 self-start ml-9 mb-6 gap-x-3 ${menuShut ? "mt-6" : ""}`}
-                    onClick={() => window.dispatchEvent(new Event(PDP_CLOSE))}
+                    onClick={
+                      pathname.startsWith("/shop/")
+                        ? () => window.dispatchEvent(new Event(PDP_CLOSE))
+                        : undefined
+                    }
                   >
-                    <span
-                      aria-hidden
-                      className="font-baskervilleNeoDisplay leading-none"
-                    >
-                      ☜
-                    </span>
-                    {t("back")}
+                    {pathname.startsWith("/shop/") ? (
+                      <>
+                        <BackHand />
+                        {t("back")}
+                      </>
+                    ) : (
+                      <Link href="/articles">
+                        <BackHand />
+                        {t("backToArticles")}
+                      </Link>
+                    )}
                   </Button>
                 )}
               </div>

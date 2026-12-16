@@ -254,7 +254,7 @@ export function LanguageSettings({
 
 // The hand pointing left before "Tillbaka" and "Tillbaka till artiklar"
 // (the main menu's, 12px before the text)
-function BackHand() {
+export function BackHand() {
   return (
     <span aria-hidden className="font-baskervilleNeoDisplay leading-none">
       ☜
@@ -279,10 +279,7 @@ export function ShopSubmenu() {
       <OneOpen>
         {/* Alla nummer, newest first, each to its page */}
         <li>
-          <Section
-            label={t("allIssues")}
-            gap={SCROLL_LIST}
-          >
+          <Section label={t("allIssues")} gap={SCROLL_LIST}>
             {sorted.map((issue) => (
               <IssueLink
                 key={issue._id}
@@ -350,7 +347,7 @@ const az = (a: Article, b: Article) =>
 // An article's page: the submenu is just the list it's in (its series' parts,
 // the interviews, the poems, or all articles A–Ö), open, its own menu under
 // it there; below a series' parts "Föregående" and "Nästa" (the parts before
-// and after this one); and, 12px below, "Tillbaka till artiklar"
+// and after this one). ("Tillbaka till artiklar": below the menu, LLNav)
 export function ArticleNavSubmenu() {
   const t = useTranslations("Nav");
   const ta = useTranslations("Article");
@@ -415,13 +412,6 @@ export function ArticleNavSubmenu() {
           )}
         </div>
       )}
-      <Link
-        href="/articles"
-        className={`flex items-baseline gap-x-3 self-start ${PLAIN}`}
-      >
-        <BackHand />
-        {t("backToArticles")}
-      </Link>
     </div>
   );
 }
@@ -525,13 +515,13 @@ export function ArticlesNavSubmenu() {
           </Section>
         </li>
       </OneOpen>
-      {/* On a series' page, 12px below: back to the articles, as on an
-          article's */}
+      {/* On a series' page, 12px below: back to the articles (mobile;
+          desktop: below the menu, LLNav) */}
       {pathname.startsWith("/articles/series/") && (
         <Link
           href="/articles"
           data-menu-row
-          className={`mt-3 flex items-baseline gap-x-3 self-start ${PLAIN}`}
+          className={`mt-3 flex items-baseline gap-x-3 self-start lg:hidden ${PLAIN}`}
         >
           <BackHand />
           {t("backToArticles")}

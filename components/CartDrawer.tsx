@@ -28,9 +28,10 @@ const part = (order: number) => ({
   exit: { opacity: 0, transition: { duration: 0.2 } },
 });
 
-// "Till kassan ☞" and "☜ Fortsätt handla": the full width
-const HAND_ROW = `flex w-full cursor-pointer items-baseline justify-between gap-x-3 ${PLAIN}`;
-const HAND = "font-baskervilleNeoDisplay leading-none";
+// "Till kassan ☞" and "☜ Fortsätt handla" (and "Lägg i korg ☞" on an issue's
+// page, IssuePage): the full width
+export const HAND_ROW = `flex w-full cursor-pointer items-baseline justify-between gap-x-3 ${PLAIN}`;
+export const HAND = "font-baskervilleNeoDisplay leading-none";
 
 // The cart, opening right below "Korg" in the top bar (LLNav), straight on the
 // page (no background): desktop on the page's columns 19-24, as the

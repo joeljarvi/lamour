@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl";
 import { COVER_SIZES, setCoverSize, useCoverSize } from "@/lib/coverSize";
 import { DRUNK_TOGGLE } from "@/lib/drunkEvents";
 import { LANGUAGES, useLanguageFilter } from "@/lib/languageFilter";
+import { useUserScroll } from "@/lib/useUserScroll";
 import { cn } from "@/lib/utils";
+import { setReaderFocus, useReaderFocusOn } from "@/lib/readerFocus";
 import { useDrunk } from "./DrunkToggle";
 import { HAND_LINK } from "./ExtendedNav";
 import { Button, buttonVariants } from "./ui/button";
@@ -16,21 +18,78 @@ import { CrossIcon, FILTER_ROW, SCROLL_LIST } from "./filterBarStyles";
 // under "Korg" (its text in line with it; "Filter" level with the menu's
 // first link), mobile the full width. Fixed
 // to the screen, as the menu, the grid scrolling by under it
-export function FilterBar({ children }: { children: React.ReactNode }) {
+// An article's page (`reader`): the settings only; on mobile at the top of
+// the page, scrolling away with it, so it's not over the text
+export function FilterBar({
+  reader = false,
+  children,
+}: {
+  reader?: boolean;
+  children?: React.ReactNode;
+}) {
   return (
-    <div className="cart-yields fixed inset-x-0 top-20 z-40 flex flex-col lg:top-22 lg:left-auto lg:w-[calc(var(--cols-6)+3rem)]">
-      <GridSettings />
+    <div
+      className={cn(
+        "cart-yields inset-x-0 top-20 z-40 flex flex-col lg:fixed lg:top-22 lg:left-auto lg:w-[calc(var(--cols-6)+3rem)]",
+        reader ? "absolute" : "fixed",
+      )}
+    >
+      <GridSettings reader={reader} />
       {children}
     </div>
   );
 }
 
-// "Inställningar  +", above the filters: the covers' size and the drunk filter
-// (DrunkFilter), closed at first
-function GridSettings() {
+// A setting with its choices in a row at the far right ("Storlek  S M L"), the
+// chosen one in bold
+function Choice({
+  label,
+  options,
+}: {
+  label: string;
+  options: { key: string; label: string; on: boolean; pick: () => void }[];
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className={cn(
+        buttonVariants({ variant: "filter" }),
+        FILTER_ROW,
+        "cursor-default",
+      )}
+    >
+      <span>{label}</span>
+      <span className="flex gap-x-3">
+        {options.map((option) => (
+          <button
+            key={option.key}
+            type="button"
+            aria-pressed={option.on}
+            onClick={option.pick}
+            className={cn(
+              "cursor-pointer transition-opacity hover:opacity-50",
+              option.on && "font-bold",
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+// "Inställningar  +", above the filters, and on its own on an article's page
+// (`reader`): the covers' size, the reader's focus (there only) and the
+// drunk filter (DrunkFilter), closed at first
+function GridSettings({ reader = false }: { reader?: boolean }) {
   const t = useTranslations("Nav");
   const [shown, setShown] = useState(false);
   const size = useCoverSize();
+  const focus = useReaderFocusOn();
+  // An article's page: folded away as the reader scrolls
+  useUserScroll(reader && shown, () => setShown(false));
   const drunk = useDrunk();
   return (
     <div className="flex flex-col">
@@ -46,35 +105,28 @@ function GridSettings() {
       </Button>
       {shown && (
         <div className="flex flex-col py-3 pl-3">
-          {/* How large the covers and the heroes' images are, the chosen
-              one in bold */}
-          <div
-            role="group"
-            aria-label={t("size")}
-            className={cn(
-              buttonVariants({ variant: "filter" }),
-              FILTER_ROW,
-              "cursor-default",
-            )}
-          >
-            <span>{t("size")}</span>
-            <span className="flex gap-x-3">
-              {COVER_SIZES.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  aria-pressed={s === size}
-                  onClick={() => setCoverSize(s)}
-                  className={cn(
-                    "cursor-pointer uppercase transition-opacity hover:opacity-50",
-                    s === size && "font-bold",
-                  )}
-                >
-                  {s}
-                </button>
-              ))}
-            </span>
-          </div>
+          {/* How large the covers and the heroes' images are */}
+          <Choice
+            label={t("size")}
+            options={COVER_SIZES.map((s) => ({
+              key: s,
+              label: s.toUpperCase(),
+              on: s === size,
+              pick: () => setCoverSize(s),
+            }))}
+          />
+          {/* An article's page: the reader's focus, on or off */}
+          {reader && (
+            <Choice
+              label={t("focus")}
+              options={[true, false].map((on) => ({
+                key: String(on),
+                label: t(on ? "on" : "off"),
+                on: on === focus,
+                pick: () => setReaderFocus(on),
+              }))}
+            />
+          )}
           {/* A pointing hand (☜) at the far right on hover and while it's on,
               as the menu's links without a submenu */}
           <button
