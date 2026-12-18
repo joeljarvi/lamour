@@ -8,6 +8,7 @@ import { useCart } from "@/lib/contexts/CartContext";
 import { useIssues } from "@/lib/contexts/IssuesContext";
 
 import { PLAIN } from "./ArticlesSubmenu";
+import { HAND } from "@/lib/handStyles";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { issueNumberLabel, issueTitle } from "@/lib/issueTitle";
@@ -31,7 +32,7 @@ const part = (order: number) => ({
 // "Till kassan ☞" and "☜ Fortsätt handla" (and "Lägg i korg ☞" on an issue's
 // page, IssuePage): the full width
 export const HAND_ROW = `flex w-full cursor-pointer items-baseline justify-between gap-x-3 ${PLAIN}`;
-export const HAND = "font-baskervilleNeoDisplay leading-none";
+export { HAND };
 
 // The cart, opening right below "Korg" in the top bar (LLNav), straight on the
 // page (no background): desktop on the page's columns 19-24, as the

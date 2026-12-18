@@ -1,8 +1,10 @@
-import { defineField, defineType, type Rule } from "sanity";
+import { defineArrayMember, defineField, defineType, type Rule } from "sanity";
 import { PAGE_ID_PREFIX, RESERVED_SLUGS, slugify } from "../../lib/customPages";
 
-// A page's contents: text with headings and links, and images
-const BODY_OF = [
+// A page's contents (also the about and the subscribe page's, below their
+// hero: Site Settings): text with headings and links, images, and layout
+// blocks (images one under another or in a grid, a PDF)
+export const PAGE_CONTENT = [
   {
     type: "block",
     styles: [
@@ -44,6 +46,141 @@ const BODY_OF = [
       defineField({ name: "alt", title: "Alt / Caption", type: "string" }),
     ],
   },
+  // Layout blocks, between the text: images one under another, images in
+  // the covers' grid, a PDF
+  defineArrayMember({
+    name: "verticalImages",
+    type: "object",
+    title: "Images, vertical",
+    description:
+      "One image a row, as large as the image on the hero pages (the size chosen in Settings)",
+    fields: [
+      defineField({
+        name: "images",
+        title: "Images",
+        type: "array",
+        of: [
+          {
+            type: "image",
+            options: { hotspot: true },
+            fields: [
+              defineField({ name: "alt", title: "Alt text", type: "string" }),
+              defineField({
+                name: "caption",
+                title: "Caption",
+                type: "string",
+                description: "Shown under the image",
+              }),
+            ],
+          },
+        ],
+        options: { layout: "grid" },
+        validation: (r) => r.min(1),
+      }),
+    ],
+    preview: {
+      select: { images: "images", media: "images.0" },
+      prepare: ({ images, media }) => ({
+        title: "Images, vertical",
+        subtitle: `${images?.length ?? 0} images`,
+        media,
+      }),
+    },
+  }),
+  defineArrayMember({
+    name: "imageGrid",
+    type: "object",
+    title: "Images, grid",
+    description: "As the shop's and the articles' grids",
+    fields: [
+      defineField({
+        name: "items",
+        title: "Items",
+        type: "array",
+        of: [
+          {
+            type: "object",
+            name: "gridItem",
+            title: "Item",
+            fields: [
+              defineField({
+                name: "image",
+                title: "Image",
+                type: "image",
+                options: { hotspot: true },
+                fields: [
+                  defineField({
+                    name: "alt",
+                    title: "Alt text",
+                    type: "string",
+                  }),
+                ],
+              }),
+              defineField({
+                name: "title",
+                title: "Title",
+                type: "string",
+                description: "In bold under the image",
+              }),
+              defineField({
+                name: "text",
+                title: "Text",
+                type: "string",
+                description: "Under the title",
+              }),
+              defineField({
+                name: "link",
+                title: "Link",
+                type: "string",
+                description:
+                  "Optional: the image and title lead here, e.g. /shop/drunk or https://…",
+              }),
+            ],
+            preview: {
+              select: { title: "title", subtitle: "text", media: "image" },
+            },
+          },
+        ],
+        validation: (r) => r.min(1),
+      }),
+    ],
+    preview: {
+      select: { items: "items", media: "items.0.image" },
+      prepare: ({ items, media }) => ({
+        title: "Images, grid",
+        subtitle: `${items?.length ?? 0} items`,
+        media,
+      }),
+    },
+  }),
+  defineArrayMember({
+    name: "pdfViewer",
+    type: "object",
+    title: "PDF",
+    description: "A PDF shown on the page, with a link to open it",
+    fields: [
+      defineField({
+        name: "file",
+        title: "PDF file",
+        type: "file",
+        options: { accept: "application/pdf" },
+        validation: (r) => r.required(),
+      }),
+      defineField({
+        name: "title",
+        title: "Title",
+        type: "string",
+        description: "Shown above it",
+      }),
+    ],
+    preview: {
+      select: { title: "title", file: "file.asset.originalFilename" },
+      prepare: ({ title, file }) => ({
+        title: title || file || "PDF",
+        subtitle: "PDF",
+      }),
+    },
+  }),
 ];
 
 // A page of its own, at "/<slug>", listed in the site's menu above
@@ -77,7 +214,7 @@ export default defineType({
       name: "body",
       title: "Content",
       type: "array",
-      of: BODY_OF,
+      of: PAGE_CONTENT,
       group: "content",
     }),
     defineField({
@@ -92,7 +229,7 @@ export default defineType({
       name: "bodyEn",
       title: "Content (English)",
       type: "array",
-      of: BODY_OF,
+      of: PAGE_CONTENT,
       description: "The English site's (the one above if empty)",
       group: "content",
       fieldset: "english",

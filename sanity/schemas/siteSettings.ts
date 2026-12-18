@@ -3,9 +3,17 @@ import { HEADING_FONTS } from "../../lib/headingFonts";
 import { HEX_COLOR } from "../../lib/hexColor";
 import { ARTICLE_TOKEN, ISSUE_TOKEN } from "../../lib/heroDefaults";
 import { ColorInput } from "../ColorInput";
+import { PAGE_CONTENT } from "./page";
 
-// A page's hero: a full screen with an image, its heading and a text under it
-const heroField = (name: string, title: string, heading: string) =>
+// A page's hero: a full screen with an image, its heading and a text under it;
+// with `content`, the page's own content below it too (text, images and
+// layout blocks, as the pages made in "Pages")
+const heroField = (
+  name: string,
+  title: string,
+  heading: string,
+  content = false,
+) =>
   defineField({
     name,
     title,
@@ -47,6 +55,25 @@ const heroField = (name: string, title: string, heading: string) =>
           defineField({ name: "alt", title: "Alt Text", type: "string" }),
         ],
       }),
+      ...(content
+        ? [
+            defineField({
+              name: "content",
+              title: "Page content",
+              type: "array",
+              of: PAGE_CONTENT,
+              description:
+                "Below the first screen: text with headings and links, images, images vertical or in a grid, PDFs",
+            }),
+            defineField({
+              name: "contentEn",
+              title: "Page content (English)",
+              type: "array",
+              of: PAGE_CONTENT,
+              description: "The English site's (the one above if empty)",
+            }),
+          ]
+        : []),
     ],
   });
 
@@ -117,8 +144,8 @@ export default defineType({
       },
       initialValue: "off",
     }),
-    heroField("aboutHero", "About page", "Om LL"),
-    heroField("subscribeHero", "Subscribe page", "Prenumerera"),
+    heroField("aboutHero", "About page", "Om LL", true),
+    heroField("subscribeHero", "Subscribe page", "Prenumerera", true),
     heroField("checkoutHero", "Checkout page", "Kassa"),
     defineField({
       name: "primaryColor",

@@ -136,6 +136,7 @@ export const subscriptionPlansQuery = groq`*[_type == "subscriptionPlan" && acti
   _id,
   title,
   description,
+  image,
   price,
   interval,
   intervalCount,
@@ -160,13 +161,20 @@ const HERO_IMAGE = `{
   "height": asset->metadata.dimensions.height
 }`;
 
+// A page's content (Sanity: "Page content", PageBlocks): its PDFs' addresses
+const PAGE_CONTENT = `[] { ..., _type == "pdfViewer" => { ..., "url": file.asset->url } }`;
+
 // Site Settings in Sanity (lib/siteSettings)
 export const siteSettingsQuery = groq`*[_id == "siteSettings"][0] {
   primaryColor,
   news,
   headingFont,
   articleHeading,
-  "aboutHero": aboutHero { heading, headingEn, text, textEn, "image": image ${HERO_IMAGE} },
+  "aboutHero": aboutHero {
+    heading, headingEn, text, textEn, "image": image ${HERO_IMAGE},
+    "content": content${PAGE_CONTENT},
+    "contentEn": contentEn${PAGE_CONTENT}
+  },
   "checkoutHero": checkoutHero { heading, headingEn, text, textEn, "image": image ${HERO_IMAGE} },
   // (Its image: until one is chosen, the one it had as "Subscribe Media")
   "subscribeHero": {
@@ -174,6 +182,8 @@ export const siteSettingsQuery = groq`*[_id == "siteSettings"][0] {
     "headingEn": subscribeHero.headingEn,
     "text": subscribeHero.text,
     "textEn": subscribeHero.textEn,
+    "content": subscribeHero.content${PAGE_CONTENT},
+    "contentEn": subscribeHero.contentEn${PAGE_CONTENT},
     "image": coalesce(
       subscribeHero.image,
       *[_id == "subscribeMedia"][0].image

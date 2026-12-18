@@ -414,7 +414,7 @@ textarea,
   --tile-w: calc(var(--page-w) / 3 - 32px);
 }
 :root[data-cover-size="l"] {
-  --tile-w: calc(var(--page-w) - 96px);
+  --tile-w: calc(var(--page-w) - 48px);
 }
 @media (min-width: 64rem) {
   :root {
@@ -431,8 +431,11 @@ textarea,
 .cover-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-[data-cover-size="l"] .cover-grid {
-  padding-inline: 48px;
+/* (Desktop only: on mobile the page's own 24px, as every other grid) */
+@media (min-width: 64rem) {
+  [data-cover-size="l"] .cover-grid {
+    padding-inline: 48px;
+  }
 }
 /* (Of the hero's 4 columns on mobile) */
 .hero-image {

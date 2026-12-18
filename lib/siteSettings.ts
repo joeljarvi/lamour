@@ -1,4 +1,5 @@
 import { cache } from "react";
+import type { PortableTextBlock } from "@portabletext/react";
 import { getHeroPage } from "@/lib/heroPages";
 import { headingFont } from "@/lib/headingFonts";
 import { HEX_COLOR } from "@/lib/hexColor";
@@ -19,6 +20,9 @@ type HeroSettings = {
   text?: string;
   textEn?: string;
   image?: HeroImage | null;
+  // The page's own content below the hero (about, subscribe: PageBlocks)
+  content?: PortableTextBlock[] | null;
+  contentEn?: PortableTextBlock[] | null;
 };
 
 type Settings = {
@@ -78,5 +82,9 @@ export async function getHero(page: HeroPage, locale: string) {
       hero?.text?.trim() ||
       undefined,
     image: hero?.image?.asset ? hero.image : undefined,
+    // Its content below the hero, if any
+    content:
+      (locale === "en" && hero?.contentEn?.length && hero.contentEn) ||
+      (hero?.content?.length ? hero.content : undefined),
   };
 }

@@ -38,6 +38,7 @@ export async function getNavPages(locale: string): Promise<NavPage[]> {
 export type Page = {
   _id: string;
   title: string;
+  // Text, images and the layout blocks (PageBlocks)
   body: PortableTextBlock[] | null;
   passwordProtected: boolean;
   inMenu: boolean;
@@ -53,7 +54,10 @@ export const getPage = cache(
           groq`*[${PAGES} && slug.current == $slug][0] {
             _id,
             "title": select($locale == "en" => coalesce(titleEn, title), title),
-            "body": select($locale == "en" => coalesce(bodyEn, body), body),
+            "body": select($locale == "en" => coalesce(bodyEn, body), body)[] {
+              ...,
+              _type == "pdfViewer" => { ..., "url": file.asset->url }
+            },
             "passwordProtected": passwordProtected == true,
             "inMenu": showInMenu != false,
             password

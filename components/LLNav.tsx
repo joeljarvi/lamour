@@ -32,7 +32,6 @@ import ExtendedNav from "./ExtendedNav";
 import { shiftScroll } from "@/lib/smoothScroll";
 import { LOAD_ITEM_STAGGER, useLoadProgress } from "@/lib/useLoadProgress";
 import { useNavProgress } from "@/lib/useNavProgress";
-import { useUserScroll } from "@/lib/useUserScroll";
 import { FOOTNOTE_EVENT } from "@/lib/footnotes";
 import type { NavPage } from "@/lib/sanity/pages";
 
@@ -320,20 +319,17 @@ export default function LLNav({
   const toggleMenu = (key: PageKey) =>
     setOpenMenu((open) => (open === key ? null : key));
   // Desktop: the vertical menu folded away under "Meny": by its "−"
-  const [menuShut, setMenuShut] = useState<false | "button" | "scroll">(false);
+  const [menuShut, setMenuShut] = useState(false);
   const menuRef = useRef<HTMLElement>(null);
   if (navPath !== pathname) {
     setNavPath(pathname);
     setNavOpen(false);
     setOpenMenu(pageHere(pathname));
-    if (menuShut === "scroll") setMenuShut(false);
   }
-  // An article's page, desktop: the whole menu folded away under "Meny" as
-  // the reader scrolls; back on moving to another page
+  // An article's page
   const articlePage =
     pathname.startsWith("/articles/") &&
     !pathname.startsWith("/articles/series/");
-  useUserScroll(articlePage && !menuShut, () => setMenuShut("scroll"));
   // A footnote's number clicked in the text with the menu folded away:
   // opened first, then the note asked for again (its list, in the submenu,
   // is only there to hear it once open)
@@ -420,7 +416,7 @@ export default function LLNav({
   // The menu's rows one after another (after loading too, once the words
   // have scrambled in); opening, the page's own submenu finds its
   // place in it again
-  useMenuStagger(menuRef, menuShut !== false || !revealed, () =>
+  useMenuStagger(menuRef, menuShut || !revealed, () =>
     window.dispatchEvent(new Event(SLOT_EVENT)),
   );
 
@@ -572,7 +568,7 @@ export default function LLNav({
                   <Button
                     type="button"
                     variant="filter"
-                    onClick={() => setMenuShut((v) => (v ? false : "button"))}
+                    onClick={() => setMenuShut((v) => !v)}
                     aria-expanded={!menuShut}
                     aria-label={t("menu")}
                     className="pointer-events-auto"

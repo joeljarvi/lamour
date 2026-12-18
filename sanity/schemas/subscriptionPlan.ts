@@ -12,7 +12,8 @@ export default defineType({
       name: "title",
       title: "Title",
       type: "string",
-      description: "Shown on the subscribe page and in Stripe, e.g. “Ett år, Sverige”",
+      description:
+        "Shown on the subscribe page and in Stripe, e.g. “Ett år, Sverige”",
       validation: (r) => r.required(),
     }),
     defineField({
@@ -21,6 +22,15 @@ export default defineType({
       type: "text",
       rows: 3,
       description: "What's included, e.g. “Fyra nummer per år, fri frakt”",
+    }),
+    defineField({
+      name: "image",
+      title: "Image",
+      type: "image",
+      description:
+        "Shown in the plan's place in the grid on the subscribe page, as an issue's cover (a grey box if none)",
+      options: { hotspot: true },
+      fields: [defineField({ name: "alt", title: "Alt Text", type: "string" })],
     }),
     defineField({
       name: "price",
@@ -71,7 +81,8 @@ export default defineType({
       name: "active",
       title: "Offered",
       type: "boolean",
-      description: "Off: hidden from the subscribe page (existing subscribers keep theirs)",
+      description:
+        "Off: hidden from the subscribe page (existing subscribers keep theirs)",
       initialValue: true,
     }),
     defineField({
@@ -82,12 +93,23 @@ export default defineType({
     }),
   ],
   orderings: [
-    { title: "Order", name: "orderAsc", by: [{ field: "order", direction: "asc" }] },
+    {
+      title: "Order",
+      name: "orderAsc",
+      by: [{ field: "order", direction: "asc" }],
+    },
   ],
   preview: {
-    select: { title: "title", price: "price", interval: "interval", active: "active" },
-    prepare: ({ title, price, interval, active }) => ({
+    select: {
+      title: "title",
+      price: "price",
+      interval: "interval",
+      active: "active",
+      media: "image",
+    },
+    prepare: ({ title, price, interval, active, media }) => ({
       title,
+      media,
       subtitle: `${price ?? "?"} kr / ${interval === "month" ? "month" : "year"}${active === false ? " · not offered" : ""}`,
     }),
   },

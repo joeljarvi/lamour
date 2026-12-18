@@ -243,9 +243,17 @@ export default function IssuePage({
                 <div className="order-2 col-start-1 col-span-4 flex flex-col gap-3 lg:w-(--cols-6) lg:text-left lg:order-none lg:col-start-9 lg:col-span-4 lg:row-start-1">
                   {/* The number and the title one after the other, a
                       space between ("17. Babo Disco") */}
-                  <div className="font-bold">
-                    <span>{issueNumberLabel(issue, { hash: false })}.</span>{" "}
-                    <h1 className="inline">{issueTitleCase(issue.title)}</h1>
+                  {/* An issue in English: "EN" at the far right */}
+                  <div className="flex items-baseline justify-between gap-x-3 font-bold">
+                    <div>
+                      <span>{issueNumberLabel(issue, { hash: false })}.</span>{" "}
+                      <h1 className="inline">{issueTitleCase(issue.title)}</h1>
+                    </div>
+                    {issue.language === "en" && (
+                      <span lang="en" aria-label="English">
+                        EN
+                      </span>
+                    )}
                   </div>
                   <p className="text-neutral-950">
                     {soldOut
